@@ -1,0 +1,105 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[7.1].define(version: 2026_12_19_000005) do
+  create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "home_system", null: false
+    t.string "contact_name", null: false
+    t.string "contact_email", null: false
+    t.integer "payment_terms_days", default: 30, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_customers_on_name", unique: true
+  end
+
+  create_table "invoice_lines", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "invoice_id", null: false
+    t.integer "charge_type", null: false
+    t.string "description", null: false
+    t.integer "amount", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_invoice_lines_on_invoice_id"
+  end
+
+  create_table "invoices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "number", null: false
+    t.date "issued_on", null: false
+    t.date "due_on", null: false
+    t.date "paid_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_id"], name: "index_invoices_on_job_id", unique: true
+    t.index ["number"], name: "index_invoices_on_number", unique: true
+  end
+
+  create_table "job_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.integer "kind", null: false
+    t.string "description", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_id"], name: "index_job_events_on_job_id"
+  end
+
+  create_table "jobs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "reference", null: false
+    t.bigint "customer_id", null: false
+    t.bigint "pilot_id", null: false
+    t.string "origin", null: false
+    t.string "destination", null: false
+    t.string "cargo", null: false
+    t.integer "mass_tonnes", null: false
+    t.integer "quoted_price", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "promised_at", null: false
+    t.datetime "picked_up_at"
+    t.datetime "delivered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_jobs_on_customer_id"
+    t.index ["pilot_id"], name: "index_jobs_on_pilot_id"
+    t.index ["reference"], name: "index_jobs_on_reference", unique: true
+    t.index ["status"], name: "index_jobs_on_status"
+  end
+
+  create_table "notes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.integer "source", null: false
+    t.string "author_name", null: false
+    t.text "body", null: false
+    t.datetime "recorded_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_id"], name: "index_notes_on_job_id"
+  end
+
+  create_table "pilots", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "ship_name", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_pilots_on_name", unique: true
+    t.index ["ship_name"], name: "index_pilots_on_ship_name", unique: true
+  end
+
+  add_foreign_key "invoice_lines", "invoices"
+  add_foreign_key "invoices", "jobs"
+  add_foreign_key "job_events", "jobs"
+  add_foreign_key "jobs", "customers"
+  add_foreign_key "jobs", "pilots"
+  add_foreign_key "notes", "jobs"
+end

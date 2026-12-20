@@ -1,0 +1,43 @@
+<% content_for :title, @customer.name %>
+<div>
+  <h1 class="text-2xl font-semibold"><%= @customer.name %></h1>
+  <p class="mt-1 text-base-content/70">
+    <%= @customer.home_system %> · <%= @customer.contact_name %> (<%= @customer.contact_email %>) · pays within <%= pluralize(@customer.payment_terms_days, "day") %>
+  </p>
+</div>
+
+<section class="space-y-3">
+  <h2 class="text-lg font-semibold">Jobs</h2>
+  <% if @jobs.any? %>
+    <%= render "jobs/table", jobs: @jobs, show_customer: false %>
+  <% else %>
+    <p class="text-base-content/70">No jobs yet.</p>
+  <% end %>
+</section>
+
+<section class="space-y-3">
+  <h2 class="text-lg font-semibold">Invoices</h2>
+  <% if @invoices.any? %>
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+      <table class="table">
+        <thead>
+          <tr><th>Invoice</th><th>Job</th><th>Issued</th><th>Due</th><th>Status</th><th class="text-right">Total</th></tr>
+        </thead>
+        <tbody>
+          <% @invoices.each do |invoice| %>
+            <tr>
+              <td><%= invoice.number %></td>
+              <td><%= link_to invoice.job.reference, job_path(invoice.job), class: "link link-primary link-hover" %></td>
+              <td class="whitespace-nowrap"><%= short_date(invoice.issued_on) %></td>
+              <td class="whitespace-nowrap"><%= short_date(invoice.due_on) %></td>
+              <td><%= invoice_badge(invoice) %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= credits(invoice.total) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-base-content/70">No invoices yet.</p>
+  <% end %>
+</section>

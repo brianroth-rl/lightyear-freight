@@ -1,0 +1,32 @@
+# Background notes. None of these may describe anything billable under the fee rules.
+routine:
+  - {source: pilot, body: "Smooth run from %{origin}. Finished a whole audiobook about tax law. Cannot recommend it."}
+  - {source: pilot, body: "Docked first time at %{destination}. Nobody saw, obviously."}
+  - {source: pilot, body: "In and out of %{destination} in half an hour. Crew were friendly and gave me a hat."}
+  - {source: pilot, body: "Nothing to report. %{ship} is making the noise again but it has always made the noise."}
+  - {source: pilot, body: "Delivered and signed for. The signature appears to be a drawing of a duck."}
+  - {source: pilot, body: "Clean trip. Waved at a comet. It did not wave back."}
+  - {source: pilot, body: "All crates accounted for. Counted twice because I had the time."}
+  - {source: pilot, body: "Straight into the bay at %{destination}. Suspiciously easy."}
+  - {source: pilot, body: "Quiet leg. The navicomputer and I are no longer speaking after the chess incident."}
+  - {source: pilot, body: "Cargo loaded by a very small crew with a very large forklift. No damage."}
+  - {source: pilot, body: "Handed over at %{destination} as planned. They asked if %{ship} was a rental."}
+  - {source: dispatcher, body: "%{pilot} checked in on schedule. Sounded cheerful, which is worrying."}
+  - {source: dispatcher, body: "Paperwork complete. Form 27-B was filled in correctly for the first time this year."}
+  - {source: dispatcher, body: "Confirmed delivery with the %{destination} office. All in order."}
+  - {source: dispatcher, body: "%{pilot} asked whether %{ship} could be painted purple. Said no. Again."}
+  - {source: dispatcher, body: "Route via the usual lane. No traffic, no pirates, no complaints."}
+  - {source: dispatcher, body: "Customer reference added to the file. It is eleven lines long."}
+  - {source: customer_call, body: "%{contact} called to confirm the delivery arrived and to say %{pilot} was very polite."}
+  - {source: customer_call, body: "%{contact} asked for a copy of the invoice. Sent it over."}
+  - {source: customer_call, body: "%{contact} rang to ask if we also deliver to parallel universes. We do not."}
+  - {source: customer_call, body: "Quick call from %{contact}. Happy with everything and planning another shipment."}
+  - {source: customer_call, body: "%{contact} wanted to know how big space is. Transferred them to accounts."}
+late:
+  - {source: pilot, body: "Ion storm outside %{origin}, had to go the long way round. Sorry about the schedule."}
+  - {source: pilot, body: "Ion storm, like I said. Entirely unrelated: does anyone want to buy some casino chips?"}
+  - {source: dispatcher, body: "%{pilot} reported an ion storm. The weather service reports a casino moon with a two-for-one buffet."}
+  - {source: dispatcher, body: "%{ship} needed a new warp coil halfway there. Ours to fix, running behind."}
+  - {source: pilot, body: "Took a shortcut. It was not a shortcut."}
+  - {source: customer_call, body: "%{contact} called twice asking where the shipment was. Not thrilled. Mentioned a competitor by name."}
+  - {source: customer_call, body: "%{contact} says this is the second late one and they are starting to keep a list."}

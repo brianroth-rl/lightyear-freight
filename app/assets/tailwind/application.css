@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@plugin "./daisyui.mjs" {
+  themes: night --default;
+}
+
+/* A quiet starfield for the navigation bar. */
+@utility starfield {
+  background-image:
+    radial-gradient(1px 1px at 12% 30%, white, transparent),
+    radial-gradient(1px 1px at 27% 70%, white, transparent),
+    radial-gradient(1.5px 1.5px at 41% 22%, white, transparent),
+    radial-gradient(1px 1px at 58% 60%, white, transparent),
+    radial-gradient(1.5px 1.5px at 73% 35%, white, transparent),
+    radial-gradient(1px 1px at 88% 75%, white, transparent);
+  background-size: 260px 64px;
+}

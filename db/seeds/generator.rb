@@ -1,0 +1,229 @@
+require "faker"
+
+module Seeds
+  # Builds the same company every time. Only the dates move: they are counted back from
+  # `today`, so there are always recent jobs, whenever you seed.
+  class Generator
+    RANDOM_SEED = 1977
+    SYSTEM_COUNT = 12
+    PILOT_COUNT = 10
+    JOB_COUNT = 185
+
+    DELIVERED_THROUGH = 157
+    IN_TRANSIT_THROUGH = 172
+    FIRST_PICKUP_DAYS_AGO = 125
+    LAST_DELIVERED_PICKUP_DAYS_AGO = 14
+
+    CANCELLED = [1126, 1145].freeze
+    NOT_INVOICED = [1131, 1140, 1149, 1153].freeze
+    OVERDUE_IN_TRANSIT = [1159, 1162].freeze
+
+    DATA_DIR = Rails.root.join("db/seeds")
+
+    def self.scenarios
+      YAML.load_file(DATA_DIR.join("scenarios.yml"))
+    end
+
+    def initialize(today: Date.current)
+      @today = today
+      @random = Random.new(RANDOM_SEED)
+    end
+
+    def call
+      with_repeatable_faker do
+        ActiveRecord::Base.transaction do
+          create_customers
+          create_pilots
+          (1..JOB_COUNT).each { |position| create_job(position) }
+        end
+      end
+    end
+
+    private
+
+    attr_reader :today, :random
+
+    def with_repeatable_faker
+      previous = Faker::Config.random
+      Faker::Config.random = Random.new(RANDOM_SEED)
+      Faker::UniqueGenerator.clear
+      yield
+    ensure
+      Faker::Config.random = previous
+      Faker::UniqueGenerator.clear
+    end
+
+    def create_customers
+      @systems = Array.new(SYSTEM_COUNT) { Faker::Space.unique.star }
+      @customers = load_data("customers").map do |name|
+        contact = Faker::Name.unique.name
+        Customer.create!(
+          name:,
+          home_system: pick(@systems),
+          contact_name: contact,
+          contact_email: "#{contact.parameterize(separator: '.')}@#{name.parameterize}.example",
+          payment_terms_days: pick([14, 30, 30, 45])
+        )
+      end
+    end
+
+    def create_pilots
+      @pilots = Array.new(PILOT_COUNT) do
+        Pilot.create!(
+          name: Faker::Movies::StarWars.unique.character,
+          ship_name: Faker::Movies::StarWars.unique.vehicle
+        )
+      end
+    end
+
+    def create_job(position)
+      number = 1000 + position
+      reference = "LF-#{number}"
+      scenario = scenarios[reference]
+      job = build_job(reference, scenario)
+
+      if CANCELLED.include?(number)
+        schedule(job, pickup_day(position))
+        job.status = :cancelled
+        job.save!
+      elsif position <= DELIVERED_THROUGH
+        deliver(job, pickup_day(position), scenario, invoiced: NOT_INVOICED.exclude?(number))
+      elsif position <= IN_TRANSIT_THROUGH
+        send_off(job, overdue: OVERDUE_IN_TRANSIT.include?(number))
+      else
+        schedule(job, today + random.rand(1..8))
+        job.save!
+      end
+    end
+
+    def build_job(reference, scenario)
+      customer = pick(@customers)
+      destination = pick(@systems - [customer.home_system])
+      mass = random.rand(2..400)
+      Job.new(
+        reference:, customer:, destination:,
+        pilot: pick(@pilots),
+        origin: customer.home_system,
+        cargo: scenario ? scenario.fetch("cargo") : pick(cargo),
+        mass_tonnes: mass,
+        quoted_price: ((800 + (mass * 12) + random.rand(0..600)) / 50) * 50
+      )
+    end
+
+    def pickup_day(position)
+      span = FIRST_PICKUP_DAYS_AGO - LAST_DELIVERED_PICKUP_DAYS_AGO
+      today - (FIRST_PICKUP_DAYS_AGO - (span * (position - 1) / (DELIVERED_THROUGH - 1)))
+    end
+
+    def schedule(job, pickup_on)
+      job.status = :scheduled
+      job.promised_at = at(pickup_on + random.rand(4..7), 18)
+    end
+
+    def send_off(job, overdue:)
+      picked_up_at = at(today - random.rand(3..4), random.rand(6..16))
+      job.update!(
+        status: :in_transit,
+        picked_up_at:,
+        promised_at: at(overdue ? today - 1 : today + random.rand(1..4), 18)
+      )
+      add_event(job, :picked_up, "Loaded at #{job.origin}", picked_up_at)
+    end
+
+    def deliver(job, pickup_on, scenario, invoiced:)
+      late = scenario.nil? && random.rand < 0.13
+      picked_up_at = at(pickup_on, random.rand(6..16))
+      arrived_at = at(pickup_on + random.rand(2..5), scenario&.dig("arrived_hour") || random.rand(6..14))
+      delivered_at = arrived_at + (scenario ? scenario.fetch("gap_hours").hours : random.rand(30..110).minutes)
+      promised_on = late ? delivered_at.to_date - random.rand(1..2) : arrived_at.to_date + 1
+
+      job.update!(status: :delivered, picked_up_at:, delivered_at:, promised_at: at(promised_on, 18))
+
+      add_event(job, :picked_up, "Loaded at #{job.origin}", picked_up_at)
+      add_event(job, :delayed, "Running behind schedule", picked_up_at + 30.hours) if late
+      add_event(job, :arrived, "Arrived at #{job.destination}", arrived_at)
+      # Many pilots forget to log docking. The marked jobs never have it, so the waiting
+      # time can only be found by reading the notes.
+      add_event(job, :docked, "Docked at #{job.destination}", arrived_at + random.rand(5..25).minutes) if scenario.nil? && random.rand < 0.6
+      add_event(job, :delivered, "Delivered and signed for", delivered_at)
+
+      add_notes(job, scenario, late:)
+      add_invoice(job, scenario) if invoiced
+    end
+
+    def add_event(job, kind, description, occurred_at)
+      job.events.create!(kind:, description:, occurred_at:)
+    end
+
+    def add_notes(job, scenario, late:)
+      templates = scenario ? scenario.fetch("notes") : ordinary_note_templates(late)
+      templates.each_with_index do |template, index|
+        source = template.fetch("source")
+        job.notes.create!(
+          source:,
+          author_name: source == "pilot" ? job.pilot.name : "Dispatch desk",
+          body: format(template.fetch("body"), note_details(job)),
+          recorded_at: job.delivered_at + (index + 1).hours
+        )
+      end
+    end
+
+    def ordinary_note_templates(late)
+      return ordinary_notes.fetch("late").sample(random.rand(1..2), random:) if late
+
+      ordinary_notes.fetch("routine").sample(random.rand(0..2), random:)
+    end
+
+    def note_details(job)
+      {
+        pilot: job.pilot.name, ship: job.pilot.ship_name, contact: job.customer.contact_name,
+        origin: job.origin, destination: job.destination
+      }
+    end
+
+    def add_invoice(job, scenario)
+      issued_on = job.delivered_at.to_date + 1
+      due_on = issued_on + job.customer.payment_terms_days
+      invoice = job.create_invoice!(
+        number: job.reference.sub("LF", "INV"), issued_on:, due_on:, paid_on: paid_on(issued_on, due_on)
+      )
+      invoice.lines.create!(
+        charge_type: :freight,
+        description: "Freight, #{job.origin} to #{job.destination}",
+        amount: job.quoted_price
+      )
+      scenario&.fetch("invoice_lines", nil)&.each { |line| invoice.lines.create!(line) }
+    end
+
+    # Most customers pay around the due date. About one in ten forgets.
+    def paid_on(issued_on, due_on)
+      forgets = random.rand < 0.1
+      date = [due_on - random.rand(-3..10), issued_on + 1].max
+      date unless forgets || date > today
+    end
+
+    def at(date, hour)
+      date.in_time_zone.change(hour:)
+    end
+
+    def pick(list)
+      list.sample(random:)
+    end
+
+    def scenarios
+      @scenarios ||= self.class.scenarios.index_by { |scenario| scenario.fetch("reference") }
+    end
+
+    def ordinary_notes
+      @ordinary_notes ||= load_data("ordinary_notes")
+    end
+
+    def cargo
+      @cargo ||= load_data("cargo")
+    end
+
+    def load_data(name)
+      YAML.load_file(DATA_DIR.join("#{name}.yml"))
+    end
+  end
+end

@@ -1,0 +1,69 @@
+# Ports are bound to 127.0.0.1 on purpose: the app and the Sidekiq admin have no login.
+services:
+  redis:
+    image: redis:7.0.15-alpine
+    volumes:
+      - redis-data:/data
+  mysql:
+    image: mysql:8.4.5
+    ports:
+      - "127.0.0.1:3308:3306"
+    env_file:
+      - path: .env
+        required: true
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # Script to execute when our container is started for the first time
+      - ./docker/initdb.d:/docker-entrypoint-initdb.d
+    healthcheck:
+      # 127.0.0.1 rather than localhost, so the temporary server MySQL runs during
+      # first-time setup does not count as healthy
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 20s
+      retries: 20
+  app:
+    image: lightyear-freight
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sh -c "rm -f tmp/pids/server.pid && rails s -p 3000 -b 0.0.0.0"
+    volumes:
+      - .:/usr/src/app
+    stdin_open: true
+    tty: true
+    ports:
+      - "127.0.0.1:3001:3000"
+    env_file:
+      - path: .env
+        required: true
+      - path: .env.development
+        required: false
+    depends_on:
+      redis:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+  sidekiq-worker:
+    image: lightyear-freight
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sidekiq -C config/sidekiq.yml
+    volumes:
+      - .:/usr/src/app
+    env_file:
+      - path: .env
+        required: true
+      - path: .env.development
+        required: false
+    depends_on:
+      redis:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+volumes:
+  redis-data:
+    driver: local
+  mysql-data:
+    driver: local

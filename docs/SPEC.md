@@ -1,0 +1,138 @@
+# Lightyear Freight: spec
+
+Status: **approved by Brian on 2026-12-19**. Stage 1 is built; stage 2 is next.
+
+## Purpose
+
+A small Rails app for learning how Claude can assist with business logic. It is for one
+person's learning, runs only on a local machine, and has no logins.
+
+Guiding rule: **Ruby handles what can be computed. Claude handles what must be read or judged.**
+
+## The business
+
+Lightyear Freight hauls cargo between star systems: 10 pilots, each with a ship, and 40
+customers across about a dozen systems. Warp drive makes trips take days. All dates use one
+"Galactic Standard" calendar, which is the normal Rails calendar. Money is in credits.
+
+Names come from the Faker gem:
+
+| What | Source | Examples |
+|---|---|---|
+| Star systems | `Faker::Space.star` | Vega, Betelgeuse, Wolf 359 |
+| Pilots | `Faker::Movies::StarWars.character` | whoever Faker picks |
+| Ships | `Faker::Movies::StarWars.vehicle` | whatever Faker picks |
+
+Names are unique, so no two pilots or ships share one. Customers, cargo and notes are written for
+this app, and notes fill in the pilot, ship and system names from the job they belong to.
+
+The names, cargo and notes are silly. The jobs, rates and invoices behave like a real company's.
+
+The only user is the operations manager, who starts the day asking "What needs my attention?"
+
+## Data
+
+| Model | What it holds |
+|---|---|
+| Customer | Name, home system, contact, payment terms |
+| Pilot | Name, ship, status |
+| Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
+| JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered |
+| Note | Free text on a job, from a pilot, a dispatcher or a customer call |
+| Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
+| Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
+| Review | One run of Claude on one job: prompt version, model, request, response, tokens, cost, status, error |
+
+## Fee rules
+
+These are invented, so Claude can only know them because we tell it.
+
+| Charge | Rule |
+|---|---|
+| Docking wait | First 2 hours free, then 150 credits per hour, rounded up to a full hour |
+| Redelivery | 400 credits when the recipient is absent or refuses a correct delivery |
+| Special handling | 250 credits when cargo needs unplanned containment, feeding or calming |
+| Storage | 75 credits per day after the first day, when the customer asks us to hold cargo |
+
+Nothing is billable if Lightyear Freight or its pilot caused the problem.
+
+## Pages
+
+1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
+2. **Customers:** list, and a page with the customer's jobs and invoices
+3. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
+4. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
+
+Accepting an issue only marks it accepted. It does not change the invoice.
+
+The navigation bar also links to the Sidekiq admin interface.
+
+## Rule-based issues (no AI)
+
+- Job delivered late, or undelivered past its promised time
+- Invoice past its payment terms
+- Delivered job with no invoice
+
+## Claude feature: find unbilled charges
+
+1. The manager clicks **Review**. Rails creates a Review and queues a Sidekiq job.
+2. The job sends Claude the job, its events, notes, invoice and the fee rules.
+3. Claude returns a list of findings, possibly empty. Each has a charge type, a quantity
+   (hours, days or 1), the note it came from, an exact quote and a short explanation.
+4. Ruby checks that the quote really appears in that note, then calculates the amount.
+   A finding that fails the check is shown in the panel but does not become an issue.
+5. The page refreshes itself until it shows issues, "nothing found" or a clear error.
+
+Reviewing a job again must not duplicate an existing issue, including a dismissed one.
+
+**Behind-the-scenes panel:** exact prompt, raw response, model, tokens, cost and time taken.
+
+**Limits:** Claude only reads what we send it. It cannot change records or contact anyone.
+Note text is treated as data, never as instructions.
+
+**Model:** `claude-opus-5-5` to start, set in one place so others can be compared later.
+
+## Measuring Claude
+
+The seed data is the same every time and includes an answer key, kept out of the prompt. To keep
+Faker repeatable, the seeds use a fixed random seed and the Faker version is pinned.
+
+- **20 jobs with an unbilled charge**, spread across the four charge types
+- **15 traps:** already billed, under the free limit, our own fault, vague grumbling with no
+  charge, and one note that tries to give Claude instructions
+- **About 150 ordinary jobs** for background
+
+`docker compose exec app rake claude:score` reviews the 35 marked jobs and reports what was
+caught, missed and wrongly flagged, plus the cost. It shows the number of calls and asks
+before it starts. Results are saved by prompt version so runs can be compared.
+
+## Architecture
+
+Modelled on lead-ingestion-publication-service.
+
+- **Containers:** `app`, `sidekiq-worker`, `redis` 7.0.15, `mysql` 8.4.5, run by Docker Compose
+- **Versions:** Ruby 3.3.11, Rails 7.1, Sidekiq 6.5 (free edition)
+- **Ports:** app on 3001, MySQL on 3308, bound to this machine only, so both apps can run at once
+- **Config:** `.env` for harmless local defaults; `.env.development`, ignored by Git, for `ANTHROPIC_API_KEY`
+- **Pages:** ERB styled with Tailwind CSS 4 and the daisyUI component library, in a dark theme. No CDN,
+  Node or JavaScript framework. Tailwind comes from the `tailwindcss-rails` gem, and the daisyUI
+  files are kept in this repo. CSS rebuilds inside the `app` container, so there is no extra container.
+- **Claude:** the official `anthropic` gem, called from small classes in `app/services`:
+  one builds the prompt, one makes the call, one checks the answer. The prompt has its own file.
+- **Jobs:** Active Job on Sidekiq. The Claude job does not retry itself; the manager clicks Review again.
+- **Sidekiq admin:** `Sidekiq::Web` mounted in the Rails app at `/sidekiq`. It has no login, like the
+  rest of the app, which is safe only because the ports are bound to this machine.
+- **Tests:** RSpec, FactoryBot and WebMock. Tests never call the real API.
+
+## Build stages
+
+We stop after each stage so it can be tried and read.
+
+1. Docker setup, Sidekiq admin, data, seeds, and the customer and job pages
+2. Rule-based issues and the home page
+3. The Review button, Claude, and the behind-the-scenes panel (needs an API key)
+4. The scoring command
+
+## Later, not now
+
+Late-job causes, customers at risk, repeat causes, automatic reviews, and "ask about the business".

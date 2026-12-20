@@ -1,0 +1,59 @@
+FactoryBot.define do
+  factory :customer do
+    sequence(:name) { |n| "Moon Cheese Wholesale #{n}" }
+    home_system { "Vega" }
+    contact_name { "Pat Nebula" }
+    contact_email { "pat@moon-cheese.example" }
+    payment_terms_days { 30 }
+  end
+
+  factory :pilot do
+    sequence(:name) { |n| "Pilot #{n}" }
+    sequence(:ship_name) { |n| "Ship #{n}" }
+  end
+
+  factory :job do
+    customer
+    pilot
+    sequence(:reference) { |n| "LF-#{n}" }
+    origin { "Vega" }
+    destination { "Sirius B" }
+    cargo { "Moon cheese" }
+    mass_tonnes { 10 }
+    quoted_price { 1_000 }
+    promised_at { 3.days.from_now }
+
+    trait :in_transit do
+      status { :in_transit }
+      picked_up_at { 1.day.ago }
+    end
+
+    trait :delivered do
+      status { :delivered }
+      picked_up_at { 5.days.ago }
+      delivered_at { 2.days.ago }
+      promised_at { 1.day.ago }
+    end
+  end
+
+  factory :note do
+    job
+    source { :pilot }
+    author_name { "Pilot 1" }
+    body { "Smooth run." }
+  end
+
+  factory :invoice do
+    job factory: %i[job delivered]
+    sequence(:number) { |n| "INV-#{n}" }
+    issued_on { Date.current }
+    due_on { 30.days.from_now.to_date }
+  end
+
+  factory :invoice_line do
+    invoice
+    charge_type { :freight }
+    description { "Freight" }
+    amount { 1_000 }
+  end
+end

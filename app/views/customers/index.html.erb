@@ -1,0 +1,20 @@
+<% content_for :title, "Customers" %>
+<h1 class="text-2xl font-semibold">Customers</h1>
+<div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+  <table class="table">
+    <thead>
+      <tr><th>Customer</th><th>Home system</th><th>Contact</th><th class="text-right">Jobs</th><th class="text-right">Owes us</th></tr>
+    </thead>
+    <tbody>
+      <% @customers.each do |customer| %>
+        <tr class="hover:bg-base-200">
+          <td><%= link_to customer.name, customer_path(customer), class: "link link-primary link-hover font-medium" %></td>
+          <td><%= customer.home_system %></td>
+          <td><%= customer.contact_name %></td>
+          <td class="text-right tabular-nums"><%= @job_counts.fetch(customer.id, 0) %></td>
+          <td class="whitespace-nowrap text-right tabular-nums"><%= credits(@amounts_owed.fetch(customer.id, 0)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

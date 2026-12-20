@@ -1,0 +1,23 @@
+<% content_for :title, "Jobs" %>
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-2xl font-semibold">Jobs</h1>
+  <nav class="tabs tabs-box" aria-label="Filter jobs by status">
+    <%= link_to "All", jobs_path, class: class_names("tab", "tab-active": @status.nil?) %>
+    <% Job.statuses.each_key do |status| %>
+      <%= link_to status.humanize, jobs_path(status:), class: class_names("tab", "tab-active": @status == status) %>
+    <% end %>
+  </nav>
+</div>
+
+<% if @jobs.any? %>
+  <%= render "table", jobs: @jobs %>
+  <div class="flex items-center justify-between">
+    <p class="text-sm text-base-content/70">Page <%= @jobs.current_page %> of <%= @jobs.total_pages %>, <%= pluralize(@jobs.total_count, "job") %></p>
+    <div class="flex gap-2">
+      <%= link_to_previous_page @jobs, "Newer", class: "btn btn-sm" %>
+      <%= link_to_next_page @jobs, "Older", class: "btn btn-sm" %>
+    </div>
+  </div>
+<% else %>
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">No jobs here. The galaxy is quiet.</p>
+<% end %>

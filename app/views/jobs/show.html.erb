@@ -1,0 +1,106 @@
+<% content_for :title, @job.reference %>
+<div>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-semibold"><%= @job.reference %></h1>
+    <%= job_status_badge(@job) %>
+    <%= late_badge(@job) %>
+  </div>
+  <p class="mt-1 text-base-content/70">
+    <%= @job.cargo %> for <%= link_to @job.customer.name, customer_path(@job.customer), class: "link" %>
+  </p>
+</div>
+
+<div class="grid items-start gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section id="notes" class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Notes</h2>
+        <% notes = @job.notes.chronological.load %>
+        <% if notes.any? %>
+          <ul class="divide-y divide-base-300">
+            <% notes.each do |note| %>
+              <li class="py-3">
+                <p class="flex flex-wrap items-center gap-2 text-sm text-base-content/70">
+                  <span class="badge badge-sm badge-outline"><%= note.source.humanize %></span>
+                  <span><%= note.author_name %></span>
+                  <span><%= stardate(note.recorded_at) %></span>
+                </p>
+                <p class="mt-1 whitespace-pre-line break-words"><%= note.body %></p>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-base-content/70">Nobody has written anything about this job yet.</p>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Add a note</h2>
+        <%= render "notes/form", job: @job, note: @note %>
+      </div>
+    </section>
+  </div>
+
+  <div class="space-y-6">
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Details</h2>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dt class="text-base-content/70">Route</dt><dd><%= @job.origin %> → <%= @job.destination %></dd>
+          <dt class="text-base-content/70">Pilot</dt><dd><%= @job.pilot.name %></dd>
+          <dt class="text-base-content/70">Ship</dt><dd><%= @job.pilot.ship_name %></dd>
+          <dt class="text-base-content/70">Mass</dt><dd><%= pluralize(@job.mass_tonnes, "tonne") %></dd>
+          <dt class="text-base-content/70">Quoted</dt><dd><%= credits(@job.quoted_price) %></dd>
+          <dt class="text-base-content/70">Promised</dt><dd><%= stardate(@job.promised_at) %></dd>
+          <dt class="text-base-content/70">Picked up</dt><dd><%= stardate(@job.picked_up_at) %></dd>
+          <dt class="text-base-content/70">Delivered</dt><dd><%= stardate(@job.delivered_at) %></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Timeline</h2>
+        <% events = @job.events.chronological.load %>
+        <% if events.any? %>
+          <ol class="space-y-3 border-l border-base-content/20 pl-4 text-sm">
+            <% events.each do |event| %>
+              <li>
+                <p class="<%= "text-warning" if event.delayed? %>"><%= event.description %></p>
+                <p class="text-base-content/70"><%= stardate(event.occurred_at) %></p>
+              </li>
+            <% end %>
+          </ol>
+        <% else %>
+          <p class="text-sm text-base-content/70">Not started.</p>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <% if (invoice = @job.invoice) %>
+          <h2 class="card-title justify-between"><%= invoice.number %> <%= invoice_badge(invoice) %></h2>
+          <table class="w-full text-sm">
+            <tbody>
+              <% invoice.lines.each do |line| %>
+                <tr><td class="py-1 pr-4"><%= line.description %></td><td class="whitespace-nowrap py-1 text-right tabular-nums"><%= credits(line.amount) %></td></tr>
+              <% end %>
+            </tbody>
+            <tfoot>
+              <tr class="border-t border-base-300 font-semibold"><td class="pt-2">Total</td><td class="whitespace-nowrap pt-2 text-right tabular-nums"><%= credits(invoice.total) %></td></tr>
+            </tfoot>
+          </table>
+          <p class="text-sm text-base-content/70">
+            <%= invoice.paid? ? "Paid #{short_date(invoice.paid_on)}" : "Due #{short_date(invoice.due_on)}" %>
+          </p>
+        <% else %>
+          <h2 class="card-title">Invoice</h2>
+          <p class="text-sm text-base-content/70">Not invoiced.</p>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</div>

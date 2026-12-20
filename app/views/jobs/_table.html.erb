@@ -1,0 +1,29 @@
+<%# locals: (jobs:, show_customer: true) %>
+<div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Job</th>
+        <% if show_customer %><th>Customer</th><% end %>
+        <th>Cargo</th>
+        <th>Route</th>
+        <th>Pilot</th>
+        <th>Promised</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% jobs.each do |job| %>
+        <tr class="hover:bg-base-200">
+          <td class="whitespace-nowrap"><%= link_to job.reference, job_path(job), class: "link link-primary link-hover font-medium" %></td>
+          <% if show_customer %><td><%= link_to job.customer.name, customer_path(job.customer), class: "link link-hover" %></td><% end %>
+          <td><%= job.cargo %></td>
+          <td><%= job.origin %> → <%= job.destination %></td>
+          <td><%= job.pilot.name %></td>
+          <td class="whitespace-nowrap"><%= short_date(job.promised_at) %></td>
+          <td><div class="flex gap-1"><%= job_status_badge(job) %> <%= late_badge(job) %></div></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

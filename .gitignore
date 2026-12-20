@@ -1,0 +1,13 @@
+.DS_Store
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/config/master.key
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/coverage
+.env.development
+docker-compose.override.yml
+
