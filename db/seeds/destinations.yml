@@ -1,0 +1,82 @@
+# The systems we deliver to. The places are from Star Wars. The remarks in `about` are written for this app.
+# Every system in systems.yml and every destination in history.yml has to be here.
+- name: Bespin
+  region: Outer Rim
+  terrain: "Gas giant, with cities in the clouds"
+  port: Cloud City
+  known_for: Tibanna gas
+  about: "There is no ground, so nothing dropped here is ever late. It is just still falling."
+- name: Corellia
+  region: Core Worlds
+  terrain: "Cities, coast and shipyards"
+  port: Coronet City
+  known_for: Shipbuilding
+  about: "Half the ships in the dock were built here, and everyone will tell you which half."
+- name: Coruscant
+  region: Core Worlds
+  terrain: "One city, all the way round"
+  port: Galactic City
+  known_for: Government and trade
+  about: "Finding the right landing pad takes longer than the trip. Allow for paperwork."
+- name: Dantooine
+  region: Outer Rim
+  terrain: "Grassland"
+  known_for: Farming
+  about: "Too remote to be interesting, which is what its residents like about it."
+- name: Kamino
+  region: Wild Space
+  terrain: "Ocean and constant storms"
+  port: Tipoca City
+  known_for: Cloning
+  about: "It is raining. Wrap everything twice."
+- name: Kashyyyk
+  region: Mid Rim
+  terrain: "Giant forests"
+  port: Kachirho
+  known_for: Timber
+  about: "Deliveries go to the right tree, not the right street. Let the Wookiee win any argument about the signature."
+- name: Kessel
+  region: Outer Rim
+  terrain: "Mines and barren rock"
+  known_for: Spice mining
+  about: "Pilots like to mention how quickly they got here. Nobody has asked."
+- name: Lothal
+  region: Outer Rim
+  terrain: "Grassland and scattered towns"
+  port: Capital City
+  known_for: Farming and mining
+  about: "Wide open plains and plenty of parking. The loth-cats sit on the cargo."
+- name: Mon Cala
+  region: Outer Rim
+  terrain: "Ocean"
+  known_for: Shipbuilding
+  about: "Most addresses are underwater. Check the seals before unloading."
+- name: Mustafar
+  region: Outer Rim
+  terrain: "Volcanoes and lava"
+  known_for: Mining
+  about: "Not recommended for candles, chocolate or ice cream."
+- name: Naboo
+  region: Mid Rim
+  terrain: "Grassy hills, lakes and swamps"
+  port: Theed
+  known_for: Plasma and art
+  about: "The prettiest dock on the list. Mind the swamp, and whoever lives in it."
+- name: Ord Mantell
+  region: Mid Rim
+  terrain: "Mountains, plains and scrapyards"
+  port: Ord Mantell City
+  known_for: Salvage
+  about: "A good place to buy back the part that fell off on the way in."
+- name: Ryloth
+  region: Outer Rim
+  terrain: "Mountains, forests and desert"
+  port: Lessu
+  known_for: Ryll mining
+  about: "Dry, dusty and proud of it. Deliveries up the mountain take a head for heights."
+- name: Sullust
+  region: Outer Rim
+  terrain: "Volcanic, with cities underground"
+  port: Pinyumb
+  known_for: Manufacturing
+  about: "Everything happens below the surface, including the unloading."

@@ -34,6 +34,10 @@ module Seeds
       end
     end
 
+    def self.destinations
+      YAML.load_file(DATA_DIR.join("destinations.yml"))
+    end
+
     def initialize(today: Date.current)
       @today = today
       @random = Random.new(RANDOM_SEED)
@@ -41,6 +45,7 @@ module Seeds
 
     def call
       ActiveRecord::Base.transaction do
+        self.class.destinations.each { |destination| Destination.create!(destination) }
         create_customers
         @pilots = self.class.pilots(today:).map { |pilot| Pilot.create!(pilot) }
         (1..JOB_COUNT).each { |position| create_job(position) }

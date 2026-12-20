@@ -1,0 +1,16 @@
+<% content_for :title, @destination.name %>
+<%= render "summary", destination: @destination %>
+
+<section class="card border border-base-300 bg-base-100" aria-label="Jobs">
+  <div class="card-body gap-5">
+    <h2 class="card-title">Jobs delivering here</h2>
+    <%= render "jobs/filters", search: @search, url: destination_path(@destination), only_for: :destination %>
+
+    <% if @jobs.any? %>
+      <%= render "jobs/table", jobs: @jobs, search: @search %>
+      <%= render "shared/pager", records: @jobs, noun: "job" %>
+    <% else %>
+      <p class="p-8 text-center text-base-content/70"><%= filtered?(@search) ? "No jobs match these filters." : "No jobs yet." %></p>
+    <% end %>
+  </div>
+</section>

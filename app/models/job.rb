@@ -22,6 +22,9 @@ class Job < ApplicationRecord
   # By date, not id, because older jobs can be added later.
   scope :newest_first, -> { order(promised_at: :desc, id: :desc) }
 
+  # Keep this in step with #in_progress?
+  scope :in_progress, -> { where(status: %i[scheduled in_transit]) }
+
   # Keep this in step with #late?
   scope :late, -> { where.not(status: :cancelled).where("COALESCE(jobs.delivered_at, ?) > jobs.promised_at", Time.current) }
 

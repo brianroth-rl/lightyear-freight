@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000013) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000014) do
   create_table "booking_messages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "booking_id", null: false
     t.integer "role", null: false
@@ -78,6 +78,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000013) do
     t.integer "employees"
     t.date "customer_since"
     t.index ["name"], name: "index_customers_on_name", unique: true
+  end
+
+  create_table "destinations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "region", null: false
+    t.string "terrain"
+    t.string "port"
+    t.string "known_for"
+    t.text "about"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_destinations_on_name", unique: true
   end
 
   create_table "invoice_lines", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -172,6 +184,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000013) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["customer_id"], name: "index_jobs_on_customer_id"
+    t.index ["destination"], name: "index_jobs_on_destination"
     t.index ["pilot_id"], name: "index_jobs_on_pilot_id"
     t.index ["reference"], name: "index_jobs_on_reference", unique: true
     t.index ["status"], name: "index_jobs_on_status"

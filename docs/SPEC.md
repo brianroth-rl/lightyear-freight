@@ -32,6 +32,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 |---|---|
 | Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
+| Destination | A system we deliver to: name, region, and details such as terrain and main port. Jobs match it by name |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
@@ -64,11 +65,12 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
-4. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
+4. **Destinations:** list, and a page with a summary panel above the jobs delivering there
+5. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
    invoice section shows what will be billed so far. The forms for notes and charges stay closed until needed
-5. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.
+6. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.
    It can be marked as paid or unpaid, and charges can be added until it is paid
-6. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
+7. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
 
 A job's page has a button for each step it can take next. Each step asks for a date and time, which
 can't be in the future or before the last thing on the timeline, and can save a note too.

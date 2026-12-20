@@ -77,7 +77,8 @@ far. The instructions are in `app/prompts/book_job.md.erb`, and what Claude can 
 After changing the Gemfile, run `docker compose up --build -d`.
 
 To fill in customer details in a database from before they existed, which changes nothing else, run
-`docker compose exec app rake db:migrate customers:profiles`.
+`docker compose exec app rake db:migrate customers:profiles`. To add the destinations, run
+`docker compose exec app rake db:migrate destinations:load`.
 
 ## Two years of history
 

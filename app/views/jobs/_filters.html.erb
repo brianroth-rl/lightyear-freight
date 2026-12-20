@@ -1,5 +1,5 @@
 <%# locals: (search:, url:, keep: {}, only_for: nil) %>
-<%# only_for is :customer or :pilot on their own pages, where filtering by them makes no sense. %>
+<%# only_for is :customer, :pilot or :destination on their own pages, where filtering by them makes no sense. %>
 <%= render layout: "shared/filters", locals: { search:, url:, keep: } do |f| %>
   <label class="grow">
     <span class="mb-1 block text-sm text-base-content/70">Search</span>
@@ -17,10 +17,12 @@
       <%= f.select :status_eq, Job.statuses.transform_keys(&:humanize).to_a, { include_blank: "Any" }, class: "select w-32" %>
     </label>
   <% end %>
-  <label>
-    <span class="mb-1 block text-sm text-base-content/70">Destination</span>
-    <%= f.select :destination_eq, Job.distinct.order(:destination).pluck(:destination), { include_blank: "Any" }, class: "select w-36" %>
-  </label>
+  <% unless only_for == :destination %>
+    <label>
+      <span class="mb-1 block text-sm text-base-content/70">Destination</span>
+      <%= f.select :destination_eq, Job.distinct.order(:destination).pluck(:destination), { include_blank: "Any" }, class: "select w-36" %>
+    </label>
+  <% end %>
   <% unless only_for == :pilot %>
     <label>
       <span class="mb-1 block text-sm text-base-content/70">Pilot</span>

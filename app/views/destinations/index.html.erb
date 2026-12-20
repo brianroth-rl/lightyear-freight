@@ -1,0 +1,54 @@
+<% content_for :title, "Destinations" %>
+<h1 class="text-2xl font-semibold">Destinations</h1>
+
+<%= render layout: "shared/filters", locals: { search: @search, url: destinations_path } do |f| %>
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :name_or_known_for_cont, class: "input w-full min-w-44", placeholder: "Destination or what it's known for" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Region</span>
+    <%= f.select :region_eq, Destination.distinct.order(:region).pluck(:region), { include_blank: "Any" }, class: "select w-40" %>
+  </label>
+  <label class="flex h-10 items-center gap-2">
+    <%= f.check_box :in_progress, { class: "checkbox checkbox-sm", checked: @search.in_progress.present?, include_hidden: false }, "1" %>
+    <span>Jobs in progress only</span>
+  </label>
+<% end %>
+
+<% if @destinations.any? %>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr>
+          <%= sortable_heading @search, "Destination", :name %>
+          <%= sortable_heading @search, "Region", :region %>
+          <%= sortable_heading @search, "Known for", :known_for %>
+          <%= sortable_heading @search, "Jobs", :jobs_count, class: "text-right" %>
+          <%= sortable_heading @search, "In progress", :in_progress_count, class: "text-right" %>
+          <%= sortable_heading @search, "Metric tons delivered", :tons_delivered, class: "text-right" %>
+          <%= sortable_heading @search, "Delivered on time", :on_time, class: "text-right" %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @destinations.each do |destination| %>
+          <% name = destination.name %>
+          <tr class="hover:bg-base-200">
+            <td class="whitespace-nowrap"><%= link_to name, destination_path(destination), class: "link link-primary link-hover font-medium" %></td>
+            <td class="whitespace-nowrap"><%= destination.region %></td>
+            <td><%= destination.known_for %></td>
+            <td class="text-right tabular-nums"><%= @job_counts.fetch(name, 0) %></td>
+            <td class="text-right tabular-nums"><%= @in_progress_counts.fetch(name, 0) %></td>
+            <td class="text-right tabular-nums"><%= number_with_delimiter(@tons_delivered.fetch(name, 0)) %></td>
+            <td class="text-right tabular-nums"><%= (share = @on_time[name]) ? percent(share * 100) : "None yet" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pager", records: @destinations, noun: "destination" %>
+<% else %>
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+    No destinations here. <%= link_to "Show every destination", destinations_path, class: "link" %>
+  </p>
+<% end %>

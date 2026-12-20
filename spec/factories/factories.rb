@@ -12,6 +12,11 @@ FactoryBot.define do
     sequence(:ship_name) { |n| "Ship #{n}" }
   end
 
+  factory :destination do
+    sequence(:name) { |n| "System #{n}" }
+    region { "Outer Rim" }
+  end
+
   factory :job do
     customer
     pilot

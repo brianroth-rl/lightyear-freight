@@ -62,7 +62,7 @@
         <tbody>
           <% @destinations.each do |entry| %>
             <tr class="hover:bg-base-200">
-              <td class="whitespace-nowrap font-medium"><%= entry.name %></td>
+              <td class="whitespace-nowrap font-medium"><%= destination_link(entry.name) %></td>
               <td>
                 <%= destination_badge(entry) %>
                 <% if entry.main_customer && entry.figures.flagged? %>
