@@ -12,6 +12,24 @@
 
 <div class="grid items-start gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">
+    <% issues = @job.issues.ranked.load %>
+    <% if issues.any? %>
+      <section class="card border border-base-300 bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title">Issues</h2>
+          <ul class="space-y-2">
+            <% issues.each do |issue| %>
+              <li class="flex flex-wrap items-center gap-2">
+                <%= issue_kind_badge(issue) %>
+                <%= link_to issue.evidence, issue_path(issue), class: "link link-hover" %>
+                <span class="text-sm text-base-content/70"><%= issue.status.humanize %></span>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </section>
+    <% end %>
+
     <section id="notes" class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <h2 class="card-title">Notes</h2>

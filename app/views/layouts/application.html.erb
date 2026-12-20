@@ -15,6 +15,7 @@
           <%= link_to root_path, class: "text-lg font-semibold" do %>🚀 Lightyear Freight<% end %>
         </div>
         <ul class="menu menu-horizontal gap-1 rounded-box bg-base-300/80">
+          <li><%= nav_link "Home", root_path, active: controller_name == "issues" %></li>
           <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs notes]) %></li>
           <li><%= nav_link "Customers", customers_path, active: controller_name == "customers" %></li>
           <li><%= link_to "Sidekiq", "/sidekiq" %></li>

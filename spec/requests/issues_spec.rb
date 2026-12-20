@@ -1,0 +1,109 @@
+require "rails_helper"
+
+RSpec.describe "Issues" do
+  let(:job) { create(:job, :delivered, quoted_price: 3_210) }
+  let(:issue) { job.issues.create!(kind: :missing_invoice, evidence: "Never invoiced.", amount: 3_210, arose_at: 1.day.ago) }
+
+  describe "GET /" do
+    it "ranks open issues, largest amount first", :aggregate_failures do
+      issue
+      create(:issue, kind: :overdue_invoice, amount: 9_000)
+      create(:issue, evidence: "Still in transit.")
+
+      get root_path
+
+      expect(assigns(:issues).map(&:amount)).to eq([9_000, 3_210, nil])
+      expect(response.body).to include("12,210 cr", "Never invoiced.", "Still in transit.")
+    end
+
+    it "doesn't run the rules by itself" do
+      job
+
+      expect { get root_path }.not_to change(Issue, :count)
+    end
+
+    it "asks you to run the rules if they never have been", :aggregate_failures do
+      get root_path
+
+      expect(response.body).to include("Rules not run yet", "Run the rules to look for problems")
+    end
+
+    it "says so when the rules found nothing to do", :aggregate_failures do
+      RuleRun.create!(opened_count: 0, resolved_count: 0, created_at: 3.hours.ago)
+
+      get root_path
+
+      expect(response.body).to include("Nothing needs your attention", "Rules last run about 3 hours ago")
+    end
+
+    it "keeps decided issues off the list, but lets you look them up", :aggregate_failures do
+      issue.accepted!
+
+      get root_path
+      expect(assigns(:issues)).to be_empty
+
+      get root_path(status: "accepted")
+      expect(assigns(:issues)).to contain_exactly(issue)
+    end
+
+    it "shows 10 issues to a page" do
+      create_list(:issue, 11)
+
+      get root_path
+
+      expect(assigns(:issues).size).to eq(10)
+    end
+  end
+
+  describe "GET /issues/:id" do
+    it "shows the evidence and amount" do
+      get issue_path(issue)
+
+      expect(response.body).to include("Never invoiced.", "3,210 cr", job.reference)
+    end
+  end
+
+  describe "PATCH /issues/:id" do
+    it "accepts an issue without touching the job or creating an invoice", :aggregate_failures do
+      expect { patch issue_path(issue), params: { issue: { status: "accepted" } } }.not_to change(Invoice, :count)
+
+      expect(response).to redirect_to(root_path)
+      expect(issue.reload).to be_accepted
+    end
+
+    it "dismisses an issue with a reason" do
+      patch issue_path(issue), params: { issue: { status: "dismissed", dismissal_reason: "Paid in cheese." } }
+
+      expect(issue.reload).to have_attributes(status: "dismissed", dismissal_reason: "Paid in cheese.")
+    end
+
+    it "won't dismiss an issue without a reason, and lets you try again", :aggregate_failures do
+      patch issue_path(issue), params: { issue: { status: "dismissed", dismissal_reason: " " } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Dismissal reason can&#39;t be blank", "Dismiss")
+      expect(issue.reload).to be_open
+    end
+
+    it "reopens an issue" do
+      issue.accepted!
+      patch issue_path(issue), params: { issue: { status: "open" } }
+
+      expect(issue.reload).to be_open
+    end
+
+    it "only accepts decisions a manager can make", :aggregate_failures do
+      %w[resolved vaporised].each do |status|
+        patch issue_path(issue), params: { issue: { status: } }
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+      expect(issue.reload).to be_open
+    end
+  end
+
+  it "lists a job's issues on the job page" do
+    get job_path(issue.job)
+
+    expect(response.body).to include("Never invoiced.", issue_path(issue))
+  end
+end

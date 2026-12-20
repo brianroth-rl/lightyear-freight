@@ -56,4 +56,11 @@ FactoryBot.define do
     description { "Freight" }
     amount { 1_000 }
   end
+
+  factory :issue do
+    job
+    kind { :late_job }
+    evidence { "Promised for 1 Dec 2026, still in transit." }
+    arose_at { 1.day.ago }
+  end
 end

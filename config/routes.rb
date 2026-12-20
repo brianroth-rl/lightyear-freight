@@ -1,8 +1,10 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
-  root "jobs#index"
+  root "issues#index"
 
+  resources :issues, only: %i[show update]
+  resources :rule_runs, only: :create
   resources :customers, only: %i[index show]
   resources :jobs, only: %i[index show] do
     resources :notes, only: :create

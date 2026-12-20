@@ -1,0 +1,68 @@
+# Finds problems that can be worked out from the data alone, with no AI.
+#
+# Safe to run as often as you like. It never touches an issue the manager has already
+# accepted or dismissed. Returns a RuleRun saying what changed.
+class RuleChecks
+  Finding = Data.define(:job_id, :kind, :evidence, :amount, :arose_at) do
+    def key
+      [job_id, kind]
+    end
+  end
+
+  def call
+    findings = (late_jobs + overdue_invoices + missing_invoices).index_by(&:key)
+    existing = Issue.all.index_by { |issue| [issue.job_id, issue.kind] }
+
+    opened_count = findings.count { |key, finding| record(finding, existing[key]) }
+    gone = existing.except(*findings.keys).values.select(&:open?).each(&:resolved!)
+
+    RuleRun.create!(opened_count:, resolved_count: gone.size)
+  end
+
+  private
+
+  def late_jobs
+    Job.late.map do |job|
+      outcome = job.delivered? ? "delivered #{date(job.delivered_at)}" : "still #{job.status.humanize(capitalize: false)}"
+      Finding.new(
+        job_id: job.id, kind: "late_job", amount: nil, arose_at: job.promised_at,
+        evidence: "Promised for #{date(job.promised_at)}, #{outcome}."
+      )
+    end
+  end
+
+  def overdue_invoices
+    Invoice.overdue.includes(:lines).map do |invoice|
+      Finding.new(
+        job_id: invoice.job_id, kind: "overdue_invoice", amount: invoice.total, arose_at: invoice.due_on.in_time_zone,
+        evidence: "#{invoice.number} was due on #{date(invoice.due_on)} and hasn't been paid."
+      )
+    end
+  end
+
+  def missing_invoices
+    Job.delivered.where.missing(:invoice).map do |job|
+      Finding.new(
+        job_id: job.id, kind: "missing_invoice", amount: job.quoted_price, arose_at: job.delivered_at,
+        evidence: "Delivered on #{date(job.delivered_at)}, but never invoiced. The amount is the quoted price."
+      )
+    end
+  end
+
+  # True when this puts an issue on the list that wasn't there before.
+  def record(finding, issue)
+    return Issue.create!(finding.to_h).present? if issue.nil?
+    return false if issue.accepted? || issue.dismissed?
+
+    reopening = issue.resolved?
+    issue.update!(status: :open, evidence: finding.evidence, amount: finding.amount, arose_at: finding.arose_at)
+    reopening
+  rescue ActiveRecord::RecordNotUnique
+    # A double click recorded the same issue a moment earlier.
+    false
+  end
+
+  def date(time)
+    time.strftime("%-d %b %Y")
+  end
+end

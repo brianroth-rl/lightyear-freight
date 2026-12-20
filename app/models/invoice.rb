@@ -6,6 +6,7 @@ class Invoice < ApplicationRecord
   validates :issued_on, :due_on, presence: true
 
   scope :unpaid, -> { where(paid_on: nil) }
+  scope :overdue, -> { unpaid.where(due_on: ...Date.current) }
 
   def total
     lines.sum(&:amount)

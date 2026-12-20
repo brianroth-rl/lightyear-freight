@@ -1,0 +1,63 @@
+<% content_for :title, "What needs my attention?" %>
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-2xl font-semibold">What needs my attention?</h1>
+  <div class="flex items-center gap-4">
+    <p class="text-sm text-base-content/70">
+      <%= @last_run ? "Rules last run #{time_ago_in_words(@last_run.created_at)} ago" : "Rules not run yet" %>
+    </p>
+    <%= button_to "Run rules", rule_runs_path, class: "btn btn-primary" %>
+  </div>
+</div>
+
+<dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <% [
+       ["Credits at stake", credits(@credits_at_stake)],
+       ["Overdue invoices", @open_counts.fetch("overdue_invoice", 0)],
+       ["Not invoiced", @open_counts.fetch("missing_invoice", 0)],
+       ["Late jobs", @open_counts.fetch("late_job", 0)]
+     ].each do |label, value| %>
+    <div class="rounded-box border border-base-300 bg-base-100 p-4">
+      <dt class="text-sm text-base-content/70"><%= label %></dt>
+      <dd class="mt-1 text-2xl font-semibold tabular-nums"><%= value %></dd>
+    </div>
+  <% end %>
+</dl>
+
+<nav class="tabs tabs-box w-fit" aria-label="Filter issues by status">
+  <% IssuesController::DECISIONS.each do |status| %>
+    <%= link_to status.humanize, root_path(status: (status unless status == "open")), class: class_names("tab", "tab-active": @status == status) %>
+  <% end %>
+</nav>
+
+<% if @issues.any? %>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr><th>Issue</th><th>Job</th><th>Customer</th><th>Evidence</th><th class="text-right">Amount</th><th><span class="sr-only">Action</span></th></tr>
+      </thead>
+      <tbody>
+        <% @issues.each do |issue| %>
+          <tr class="hover:bg-base-200">
+            <td><%= issue_kind_badge(issue) %></td>
+            <td class="whitespace-nowrap"><%= link_to issue.job.reference, job_path(issue.job), class: "link link-hover" %></td>
+            <td><%= issue.job.customer.name %></td>
+            <td><%= issue.evidence %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= issue.amount ? credits(issue.amount) : "–" %></td>
+            <td class="text-right"><%= link_to "View", issue_path(issue), class: "btn btn-sm", aria: { label: "View issue on #{issue.job.reference}" } %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pager", records: @issues, noun: "issue" %>
+<% else %>
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+    <% if @status != "open" %>
+      No <%= @status %> issues.
+    <% elsif @last_run %>
+      Nothing needs your attention. Suspicious.
+    <% else %>
+      Run the rules to look for problems.
+    <% end %>
+  </p>
+<% end %>

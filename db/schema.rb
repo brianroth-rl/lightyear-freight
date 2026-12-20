@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_19_000005) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000002) do
   create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -42,6 +42,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_19_000005) do
     t.datetime "updated_at", null: false
     t.index ["job_id"], name: "index_invoices_on_job_id", unique: true
     t.index ["number"], name: "index_invoices_on_number", unique: true
+  end
+
+  create_table "issues", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.integer "kind", null: false
+    t.integer "status", default: 0, null: false
+    t.text "evidence", null: false
+    t.integer "amount"
+    t.string "dismissal_reason"
+    t.datetime "arose_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_id", "kind"], name: "index_issues_on_job_id_and_kind", unique: true
+    t.index ["status"], name: "index_issues_on_status"
   end
 
   create_table "job_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -96,8 +110,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_19_000005) do
     t.index ["ship_name"], name: "index_pilots_on_ship_name", unique: true
   end
 
+  create_table "rule_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.integer "opened_count", null: false
+    t.integer "resolved_count", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   add_foreign_key "invoice_lines", "invoices"
   add_foreign_key "invoices", "jobs"
+  add_foreign_key "issues", "jobs"
   add_foreign_key "job_events", "jobs"
   add_foreign_key "jobs", "customers"
   add_foreign_key "jobs", "pilots"

@@ -3,6 +3,7 @@ class Job < ApplicationRecord
   belongs_to :pilot
   has_many :events, class_name: "JobEvent", dependent: :destroy
   has_many :notes, dependent: :destroy
+  has_many :issues, dependent: :destroy
   has_one :invoice, dependent: :destroy
 
   enum :status, { scheduled: 0, in_transit: 1, delivered: 2, cancelled: 3 }
@@ -13,6 +14,9 @@ class Job < ApplicationRecord
   validates :picked_up_at, presence: true, if: -> { in_transit? || delivered? }
   validates :delivered_at, presence: true, if: :delivered?
   validate :delivered_after_pickup
+
+  # Keep this in step with #late?
+  scope :late, -> { where.not(status: :cancelled).where("COALESCE(jobs.delivered_at, ?) > jobs.promised_at", Time.current) }
 
   # Delivered after the promised time, or still undelivered past it. Cancelled jobs are never late.
   def late?

@@ -1,0 +1,49 @@
+<% job = @issue.job %>
+<% content_for :title, "Issue on #{job.reference}" %>
+<div>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-semibold">Issue on <%= job.reference %></h1>
+    <%= issue_kind_badge(@issue) %>
+  </div>
+  <p class="mt-1 text-base-content/70">
+    <%= job.cargo %> for <%= link_to job.customer.name, customer_path(job.customer), class: "link" %>, flown by <%= job.pilot.name %>
+  </p>
+</div>
+
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body">
+    <h2 class="card-title">What we found</h2>
+    <p><%= @issue.evidence %></p>
+    <% if @issue.amount %>
+      <p>Amount: <span class="font-semibold"><%= credits(@issue.amount) %></span></p>
+    <% end %>
+    <p><%= link_to "See the whole job", job_path(job), class: "link link-primary" %></p>
+  </div>
+</section>
+
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body">
+    <h2 class="card-title">Your decision</h2>
+    <% if @issue.open? %>
+      <% if @issue.errors.any? %>
+        <div role="alert" class="alert alert-error alert-soft"><%= @issue.errors.full_messages.to_sentence %></div>
+      <% end %>
+      <p class="text-base-content/70">Accepting only marks the issue as a real problem. It doesn't change the job or the invoice.</p>
+      <%= button_to "Accept", issue_path(@issue), method: :patch, params: { issue: { status: "accepted" } }, class: "btn btn-primary" %>
+      <div class="divider my-1">or</div>
+      <%= form_with model: @issue, class: "flex flex-wrap items-end gap-3" do |form| %>
+        <%= form.hidden_field :status, value: "dismissed" %>
+        <div class="grow">
+          <%= form.label :dismissal_reason, "Why isn't this a problem?", class: "label mb-1" %>
+          <%= form.text_field :dismissal_reason, class: "input w-full", maxlength: 255, required: true %>
+        </div>
+        <%= form.submit "Dismiss", class: "btn" %>
+      <% end %>
+    <% elsif @issue.resolved? %>
+      <p>Resolved. The problem went away before anyone had to decide.</p>
+    <% else %>
+      <p><%= @issue.status.humanize %> on <%= short_date(@issue.updated_at) %><%= ": #{@issue.dismissal_reason}" if @issue.dismissed? %></p>
+      <div><%= button_to "Reopen", issue_path(@issue), method: :patch, params: { issue: { status: "open" } }, class: "btn" %></div>
+    <% end %>
+  </div>
+</section>

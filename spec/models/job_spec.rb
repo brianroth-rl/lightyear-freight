@@ -46,4 +46,17 @@ RSpec.describe Job do
       expect(build(:job, status: :cancelled, promised_at: 1.year.ago)).not_to be_late
     end
   end
+
+  it "has a late scope that agrees with #late?" do
+    promised_at = 1.day.ago
+    create(:job, promised_at:)
+    create(:job, status: :cancelled, promised_at:)
+    create(:job, :in_transit, promised_at:, picked_up_at: 3.days.ago)
+    create(:job, :in_transit, promised_at: 1.day.from_now)
+    create(:job, :delivered, promised_at:, delivered_at: promised_at)
+    create(:job, :delivered, promised_at:, delivered_at: promised_at + 1.hour)
+
+    expect(described_class.late).to match_array(described_class.all.select(&:late?))
+    expect(described_class.late.count).to eq(3)
+  end
 end

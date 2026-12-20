@@ -1,0 +1,38 @@
+class IssuesController < ApplicationController
+  DECISIONS = %w[open accepted dismissed].freeze
+
+  # The home page
+  def index
+    @last_run = RuleRun.last
+    @status = params[:status].presence_in(DECISIONS) || "open"
+    @issues = Issue.where(status: @status).includes(job: :customer).ranked.page(params[:page])
+    @open_counts = Issue.open.group(:kind).count
+    @credits_at_stake = Issue.open.sum(:amount)
+  end
+
+  def show
+    @issue = Issue.includes(job: %i[customer pilot]).find(params[:id])
+  end
+
+  def update
+    @issue = Issue.find(params[:id])
+    return head :unprocessable_entity unless issue_params[:status].in?(DECISIONS)
+
+    if @issue.update(issue_params)
+      redirect_to root_path, notice: "#{@issue.job.reference}: #{notice_for(@issue)}"
+    else
+      @issue.restore_attributes(["status"])
+      render :show, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def issue_params
+    params.require(:issue).permit(:status, :dismissal_reason)
+  end
+
+  def notice_for(issue)
+    issue.open? ? "issue reopened." : "issue #{issue.status}."
+  end
+end

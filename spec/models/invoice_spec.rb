@@ -26,4 +26,13 @@ RSpec.describe Invoice do
       expect(build(:invoice, due_on: 60.days.ago, paid_on: Date.current)).not_to be_overdue
     end
   end
+
+  it "has an overdue scope that agrees with #overdue?" do
+    create(:invoice, due_on: Date.current)
+    create(:invoice, due_on: Date.yesterday, paid_on: Date.current)
+    overdue = create(:invoice, due_on: Date.yesterday)
+
+    expect(described_class.overdue).to contain_exactly(overdue)
+    expect(described_class.all.select(&:overdue?)).to contain_exactly(overdue)
+  end
 end

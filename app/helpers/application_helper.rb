@@ -6,6 +6,17 @@ module ApplicationHelper
     "cancelled" => "badge-ghost"
   }.freeze
 
+  ISSUE_KINDS = {
+    "late_job" => ["Late job", "badge-warning"],
+    "overdue_invoice" => ["Overdue invoice", "badge-error"],
+    "missing_invoice" => ["Not invoiced", "badge-info"]
+  }.freeze
+
+  def issue_kind_badge(issue)
+    label, colour = ISSUE_KINDS.fetch(issue.kind)
+    tag.span(label, class: "badge badge-soft whitespace-nowrap #{colour}")
+  end
+
   def credits(amount)
     "#{number_with_delimiter(amount)} cr"
   end

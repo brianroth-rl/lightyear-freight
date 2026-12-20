@@ -1,6 +1,6 @@
 # Lightyear Freight: spec
 
-Status: **approved by Brian on 2026-12-19**. Stage 1 is built; stage 2 is next.
+Status: **approved by Brian on 2026-12-19**. Stages 1 and 2 are built; stage 3 is next.
 
 ## Purpose
 
@@ -41,6 +41,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
+| RuleRun | One click of Run rules: when, how many issues opened and how many resolved |
 | Review | One run of Claude on one job: prompt version, model, request, response, tokens, cost, status, error |
 
 ## Fee rules
@@ -62,6 +63,10 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 2. **Customers:** list, and a page with the customer's jobs and invoices
 3. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
 4. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
+
+The rules run when the manager clicks **Run rules** on the home page, which shows when they last
+ran. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
+an issue that was accepted or dismissed, and either decision can be undone by reopening the issue.
 
 Accepting an issue only marks it accepted. It does not change the invoice.
 
