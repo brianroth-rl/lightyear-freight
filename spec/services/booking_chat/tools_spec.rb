@@ -22,6 +22,17 @@ RSpec.describe BookingChat::Tools do
     expect(run("suggest_price", weight_metric_tons: 40)).to include("suggested_credits" => 1_400)
   end
 
+  it "lists the most available pilots first" do
+    busy_longer = create(:pilot, name: "Aaa")
+    create(:job, pilot: busy_longer, promised_at: 9.days.from_now)
+    create(:job, pilot: create(:pilot, name: "Bbb"), promised_at: 2.days.from_now)
+    create(:job, pilot: create(:pilot, name: "Ccc"), status: :cancelled, promised_at: 9.days.from_now)
+    create(:job, :delivered, pilot: create(:pilot, name: "Ddd"))
+    create(:job, pilot:)
+
+    expect(run("pilots").pluck("name")).to eq(["Ccc", "Ddd", "Bbb", "Aaa", "Ric Olie"])
+  end
+
   it "explains a request it can't answer", :aggregate_failures do
     expect(run("past_jobs", customer_id: 0)).to eq("There is no customer with that id.")
     expect(run("suggest_price", weight_metric_tons: 0)).to include("at least 1")

@@ -63,7 +63,7 @@ Claude can only use these tools. All but the last only read.
 |---|---|
 | `find_customers` | Customers matching a name or contact, with home system, outstanding balance and past due amount |
 | `past_jobs` | A customer's recent jobs: cargo, weight, route, price and whether each was late |
-| `pilots` | Active pilots, with ship, license and number of jobs in progress |
+| `pilots` | Active pilots, with ship, license and number of jobs in progress. Fewest jobs first, then whoever's last job is due soonest |
 | `suggest_price` | Ruby's suggested price for a weight, and how it was reached |
 | `update_booking` | Fills in or clears fields on this booking, and returns any problems Ruby found |
 | `set_price` | Sets the price to an amount the manager gave in the chat |
