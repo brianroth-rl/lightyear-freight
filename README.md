@@ -17,6 +17,19 @@ docker compose exec app rake db:setup
 - Sidekiq admin: http://localhost:3001/sidekiq
 - MySQL: `127.0.0.1:3308`, with the login in `.env`
 
+### Claude
+
+Reviewing a job needs a Claude API key from https://platform.claude.com, and each review costs a
+little money. Put the key in `.env.development`, which Git ignores, then run `docker compose up -d`:
+
+```
+ANTHROPIC_API_KEY=your-key-here
+```
+
+The instructions Claude gets are in `app/prompts/find_unbilled_charges.md.erb`, the fee rules are in
+`app/services/fee_schedule.rb`, and the model is set in `config/initializers/claude.rb`. Restart the
+containers after changing the rules or the model: `docker compose restart app sidekiq-worker`.
+
 ## Everyday commands
 
 | To | Run |

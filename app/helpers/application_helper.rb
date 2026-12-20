@@ -9,7 +9,8 @@ module ApplicationHelper
   ISSUE_KINDS = {
     "late_job" => ["Late job", "badge-warning"],
     "overdue_invoice" => ["Overdue invoice", "badge-error"],
-    "missing_invoice" => ["Not invoiced", "badge-info"]
+    "missing_invoice" => ["Not invoiced", "badge-info"],
+    "unbilled_charge" => ["Unbilled charge", "badge-accent"]
   }.freeze
 
   def issue_kind_badge(issue)

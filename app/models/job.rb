@@ -4,6 +4,7 @@ class Job < ApplicationRecord
   has_many :events, class_name: "JobEvent", dependent: :destroy
   has_many :notes, dependent: :destroy
   has_many :issues, dependent: :destroy
+  has_many :reviews, dependent: :destroy
   has_one :invoice, dependent: :destroy
 
   enum :status, { scheduled: 0, in_transit: 1, delivered: 2, cancelled: 3 }

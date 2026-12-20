@@ -63,4 +63,9 @@ FactoryBot.define do
     evidence { "Promised for 1 Dec 2026, still in transit." }
     arose_at { 1.day.ago }
   end
+
+  factory :review do
+    job
+    model { "claude-opus-5-5" }
+  end
 end

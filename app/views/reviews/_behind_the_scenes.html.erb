@@ -1,0 +1,28 @@
+<%# locals: (review:) %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body">
+    <h2 class="card-title">Behind the scenes</h2>
+    <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
+      <% [
+           ["Model", review.model],
+           ["Prompt version", review.prompt_version || "–"],
+           ["Tokens in", number_with_delimiter(review.input_tokens) || "–"],
+           ["Tokens out", number_with_delimiter(review.output_tokens) || "–"],
+           ["Cost", review_cost(review)],
+           ["Time", review.duration_ms ? "#{(review.duration_ms / 1000.0).round(1)} s" : "–"]
+         ].each do |label, value| %>
+        <div><dt class="text-base-content/70"><%= label %></dt><dd class="font-medium"><%= value %></dd></div>
+      <% end %>
+    </dl>
+    <div class="mt-2 space-y-2">
+      <% reasoning = review_reasoning(review) %>
+      <%= review_text("Claude's reasoning, summarised", reasoning) if reasoning.present? %>
+      <% if review.request %>
+        <%= review_text("The instructions we sent", review.request["system"]) %>
+        <%= review_text("The job we sent", review.request["messages"].first["content"]) %>
+        <%= review_text("The request settings, with the answer format", JSON.pretty_generate(review.request.except("system", "messages"))) %>
+      <% end %>
+      <%= review_text("The raw response", JSON.pretty_generate(review.response)) if review.response %>
+    </div>
+  </div>
+</section>

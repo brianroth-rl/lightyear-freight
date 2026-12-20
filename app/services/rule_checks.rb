@@ -11,7 +11,7 @@ class RuleChecks
 
   def call
     findings = (late_jobs + overdue_invoices + missing_invoices).index_by(&:key)
-    existing = Issue.all.index_by { |issue| [issue.job_id, issue.kind] }
+    existing = Issue.where(kind: Issue::RULE_KINDS).index_by { |issue| [issue.job_id, issue.kind] }
 
     opened_count = findings.count { |key, finding| record(finding, existing[key]) }
     gone = existing.except(*findings.keys).values.select(&:open?).each(&:resolved!)

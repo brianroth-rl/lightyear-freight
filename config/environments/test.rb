@@ -51,4 +51,7 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Queue jobs in memory, not in the Redis that development uses.
+  config.active_job.queue_adapter = :test
 end

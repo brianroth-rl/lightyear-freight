@@ -30,6 +30,24 @@
       </section>
     <% end %>
 
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="card-title">Ask Claude</h2>
+          <%= button_to "Review", job_reviews_path(@job), class: "btn btn-primary", disabled: !@job.notes.exists? %>
+        </div>
+        <p class="text-base-content/70">Claude reads the notes and looks for charges we forgot to bill. Each review costs a little money.</p>
+        <% reviews = @job.reviews.latest_first.load %>
+        <% if reviews.any? %>
+          <ul class="space-y-1 text-sm">
+            <% reviews.each do |review| %>
+              <li><%= link_to stardate(review.created_at), review_path(review), class: "link link-primary" %>: <%= review_summary(review) %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </section>
+
     <section id="notes" class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <h2 class="card-title">Notes</h2>

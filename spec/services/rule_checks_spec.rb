@@ -119,4 +119,11 @@ RSpec.describe RuleChecks do
       expect(late.issues.sole.evidence).to end_with("delivered 10 Dec 2026.")
     end
   end
+
+  it "leaves the issues Claude found alone" do
+    issue = create(:issue, kind: :unbilled_charge, charge_type: "storage", job: create(:job))
+    run
+
+    expect(issue.reload).to be_open
+  end
 end

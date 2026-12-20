@@ -13,9 +13,18 @@
 <section class="card border border-base-300 bg-base-100">
   <div class="card-body">
     <h2 class="card-title">What we found</h2>
-    <p><%= @issue.evidence %></p>
+    <% if @issue.unbilled_charge? %>
+      <p class="font-medium"><%= @issue.charge_type.humanize %></p>
+      <blockquote class="border-l-2 border-base-content/30 pl-3 italic"><%= @issue.evidence %></blockquote>
+      <p><%= @issue.explanation %></p>
+    <% else %>
+      <p><%= @issue.evidence %></p>
+    <% end %>
     <% if @issue.amount %>
-      <p>Amount: <span class="font-semibold"><%= credits(@issue.amount) %></span></p>
+      <p>
+        Amount: <span class="font-semibold"><%= credits(@issue.amount) %></span>
+        <% if @issue.calculation %><span class="text-sm text-base-content/70">(<%= @issue.calculation %>)</span><% end %>
+      </p>
     <% end %>
     <p><%= link_to "See the whole job", job_path(job), class: "link link-primary" %></p>
   </div>
@@ -47,3 +56,5 @@
     <% end %>
   </div>
 </section>
+
+<%= render "reviews/behind_the_scenes", review: @issue.review if @issue.review %>

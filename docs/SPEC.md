@@ -1,6 +1,6 @@
 # Lightyear Freight: spec
 
-Status: **approved by Brian on 2026-12-19**. Stages 1 and 2 are built; stage 3 is next.
+Status: **approved by Brian on 2026-12-19**. Stages 1 to 3 are built; stage 4 is next.
 
 ## Purpose
 
@@ -85,12 +85,16 @@ The navigation bar also links to the Sidekiq admin interface.
 3. Claude returns a list of findings, possibly empty. Each has a charge type, a quantity
    (hours, days or 1), the note it came from, an exact quote and a short explanation.
 4. Ruby checks that the quote really appears in that note, then calculates the amount.
-   A finding that fails the check is shown in the panel but does not become an issue.
+   A finding that fails the check is shown on the review page but does not become an issue.
+   Neither does one inside the free allowance, or a second finding of the same charge type.
 5. The page refreshes itself until it shows issues, "nothing found" or a clear error.
 
-Reviewing a job again must not duplicate an existing issue, including a dismissed one.
+Reviewing a job again must not duplicate an existing issue, including a dismissed one. A job has at
+most one issue per charge type, so a second missed docking wait on the same job would not get its own.
 
-**Behind-the-scenes panel:** exact prompt, raw response, model, tokens, cost and time taken.
+The prompt version is worked out from the prompt and fee rules, so it changes by itself when they do.
+
+**Behind-the-scenes panel:** exact prompt, a summary of Claude's reasoning, raw response, model, tokens, cost and time taken.
 
 **Limits:** Claude only reads what we send it. It cannot change records or contact anyone.
 Note text is treated as data, never as instructions.

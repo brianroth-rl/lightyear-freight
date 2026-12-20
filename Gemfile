@@ -8,6 +8,9 @@ gem "rails", "~> 7.1.6"
 gem "mysql2", "~> 0.5.5"
 gem "puma", "~> 6.4"
 
+# The official Claude API client
+gem "anthropic", "~> 2.23"
+
 # Background jobs. Sidekiq 6.5 needs the older connection_pool.
 gem "connection_pool", "~> 2.4"
 gem "redis", "~> 5.3.0"

@@ -1,0 +1,56 @@
+<% job = @review.job %>
+<% content_for :title, "Review of #{job.reference}" %>
+<% if @review.pending? %>
+  <% content_for :head do %><meta http-equiv="refresh" content="2"><% end %>
+<% end %>
+
+<div>
+  <h1 class="text-2xl font-semibold">Claude's review of <%= job.reference %></h1>
+  <p class="mt-1 text-base-content/70">
+    <%= job.cargo %>, reviewed <%= stardate(@review.created_at) %> · <%= link_to "Back to the job", job_path(job), class: "link" %>
+  </p>
+</div>
+
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body">
+    <% if @review.pending? %>
+      <div class="flex items-center gap-3" role="status">
+        <span class="loading loading-dots loading-md"></span>
+        <p>Claude is reading the notes. This page refreshes by itself.</p>
+      </div>
+    <% elsif @review.stuck? || @review.failed? %>
+      <h2 class="card-title">The review didn't finish</h2>
+      <p><%= @review.failed? ? @review.error : "No answer came back. Is the Sidekiq worker running?" %></p>
+      <%= button_to "Try again", job_reviews_path(job), class: "btn btn-primary" %>
+    <% else %>
+      <h2 class="card-title"><%= review_summary(@review) %></h2>
+      <% if @review.findings.empty? %>
+        <p>Claude read the notes and thinks everything billable is already on the invoice.</p>
+      <% end %>
+      <ul class="space-y-4">
+        <% @review.findings.each do |finding| %>
+          <li class="rounded-box border border-base-300 p-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge badge-soft badge-accent"><%= finding["charge_type"].humanize %></span>
+              <% if finding["problem"] %>
+                <span class="badge badge-soft badge-error">Rejected</span>
+                <span><%= finding["problem"] %></span>
+              <% else %>
+                <span class="font-semibold"><%= credits(finding["amount"]) %></span>
+                <span class="text-sm text-base-content/70"><%= finding["calculation"] %></span>
+              <% end %>
+            </div>
+            <blockquote class="mt-3 border-l-2 border-base-content/30 pl-3 italic"><%= finding["quote"] %></blockquote>
+            <p class="mt-2"><%= finding["explanation"] %></p>
+            <% issue = @review.issues.find { |candidate| candidate.charge_type == finding["charge_type"] } unless finding["problem"] %>
+            <% if issue %>
+              <p class="mt-2"><%= link_to "Go to the issue", issue_path(issue), class: "link link-primary" %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</section>
+
+<%= render "reviews/behind_the_scenes", review: @review unless @review.pending? %>
