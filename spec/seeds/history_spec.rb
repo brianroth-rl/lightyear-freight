@@ -54,10 +54,27 @@ RSpec.describe Seeds::History do
   end
 
   describe "the planted patterns" do
-    let(:cost) do
-      truth = history.plan.to_h { |entry| [entry.job[:reference], entry.truth] }.merge(TrueHiddenCost.marked_truth)
+    let(:report) do
+      truth = history.plan.to_h { |entry| [entry.job[:reference], entry.truth] }
+      Seeds::Generator.scenarios.each { |scenario| truth[scenario["reference"]] = scenario["happened"] }
       history.call
-      TrueHiddenCost.new(truth, today:)
+      label_with(truth)
+      Pricing::Report.new(today:)
+    end
+
+    # As if Claude had labelled every job perfectly.
+    def label_with(truth)
+      ids = Job.pluck(:reference, :id).to_h
+      labels = truth.compact.map do |reference, happened|
+        event = { what: happened["event"], cause: happened["cause"], quantity: happened["quantity"], problem: nil }
+        { job_id: ids.fetch(reference), events: [event], response: {}, model: "answer-key", prompt_version: "x", notes_digest: "x",
+          input_tokens: 0, output_tokens: 0 }
+      end
+      JobLabel.insert_all!(labels) # rubocop:disable Rails/SkipsModelValidations -- much faster, and only for this test
+    end
+
+    def figures(name)
+      report.customer(Customer.find_by!(name:)).first
     end
 
     it "flags exactly the customers the answer key says", :aggregate_failures do
@@ -68,17 +85,17 @@ RSpec.describe Seeds::History do
 
       Customer.pluck(:name).each do |name|
         answer = planted.dig(name, "answer") || "not_flagged"
-        result = cost.for(name)
-        expect(result[:flagged]).to eq(answer != "not_flagged"), "#{name}: #{result}"
-        expect(result[:flagged_if_billed]).to eq(%w[not_flagged fix_billing].exclude?(answer)), "#{name}: #{result}"
+        result = figures(name)
+        expect(result.flagged?).to eq(answer != "not_flagged"), "#{name}: #{result.checks}"
+        expect(result.fix_billing?).to eq(answer == "fix_billing"), "#{name}: #{result.checks(if_billed: true)}"
       end
     end
 
     it "would flag the small and one-off cases if not for the rules about them", :aggregate_failures do
       too_few = described_class.planted.values.select { |customer| customer["why"] == "too_few_jobs" }.pluck("name")
 
-      expect(too_few.map { |name| cost.for(name)[:excess] }).to all(be > 5)
-      expect(cost.for("Gravity Returns Ltd")[:excess]).to be > 5
+      expect(too_few.map { |name| figures(name).excess_percent }).to all(be > 5)
+      expect(figures("Gravity Returns Ltd").excess_percent).to be > 5
     end
   end
 end

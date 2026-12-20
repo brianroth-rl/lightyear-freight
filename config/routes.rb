@@ -5,7 +5,11 @@ Rails.application.routes.draw do
 
   resources :issues, only: %i[show update]
   resources :rule_runs, only: :create
-  resources :customers, only: %i[index show]
+  resources :customers, only: %i[index show] do
+    get :pricing, to: "pricing#show"
+  end
+  get :pricing, to: "pricing#index"
+  resources :label_runs, only: :create
   resources :jobs, only: %i[index show] do
     resources :notes, only: :create
     resources :reviews, only: :create

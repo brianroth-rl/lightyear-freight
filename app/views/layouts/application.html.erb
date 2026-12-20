@@ -19,6 +19,7 @@
           <li><%= nav_link "Home", root_path, active: controller_name == "issues" %></li>
           <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs notes reviews]) %></li>
           <li><%= nav_link "Customers", customers_path, active: controller_name == "customers" %></li>
+          <li><%= nav_link "Pricing", pricing_path, active: controller_name == "pricing" %></li>
           <li><%= link_to "Sidekiq", "/sidekiq" %></li>
         </ul>
       </nav>

@@ -1,0 +1,125 @@
+<% content_for :title, "Pricing review: #{@customer.name}" %>
+<div>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-semibold"><%= @customer.name %></h1>
+    <%= pricing_badge(@figures) %>
+  </div>
+  <p class="mt-1 text-base-content/70">
+    <%= link_to "All pricing", pricing_path, class: "link" %> · <%= link_to "Customer page", customer_path(@customer), class: "link" %>
+  </p>
+</div>
+
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+  <section class="card border border-base-300 bg-base-100 lg:col-span-2">
+    <div class="card-body">
+      <h2 class="card-title">What they cost us</h2>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead><tr><th><span class="sr-only">Figure</span></th><th class="text-right">Last 12 months</th><th class="text-right">12 months before</th></tr></thead>
+          <tbody class="tabular-nums">
+            <% [
+                 ["Delivered jobs", ->(year) { year.size }],
+                 ["Freight revenue", ->(year) { whole_credits(year.revenue) }],
+                 ["Waiting", ->(year) { whole_credits(year.part(:waiting)) }],
+                 ["Extra work", ->(year) { whole_credits(year.part(:extra_work)) }],
+                 ["Late payment", ->(year) { whole_credits(year.part(:late_payment)) }],
+                 ["Total hidden cost", ->(year) { whole_credits(year.actual) }],
+                 ["Expected for the same trips", ->(year) { whole_credits(year.expected) }]
+               ].each do |label, value| %>
+              <tr><th class="font-normal"><%= label %></th><td class="text-right"><%= value.call(@figures) %></td><td class="text-right"><%= value.call(@before) %></td></tr>
+            <% end %>
+          </tbody>
+          <tfoot class="text-base text-base-content tabular-nums">
+            <tr>
+              <th>Excess</th>
+              <% [@figures, @before].each do |year| %>
+                <td class="text-right"><%= whole_credits(year.excess) %> (<%= excess_or_dash(year) %>)</td>
+              <% end %>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <% anywhere = @figures.rows.select(&:anywhere).map { |row| row.job.destination }.uniq.sort %>
+      <% if anywhere.any? %>
+        <p class="text-sm text-base-content/70">
+          Too few other customers ship to <%= anywhere.to_sentence %> to compare with, so those jobs are compared with a typical job to anywhere.
+          If the station is the cause, these figures can't show it.
+        </p>
+      <% end %>
+    </div>
+  </section>
+
+  <div class="space-y-6">
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">What it suggests</h2>
+        <% if @figures.fix_billing? %>
+          <p>Bill them properly first. We could have billed <strong><%= whole_credits(@figures.billing_gap) %></strong> more of this cost, and then they wouldn't stand out.</p>
+        <% elsif @figures.flagged? %>
+          <p>An increase of <strong><%= percent(@figures.suggested_increase) %></strong> would recover the excess.</p>
+          <% if @figures.billing_gap.round.positive? %>
+            <p class="text-sm text-base-content/70">That leaves out <%= whole_credits(@figures.billing_gap) %> we could have billed and didn't.</p>
+          <% end %>
+          <p class="text-sm text-base-content/70">This is only arithmetic. It doesn't say whether the cause is the customer, or is likely to continue.</p>
+        <% else %>
+          <p>Nothing. They don't meet every rule for standing out.</p>
+        <% end %>
+        <ul class="mt-2 space-y-2 text-sm">
+          <% @figures.checks.each do |check| %>
+            <li class="flex gap-2">
+              <span class="<%= check.passed ? "text-error" : "text-success" %>" aria-hidden="true"><%= check.passed ? "●" : "○" %></span>
+              <span><%= PricingHelper::CHECKS.fetch(check.name) %>: <strong><%= check.passed ? "yes" : "no" %></strong>, <%= check_value(check) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Who caused it</h2>
+        <p class="text-sm text-base-content/70">Waiting and extra work in the last 12 months. Problems we caused are left out.</p>
+        <dl class="grid grid-cols-[1fr_auto] gap-y-2 text-sm tabular-nums">
+          <% causes = @figures.by_cause %>
+          <% PricingHelper::CAUSES.each do |cause, label| %>
+            <dt class="text-base-content/70"><%= label %></dt><dd class="text-right"><%= whole_credits(causes[cause]) %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="space-y-3">
+  <h2 class="text-lg font-semibold">Jobs that cost more than expected, last 12 months</h2>
+  <% costly = @figures.costly_rows %>
+  <% if costly.any? %>
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Job</th><th>Delivered</th><th>Destination</th><th>What the notes say</th><th class="text-right">Waiting</th>
+            <th class="text-right">Extra work</th><th class="text-right">Late payment</th><th class="text-right">Expected</th><th class="text-right">Excess</th>
+          </tr>
+        </thead>
+        <tbody class="tabular-nums">
+          <% costly.each do |row| %>
+            <tr class="hover:bg-base-200">
+              <td class="whitespace-nowrap"><%= link_to row.job.reference, job_path(row.job), class: "link link-primary link-hover font-medium" %></td>
+              <td class="whitespace-nowrap"><%= short_date(row.job.delivered_at) %></td>
+              <td><%= row.job.destination %></td>
+              <td><%= label_names(row.cost.events) %></td>
+              <td class="whitespace-nowrap text-right"><%= whole_credits(row.cost.waiting) %></td>
+              <td class="whitespace-nowrap text-right"><%= whole_credits(row.cost.extra_work) %></td>
+              <td class="whitespace-nowrap text-right"><%= whole_credits(row.cost.late_payment) %></td>
+              <td class="whitespace-nowrap text-right"><%= whole_credits(row.expected) %></td>
+              <td class="whitespace-nowrap text-right font-semibold"><%= whole_credits(row.excess) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">None.</p>
+  <% end %>
+</section>

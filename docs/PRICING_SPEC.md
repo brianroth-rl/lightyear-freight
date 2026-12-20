@@ -1,6 +1,6 @@
 # Customer pricing review: spec
 
-Status: **approved by Brian on 2026-12-19**. Stages 5 and 6 are built; stage 7 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-19**. Stages 5 to 7 are built; stage 8 is next. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 
@@ -53,12 +53,13 @@ A customer is flagged when all of these are true for the last 12 months:
 - They had at least 10 delivered jobs
 - Their excess is at least 5% of freight revenue
 - At least 4 of their jobs each cost more than expected
-- They would still be flagged without their single most expensive job
+- Their excess would still be at least 5% without their single most expensive job
 
 The 12 months before are shown beside it, to tell whether things are getting better or worse.
 
 **Destinations** are compared in the same way with all other destinations, in their own list. This
-shows a bad station as a bad station, not as several bad customers.
+shows a bad station as a bad station, not as several bad customers. If most jobs to a place are for one
+customer, the list says so, because the two can't be told apart.
 
 **Billing gap:** if a customer would not be flagged had we billed everything the fee rules allow,
 Ruby marks them **Fix our billing**. Claude isn't asked, because arithmetic has settled it.
@@ -131,7 +132,7 @@ and assigns customers at random.
   jobs delivered late that were promised more than 4 months ago. Without this, old late jobs would flood the list.
 - `rake history:load` adds it to a database already in use and erases nothing.
 
-New tables: job labels, and pricing reviews (figures at the time, recommendation, decision, and the
+New tables: job labels, label runs (the progress and cost of each click of **Label notes**), and pricing reviews (figures at the time, recommendation, decision, and the
 same call details a Review keeps).
 
 ## Measuring it

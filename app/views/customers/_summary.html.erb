@@ -9,6 +9,7 @@
           <% if customer.industry %><span class="badge badge-soft badge-primary"><%= customer.industry %></span><% end %>
         </div>
         <% if customer.about %><p class="max-w-prose text-base-content/70"><%= customer.about %></p><% end %>
+        <p><%= link_to "Pricing review", customer_pricing_path(customer), class: "link link-primary" %></p>
       </div>
     </div>
 

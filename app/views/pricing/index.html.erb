@@ -1,0 +1,86 @@
+<% content_for :title, "Pricing" %>
+<% if @label_run&.pending? %>
+  <% content_for :head do %><meta http-equiv="refresh" content="3"><% end %>
+<% end %>
+
+<div>
+  <h1 class="text-2xl font-semibold">Pricing</h1>
+  <p class="mt-1 max-w-prose text-base-content/70">
+    Who costs us more than their price covers? Excess is what a customer cost us in the last 12 months beyond what
+    other customers' jobs to the same places typically cost.
+  </p>
+</div>
+
+<%= render "label_notes", run: @label_run, waiting: @waiting, estimate: @estimate %>
+
+<section class="space-y-3">
+  <h2 class="text-lg font-semibold">Customers that stand out</h2>
+  <% if @customers.any? %>
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Customer</th><th>Result</th><th class="text-right">Jobs</th><th class="text-right">Excess</th>
+            <th class="text-right">Share of revenue</th><th class="text-right">Year before</th><th class="text-right">Increase to recover it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @customers.each do |entry| %>
+            <tr class="hover:bg-base-200">
+              <td><%= link_to entry.name.name, customer_pricing_path(entry.name), class: "link link-primary link-hover font-medium" %></td>
+              <td><%= pricing_badge(entry.figures) %></td>
+              <td class="text-right tabular-nums"><%= entry.figures.size %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= whole_credits(entry.figures.excess) %></td>
+              <td class="text-right tabular-nums"><%= percent(entry.figures.excess_percent) %></td>
+              <td class="text-right tabular-nums"><%= excess_or_dash(entry.before) %></td>
+              <td class="text-right tabular-nums"><%= entry.figures.fix_billing? ? "–" : percent(entry.figures.suggested_increase) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-base-content/70">
+      <strong>Fix our billing</strong> means they wouldn't stand out if we had billed everything the fee rules allow.
+      Standing out is a reason to look, not a verdict.
+    </p>
+  <% else %>
+    <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">No customer stands out.</p>
+  <% end %>
+</section>
+
+<section class="space-y-3">
+  <h2 class="text-lg font-semibold">Destinations</h2>
+  <% if @destinations.any? %>
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Destination</th><th>Result</th><th class="text-right">Jobs</th><th class="text-right">Excess</th>
+            <th class="text-right">Share of revenue</th><th class="text-right">Year before</th><th class="text-right">Caused by the station</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @destinations.each do |entry| %>
+            <tr class="hover:bg-base-200">
+              <td class="whitespace-nowrap font-medium"><%= entry.name %></td>
+              <td>
+                <%= destination_badge(entry) %>
+                <% if entry.main_customer && entry.figures.flagged? %>
+                  <%= link_to entry.main_customer.name, customer_pricing_path(entry.main_customer), class: "link link-hover text-sm" %>
+                <% end %>
+              </td>
+              <td class="text-right tabular-nums"><%= entry.figures.size %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= whole_credits(entry.figures.excess) %></td>
+              <td class="text-right tabular-nums"><%= percent(entry.figures.excess_percent) %></td>
+              <td class="text-right tabular-nums"><%= excess_or_dash(entry.before) %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= whole_credits(entry.figures.by_cause["station"]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-base-content/70">Each place is compared with a typical job to anywhere else.</p>
+  <% else %>
+    <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">Nothing has been delivered in the last 12 months.</p>
+  <% end %>
+</section>

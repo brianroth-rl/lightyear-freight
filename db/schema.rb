@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000006) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000007) do
   create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -114,6 +114,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000006) do
     t.index ["pilot_id"], name: "index_jobs_on_pilot_id"
     t.index ["reference"], name: "index_jobs_on_reference", unique: true
     t.index ["status"], name: "index_jobs_on_status"
+  end
+
+  create_table "label_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.integer "status", default: 0, null: false
+    t.string "model", null: false
+    t.integer "planned_count", null: false
+    t.integer "labelled_count", default: 0, null: false
+    t.integer "failed_count", default: 0, null: false
+    t.decimal "cost_usd", precision: 10, scale: 6, default: "0.0", null: false
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "label_score_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

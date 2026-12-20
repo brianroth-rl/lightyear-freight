@@ -94,6 +94,12 @@ Labelling can be stopped and run again, and it carries on with the jobs that are
 `label_model` in `config/initializers/claude.rb`, and the prompt is `app/prompts/label_notes.md.erb`.
 Changing the prompt makes every label out of date.
 
+### Pricing
+
+The Pricing page compares what each customer really costs us with what their trips should cost. It uses
+no AI beyond the labels. The rates and rules are in `app/services/pricing.rb`. Its **Label notes** button
+does the same as `rake claude:label`, in the background.
+
 ## Good to know
 
 - **The seeds build the same company every time**, apart from dates, which count back from today.

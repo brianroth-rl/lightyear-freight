@@ -36,6 +36,13 @@ FactoryBot.define do
     end
   end
 
+  factory :job_event do
+    job
+    kind { :arrived }
+    description { "Arrived" }
+    occurred_at { 1.day.ago }
+  end
+
   factory :note do
     job
     source { :pilot }
@@ -86,6 +93,11 @@ FactoryBot.define do
     input_tokens { 1_000 }
     output_tokens { 100 }
     cost_usd { 0.0002 }
+  end
+
+  factory :label_run do
+    model { "claude-haiku-5-5" }
+    planned_count { 3 }
   end
 
   factory :label_score_run do
