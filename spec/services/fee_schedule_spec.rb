@@ -26,6 +26,10 @@ RSpec.describe FeeSchedule do
     expect(amount("special_handling", 1)).to eq(250)
   end
 
+  it "bills what we paid for bribes and fees", :aggregate_failures do
+    described_class::AT_COST.each { |type| expect(amount(type, 320.0)).to eq(320) }
+  end
+
   it "explains its arithmetic" do
     expect(described_class.price("docking_wait", 4.5).calculation).to eq("4.5 hours, less 2 free, is 3 × 150 cr")
   end

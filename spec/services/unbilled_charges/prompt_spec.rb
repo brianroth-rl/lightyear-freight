@@ -20,6 +20,17 @@ RSpec.describe UnbilledCharges::Prompt do
     expect(prompt.job_details).to include("Not invoiced yet")
   end
 
+  it "sends charges recorded on a job in progress, and says they will be invoiced", :aggregate_failures do
+    flying = create(:job, :in_transit)
+    expect(build(:job_charge, job: flying).record).to eq(:added)
+    details = JSON.parse(described_class.new(flying.reload).job_details[/\{.*\}/m])
+
+    expect(details["notes"].sole).to include("source" => "additional_charge", "text" => "Bribe of 200 cr: Harbor master")
+    expect(details["invoice"]).to eq(
+      "status" => "Not invoiced yet", "added_on_delivery" => [{ "charge_type" => "bribe", "description" => "Harbor master", "credits" => 200 }]
+    )
+  end
+
   it "includes every fee rule" do
     expect(prompt.instructions).to include(*FeeSchedule.rules.values)
   end

@@ -100,7 +100,7 @@ RSpec.describe "Invoices" do
     end
 
     it "explains what is wrong, keeps what was typed and changes nothing", :aggregate_failures do
-      [{ amount: "" }, { amount: "-5" }, { amount: "1.5" }, { amount: "99999999999" }, { charge_type: "bribe" }].each do |wrong|
+      [{ amount: "" }, { amount: "-5" }, { amount: "1.5" }, { amount: "99999999999" }, { charge_type: "teleport" }].each do |wrong|
         expect { add(**wrong) }.not_to change(InvoiceLine, :count)
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include('value="Storage, 5 days"', 'role="alert"', money("1,450"))

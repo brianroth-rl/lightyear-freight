@@ -44,6 +44,8 @@ module UnbilledCharges
       return "That charge type doesn't exist." unless known
       return "The quantity has to be more than zero." if price.nil?
 
+      return "The amount is too large to be right." if price.amount > 1_000_000
+
       "Inside the free allowance, so there is nothing to bill." if price.amount.zero?
     end
   end

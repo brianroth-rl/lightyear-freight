@@ -10,7 +10,9 @@ class FeeSchedule
   STORAGE_FREE_DAYS = 1
   STORAGE_RATE = 75
 
-  CHARGE_TYPES = %w[docking_wait redelivery special_handling storage].freeze
+  # Money we paid out for the job. The customer is billed exactly what we paid.
+  AT_COST = %w[bribe docking_fee other_fee].freeze
+  CHARGE_TYPES = (%w[docking_wait redelivery special_handling storage] + AT_COST).freeze
 
   class << self
     def rules
@@ -18,17 +20,21 @@ class FeeSchedule
         "docking_wait" => "The first #{DOCKING_FREE_HOURS} hours are free, then #{DOCKING_RATE} credits per hour, rounded up to a full hour.",
         "redelivery" => "#{REDELIVERY_FEE} credits when the recipient is absent or refuses a correct delivery.",
         "special_handling" => "#{SPECIAL_HANDLING_FEE} credits when cargo needs unplanned containment, feeding or calming.",
-        "storage" => "#{STORAGE_RATE} credits per day after the first day, when the customer asks us to hold cargo."
+        "storage" => "#{STORAGE_RATE} credits per day after the first day, when the customer asks us to hold cargo.",
+        "bribe" => "The exact credits we had to pay someone to let the job go ahead.",
+        "docking_fee" => "The exact credits a station or port charged us for using a dock. Time spent waiting for a dock is docking_wait instead.",
+        "other_fee" => "The exact credits of any other fee we had to pay to do the job, such as a toll or a permit."
       }
     end
 
-    # quantity is the total hours or days, before the free allowance comes off.
+    # quantity is the total hours or days, before the free allowance comes off, or the credits we paid.
     def price(charge_type, quantity)
       case charge_type
       when "docking_wait" then timed(quantity, DOCKING_FREE_HOURS, DOCKING_RATE, "hour")
       when "storage" then timed(quantity, STORAGE_FREE_DAYS, STORAGE_RATE, "day")
       when "redelivery" then Price.new(amount: REDELIVERY_FEE, calculation: "Flat fee")
       when "special_handling" then Price.new(amount: SPECIAL_HANDLING_FEE, calculation: "Flat fee")
+      when *AT_COST then Price.new(amount: quantity.ceil, calculation: "Billed at cost")
       else raise ArgumentError, "unknown charge type: #{charge_type}"
       end
     end

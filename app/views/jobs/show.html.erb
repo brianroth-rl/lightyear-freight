@@ -74,7 +74,7 @@
                   <span><%= note.author_name %></span>
                   <span><%= stardate(note.recorded_at) %></span>
                 </p>
-                <p class="mt-1 whitespace-pre-line break-words"><%= note.system_note? ? system_note_text(note, @job.invoice) : note.body %></p>
+                <p class="mt-1 whitespace-pre-line break-words"><%= note.system_note? || note.additional_charge? ? system_note_text(note, @job.invoice) : note.body %></p>
               </li>
             <% end %>
           </ul>
@@ -83,6 +83,10 @@
         <% end %>
       </div>
     </section>
+
+    <% if @job.in_progress? || (@job.invoice.nil? && @job.charges.exists?) %>
+      <%= render "jobs/charges", job: @job, charge: @charge || JobCharge.new %>
+    <% end %>
 
     <section id="add-note" class="card border border-base-300 bg-base-100">
       <div class="card-body">
@@ -134,8 +138,8 @@
           <h2 class="card-title justify-between"><%= link_to invoice.number, invoice_path(invoice), class: "link" %> <%= invoice_badge(invoice) %></h2>
           <table class="w-full text-sm">
             <tbody>
-              <% invoice.lines.each do |line| %>
-                <tr><td class="py-1 pr-4"><%= line.description %></td><td class="whitespace-nowrap py-1 text-right tabular-nums"><%= credits(line.amount) %></td></tr>
+              <% invoice.lines.sort_by { |line| [line.freight? ? 0 : 1, line.id] }.each do |line| %>
+                <tr><td class="py-1 pr-4"><%= "#{line.charge_type.humanize}: " if FeeSchedule::AT_COST.include?(line.charge_type) %><%= line.description %></td><td class="whitespace-nowrap py-1 text-right tabular-nums"><%= credits(line.amount) %></td></tr>
               <% end %>
             </tbody>
             <tfoot>

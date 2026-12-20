@@ -70,7 +70,7 @@ module ApplicationHelper
     safe_join(parts.map { |part| part == number ? link_to(part, invoice_path(part), class: "link") : format.call(part) })
   end
 
-  # A note the app wrote, with its amount and invoice number shown as they are everywhere else.
+  # A note that the app wrote, with its amount and invoice number shown as they are everywhere else.
   def system_note_text(note, invoice)
     with_invoice_link(note.body, invoice&.number) { |part| with_credit_symbols(part) }
   end

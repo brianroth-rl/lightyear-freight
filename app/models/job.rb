@@ -3,6 +3,7 @@ class Job < ApplicationRecord
   belongs_to :pilot
   has_many :events, class_name: "JobEvent", dependent: :destroy
   has_many :notes, dependent: :destroy
+  has_many :charges, class_name: "JobCharge", dependent: :destroy
   has_many :issues, dependent: :destroy
   has_many :reviews, dependent: :destroy
   has_one :invoice, dependent: :destroy
@@ -30,12 +31,20 @@ class Job < ApplicationRecord
     (delivered_at || Time.current) > promised_at
   end
 
-  # Bills the quoted price. Anything extra, such as a docking wait, is left for a review to find.
-  def create_freight_invoice!
+  # Includes a docked job, which stays in transit until it's delivered.
+  def in_progress?
+    scheduled? || in_transit?
+  end
+
+  # Bills the quoted price and the charges added along the way. Anything else, such as a docking
+  # wait, is left for a review to find.
+  def create_delivery_invoice!
     issued_on = Date.current
+    freight = InvoiceLine.new(charge_type: :freight, description: "Freight, #{origin} to #{destination}", amount: quoted_price)
+    additional = charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }
     create_invoice!(
       number: reference.sub("LF", "INV"), issued_on:, due_on: issued_on + customer.payment_terms_days,
-      lines: [InvoiceLine.new(charge_type: :freight, description: "Freight, #{origin} to #{destination}", amount: quoted_price)]
+      lines: [freight, *additional]
     )
   end
 

@@ -1,6 +1,7 @@
 <% job = @invoice.job %>
 <% customer = job.customer %>
 <% content_for :title, @invoice.number %>
+<% freight, additional = @invoice.lines.sort_by(&:id).partition(&:freight?) %>
 <div>
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-2xl font-semibold"><%= @invoice.number %></h1>
@@ -22,14 +23,18 @@
               <tr><th>Type</th><th>Description</th><th class="text-right">Amount</th></tr>
             </thead>
             <tbody>
-              <% @invoice.lines.sort_by(&:id).each do |line| %>
-                <tr>
-                  <td><%= line.charge_type.humanize %></td>
-                  <td><%= line.description %></td>
-                  <td class="whitespace-nowrap text-right tabular-nums"><%= credits(line.amount) %></td>
-                </tr>
-              <% end %>
+              <%= render partial: "invoices/line", collection: freight %>
             </tbody>
+            <% if additional.any? %>
+              <tbody id="additional-charges">
+                <tr class="bg-base-200"><th colspan="3" scope="rowgroup" class="text-base-content">Additional charges</th></tr>
+                <%= render partial: "invoices/line", collection: additional %>
+                <tr class="font-medium">
+                  <td colspan="2">Additional charges subtotal</td>
+                  <td class="whitespace-nowrap text-right tabular-nums"><%= credits(additional.sum(&:amount)) %></td>
+                </tr>
+              </tbody>
+            <% end %>
             <tfoot>
               <tr class="text-base font-semibold text-base-content">
                 <td colspan="2">Total</td>

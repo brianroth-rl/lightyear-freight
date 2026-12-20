@@ -50,6 +50,13 @@ FactoryBot.define do
     body { "Smooth run." }
   end
 
+  factory :job_charge do
+    job
+    charge_type { :bribe }
+    description { "Harbor master" }
+    amount { 200 }
+  end
+
   factory :invoice do
     job factory: %i[job delivered]
     sequence(:number) { |n| "INV-#{n}" }

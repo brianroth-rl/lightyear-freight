@@ -1,0 +1,58 @@
+<%# locals: (job:, charge:) %>
+<% charges = job.charges.order(:id).load %>
+<section id="additional-charges" class="card border border-base-300 bg-base-100">
+  <div class="card-body">
+    <h2 class="card-title">Additional charges</h2>
+    <% if charges.any? %>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr><th>Type</th><th>Description</th><th class="text-right">Amount</th></tr>
+          </thead>
+          <tbody>
+            <% charges.each do |saved| %>
+              <tr>
+                <td><%= saved.charge_type.humanize %></td>
+                <td class="break-words"><%= saved.description %></td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= credits(saved.amount) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+          <tfoot>
+            <tr class="font-semibold text-base-content">
+              <td colspan="2">Total</td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= credits(charges.sum(&:amount)) %></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    <% end %>
+    <% if job.in_progress? %>
+      <p class="text-sm text-base-content/70">
+        Anything we have to pay along the way. It goes on the invoice when the job is delivered, and a note goes on the job.
+      </p>
+      <%= form_with model: charge, url: job_charges_path(job, anchor: "additional-charges"), class: "space-y-4" do |form| %>
+        <% if charge.errors.any? %>
+          <div role="alert" class="alert alert-error alert-soft"><%= charge.errors.full_messages.to_sentence %></div>
+        <% end %>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= form.label :charge_type, "Type", class: "label mb-1" %>
+            <%= form.select :charge_type, JobCharge.charge_types.keys.map { |type| [type.humanize, type] }, {}, class: "select w-full" %>
+          </div>
+          <div>
+            <%= form.label :amount, "Amount, in credits", class: "label mb-1" %>
+            <%= form.number_field :amount, min: 1, max: 1_000_000, step: 1, class: "input w-full", required: true %>
+          </div>
+        </div>
+        <div>
+          <%= form.label :description, "What was it for? The customer sees this.", class: "label mb-1" %>
+          <%= form.text_field :description, maxlength: 255, class: "input w-full", required: true, placeholder: "Harbor master at Kessel" %>
+        </div>
+        <button type="submit" class="btn btn-primary">Add charge</button>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-base-content/70">This job was never invoiced, so these haven't been billed.</p>
+    <% end %>
+  </div>
+</section>

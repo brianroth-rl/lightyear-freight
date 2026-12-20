@@ -1,14 +1,15 @@
 class Note < ApplicationRecord
   belongs_to :job
 
-  enum :source, { pilot: 0, dispatcher: 1, customer_call: 2, system_note: 3 }, validate: true
+  enum :source, { pilot: 0, dispatcher: 1, customer_call: 2, system_note: 3, additional_charge: 4 }, validate: true
 
-  # Notes written by people. The app writes the others itself, so they are kept from Claude:
-  # they say what we did, not what happened on the job.
+  # Notes that Claude may read. A system note says what we did to an invoice, not what happened on
+  # the job, so it is left out. An additional charge did happen on the job, so it stays in.
   scope :written, -> { where.not(source: :system_note) }
 
+  # The kinds that people write. The app writes the others itself.
   def self.written_sources
-    sources.keys - ["system_note"]
+    sources.keys - %w[system_note additional_charge]
   end
 
   before_validation { self.recorded_at ||= Time.current }

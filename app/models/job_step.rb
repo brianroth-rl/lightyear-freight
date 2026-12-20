@@ -63,7 +63,7 @@ class JobStep
       job.update!(job_changes)
       job.events.create!(kind: step.event, description:, occurred_at:)
       note.save! if note.body.present?
-      job.create_freight_invoice! if name == "deliver" && job.invoice.nil?
+      job.create_delivery_invoice! if name == "deliver" && job.invoice.nil?
       true
     end
   end

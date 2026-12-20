@@ -36,6 +36,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
+| JobCharge | Something we paid while a job was in progress, such as a bribe or a docking fee |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
 | RuleRun | One click of Run rules: when, how many issues opened and how many resolved |
 | Review | One run of Claude on one job: prompt version, model, request, response, tokens, cost, status, error |
@@ -50,6 +51,9 @@ These are invented, so Claude can only know them because we tell it.
 | Redelivery | 400 credits when the recipient is absent or refuses a correct delivery |
 | Special handling | 250 credits when cargo needs unplanned containment, feeding or calming |
 | Storage | 75 credits per day after the first day, when the customer asks us to hold cargo |
+| Bribe | What we paid someone to let the job go ahead, billed at cost |
+| Docking fee | What a station or port charged us for using a dock, billed at cost |
+| Other fee | Any other fee we had to pay to do the job, such as a toll, billed at cost |
 
 Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
@@ -75,8 +79,14 @@ can't be in the future or before the last thing on the timeline, and can save a 
 | Dock | After arriving | Adds to the timeline; can be skipped | Optional |
 | Deliver | After arriving | Marks the job delivered and creates its invoice | Optional |
 
-Steps can't be undone. The invoice is issued the day the step is saved, for the quoted price, and is due
-after the customer's payment terms. It only covers freight: finding anything extra is what Review is for.
+Steps can't be undone. The invoice is issued the day the step is saved, and is due after the
+customer's payment terms. It covers the quoted price and any additional charges; finding anything else is
+what Review is for.
+
+**Additional charges** are bribes, docking fees and other fees we pay on the way. They can be added to a
+job's page while it is scheduled or in transit, including when docked. Each one also puts a note on the job,
+which reviews read. On delivery they go on the invoice, which lists everything except freight in its own
+section with a subtotal. A cancelled job has no invoice, so its charges aren't billed.
 
 The rules run when the manager clicks **Run rules** on the home page, which shows when they last
 ran. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
@@ -97,7 +107,7 @@ The navigation bar also links to the Sidekiq admin interface.
 1. The manager clicks **Review**. Rails creates a Review and queues a Sidekiq job.
 2. The job sends Claude the job, its events, notes, invoice and the fee rules.
 3. Claude returns a list of findings, possibly empty. Each has a charge type, a quantity
-   (hours, days or 1), the note it came from, an exact quote and a short explanation.
+   (hours, days, credits paid or 1), the note it came from, an exact quote and a short explanation.
 4. Ruby checks that the quote really appears in that note, then calculates the amount.
    A finding that fails the check is shown on the review page but does not become an issue.
    Neither does one inside the free allowance, or a second finding of the same charge type.
@@ -126,7 +136,7 @@ cancellation. If nothing was typed, the note leaves the reason out, with no plac
 **Suggest description**, on the invoice's charge form, works the same way. Claude reads the job's notes
 and writes one plain line for the customer to see.
 
-Adding a charge also puts a note on the job, written by System. Claude never sees these notes in reviews,
+Adding a charge to an invoice also puts a note on the job, written by System. Claude never sees these notes in reviews,
 labels or drafts, because they say what we did rather than what happened.
 
 ## Measuring Claude

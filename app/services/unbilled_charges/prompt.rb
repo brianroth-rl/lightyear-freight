@@ -44,9 +44,14 @@ module UnbilledCharges
     end
 
     def invoice_details
-      return "Not invoiced yet" if job.invoice.nil?
+      return charge_facts(job.invoice.lines) if job.invoice
+      return "Not invoiced yet" unless job.in_progress? && job.charges.any?
 
-      job.invoice.lines.map { |line| { charge_type: line.charge_type, description: line.description, credits: line.amount } }
+      { status: "Not invoiced yet", added_on_delivery: charge_facts(job.charges) }
+    end
+
+    def charge_facts(charges)
+      charges.map { |charge| { charge_type: charge.charge_type, description: charge.description, credits: charge.amount } }
     end
   end
 end
