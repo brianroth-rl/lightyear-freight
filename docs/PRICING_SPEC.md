@@ -79,7 +79,7 @@ One call per job. It sends the notes and timeline, and gets back a list of event
 
 The quantity is empty if no note gives one. Problems on the way, such as weather, are not events.
 
-Labels are saved with the prompt version and model, and shown on the job page. A job is labelled again only if its notes or the
+Labels are saved with the prompt version and model, and shown on the job page. A job is labeled again only if its notes or the
 prompt change, so the cost is paid once.
 
 ### 2. Recommends what to do
@@ -183,7 +183,7 @@ The last row is the least certain, because those calls are much longer than any 
 We stop after each stage so it can be tried and read.
 
 5. Two years of history, the planted patterns, and the late-job rule change
-6. Labelling the notes, and scoring the labels
+6. Labeling the notes, and scoring the labels
 7. Hidden cost, flags and the Pricing pages, with no AI beyond the labels
 8. Investigate, recommendations, decisions and scoring
 

@@ -92,12 +92,12 @@ RSpec.describe "Pricing" do
       expect { post label_runs_path }.to change(LabelRun, :count).by(1)
     end
 
-    it "does nothing when every job is labelled", :aggregate_failures do
+    it "does nothing when every job is labeled", :aggregate_failures do
       create(:job_label, job: Job.last)
 
       expect { post label_runs_path }.not_to change(LabelRun, :count)
       follow_redirect!
-      expect(response.body).to include("Every job with notes is already labelled.")
+      expect(response.body).to include("Every job with notes is already labeled.")
     end
   end
 end

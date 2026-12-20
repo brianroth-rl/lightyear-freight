@@ -77,7 +77,7 @@ docker compose exec app rake history:load
 The answer key is in `db/seeds/history.yml`. The plan for using it is in
 [docs/PRICING_SPEC.md](docs/PRICING_SPEC.md).
 
-### Labelling the notes
+### Labeling the notes
 
 Claude reads the notes on each past job and records what went wrong, who caused it and for how long.
 Both commands show an estimate and ask before spending anything.
@@ -90,7 +90,7 @@ Both commands show an estimate and ask before spending anything.
 | Label 10 jobs, to try it | `docker compose exec app rake claude:label LIMIT=10` |
 | Label every job that needs it | `docker compose exec app rake claude:label` |
 
-Labelling can be stopped and run again, and it carries on with the jobs that are left. The model is
+Labeling can be stopped and run again, and it carries on with the jobs that are left. The model is
 `label_model` in `config/initializers/claude.rb`, and the prompt is `app/prompts/label_notes.md.erb`.
 Changing the prompt makes every label out of date.
 

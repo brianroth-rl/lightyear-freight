@@ -53,7 +53,7 @@ namespace :claude do
     model = choose_model.call(Rails.configuration.x.claude.label_model)
     waiting = JobLabel.jobs_to_label
     jobs = ENV["LIMIT"].present? ? waiting.first(Integer(ENV["LIMIT"])) : waiting
-    abort "Every job with notes is already labelled." if jobs.empty?
+    abort "Every job with notes is already labeled." if jobs.empty?
 
     ask_first.call(jobs.size, model, Scoring::LabelEstimate.new(model).describe(jobs.size))
 
@@ -66,7 +66,7 @@ namespace :claude do
       puts "#{done} of #{jobs.size}" if reply.error.nil? && (done % 50).zero?
     end
 
-    puts "Labelled #{done} jobs for #{Scoring::Report.dollars(cost)}. #{waiting.size - done} still to do."
+    puts "Labeled #{done} jobs for #{Scoring::Report.dollars(cost)}. #{waiting.size - done} still to do."
     puts "Failed calls:", errors if errors.any?
   end
 

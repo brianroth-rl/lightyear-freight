@@ -1,7 +1,7 @@
 # customer_for_months is counted back from the day you seed, like every other date.
 - name: "Martian Ice Cream Exporters"
   industry: Food and drink
-  about: "Makes ice cream in 14 flavours, nine of them red. Everything ships frozen."
+  about: "Makes ice cream in 14 flavors, nine of them red. Everything ships frozen."
   contact_name: "Ashley Ferry"
   contact_role: Export Manager
   phone: 555-0101
@@ -19,7 +19,7 @@
   customer_for_months: 48
 - name: "The Beige Emporium"
   industry: Home and garden
-  about: "Sells paint, rugs and curtains in 212 shades of beige. Takes colour matching very seriously."
+  about: "Sells paint, rugs and curtains in 212 shades of beige. Takes color matching very seriously."
   contact_name: "Amb. Sergio Cummings"
   contact_role: Head Buyer
   phone: 555-0103
@@ -73,7 +73,7 @@
   customer_for_months: 64
 - name: "Quantum Socks (Pairs Not Guaranteed)"
   industry: Clothing and beauty
-  about: "Sells socks by subscription. Customers learn the colour when they open the box."
+  about: "Sells socks by subscription. Customers learn the color when they open the box."
   contact_name: "Glory Crist"
   contact_role: Operations Manager
   phone: 555-0109
@@ -91,7 +91,7 @@
   customer_for_months: 142
 - name: "Big Bang Fireworks"
   industry: Arts and entertainment
-  about: "Plans and supplies firework displays. Holds a class 1 hazardous goods licence."
+  about: "Plans and supplies firework displays. Holds a class 1 hazardous goods license."
   contact_name: "Alden Halvorson"
   contact_role: Safety Officer
   phone: 555-0111
@@ -226,7 +226,7 @@
   customer_for_months: 49
 - name: "Comet Tail Shampoo"
   industry: Clothing and beauty
-  about: "Makes hair care for long-distance travellers. Customers are told to repeat every 76 years."
+  about: "Makes hair care for long-distance travelers. Customers are told to repeat every 76 years."
   contact_name: "Rafaela Schaden"
   contact_role: Distribution Manager
   phone: 555-0126

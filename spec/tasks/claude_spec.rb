@@ -82,16 +82,16 @@ RSpec.describe "The claude rake tasks" do
     end
 
     it "labels up to the limit, then carries on with the rest", :aggregate_failures do
-      expect(run_task("claude:label", typed: "y\n", env: { "LIMIT" => "2" })).to include("Labelled 2 jobs", "1 still to do.")
+      expect(run_task("claude:label", typed: "y\n", env: { "LIMIT" => "2" })).to include("Labeled 2 jobs", "1 still to do.")
       expect(run_task("claude:label", typed: "y\n")).to include("This makes 1 calls", "0 still to do.")
-      expect(run_task("claude:label", typed: "y\n")).to include("already labelled")
+      expect(run_task("claude:label", typed: "y\n")).to include("already labeled")
       expect(JobLabel.pluck(:job_id)).to match_array(jobs.map(&:id))
     end
 
     it "says what failed" do
       stub_claude_error(400, "Your credit balance is too low")
 
-      expect(run_task("claude:label", typed: "y\n")).to include("Labelled 0 jobs", "3 still to do.", "credit balance is too low")
+      expect(run_task("claude:label", typed: "y\n")).to include("Labeled 0 jobs", "3 still to do.", "credit balance is too low")
     end
 
     it "won't score labels without the history" do

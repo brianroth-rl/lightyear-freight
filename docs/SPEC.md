@@ -31,7 +31,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Model | What it holds |
 |---|---|
 | Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
-| Pilot | Name, ship, status, and details such as call sign, species, licence and flight hours |
+| Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |

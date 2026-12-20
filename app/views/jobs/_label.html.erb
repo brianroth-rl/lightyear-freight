@@ -19,7 +19,7 @@
       </div>
     <% end %>
     <p class="text-sm text-base-content/70">
-      Labelled by <%= label.model %> on <%= short_date(label.updated_at) %>.
+      Labeled by <%= label.model %> on <%= short_date(label.updated_at) %>.
       <% unless label.current?(label.job) %>The notes or the prompt have changed since.<% end %>
     </p>
   </div>
