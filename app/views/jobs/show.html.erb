@@ -63,7 +63,10 @@
 
     <section id="notes" class="card border border-base-300 bg-base-100">
       <div class="card-body">
-        <h2 class="card-title">Notes</h2>
+        <% writing = @note.errors.any? || @draft || @draft_error %>
+        <%= render layout: "shared/section_with_form", locals: { title: "Notes", button: "Add note", id: "add-note", open: writing } do %>
+          <%= render "notes/form", job: @job, note: @note %>
+        <% end %>
         <% notes = @job.notes.chronological.load %>
         <% if notes.any? %>
           <ul class="divide-y divide-base-300">
@@ -81,17 +84,6 @@
         <% else %>
           <p class="text-base-content/70">Nobody has written anything about this job yet.</p>
         <% end %>
-      </div>
-    </section>
-
-    <% if @job.in_progress? || (@job.invoice.nil? && @job.charges.exists?) %>
-      <%= render "jobs/charges", job: @job, charge: @charge || JobCharge.new %>
-    <% end %>
-
-    <section id="add-note" class="card border border-base-300 bg-base-100">
-      <div class="card-body">
-        <h2 class="card-title">Add a note</h2>
-        <%= render "notes/form", job: @job, note: @note %>
       </div>
     </section>
   </div>
@@ -132,28 +124,6 @@
       </div>
     </section>
 
-    <section class="card border border-base-300 bg-base-100">
-      <div class="card-body">
-        <% if (invoice = @job.invoice) %>
-          <h2 class="card-title justify-between"><%= link_to invoice.number, invoice_path(invoice), class: "link" %> <%= invoice_badge(invoice) %></h2>
-          <table class="w-full text-sm">
-            <tbody>
-              <% invoice.lines.sort_by { |line| [line.freight? ? 0 : 1, line.id] }.each do |line| %>
-                <tr><td class="py-1 pr-4"><%= "#{line.charge_type.humanize}: " if FeeSchedule::AT_COST.include?(line.charge_type) %><%= line.description %></td><td class="whitespace-nowrap py-1 text-right tabular-nums"><%= credits(line.amount) %></td></tr>
-              <% end %>
-            </tbody>
-            <tfoot>
-              <tr class="border-t border-base-300 font-semibold"><td class="pt-2">Total</td><td class="whitespace-nowrap pt-2 text-right tabular-nums"><%= credits(invoice.total) %></td></tr>
-            </tfoot>
-          </table>
-          <p class="text-sm text-base-content/70">
-            <%= invoice.paid? ? "Paid #{short_date(invoice.paid_on)}" : "Due #{short_date(invoice.due_on)}" %>
-          </p>
-        <% else %>
-          <h2 class="card-title">Invoice</h2>
-          <p class="text-sm text-base-content/70">Not invoiced.</p>
-        <% end %>
-      </div>
-    </section>
+    <%= render "jobs/invoice", job: @job, charge: @charge || JobCharge.new %>
   </div>
 </div>

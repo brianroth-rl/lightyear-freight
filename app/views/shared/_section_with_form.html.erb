@@ -1,0 +1,11 @@
+<%# locals: (title:, button:, id:, open: false) %>
+<%# A section's heading, with a button that shows or hides the form passed as a block. %>
+<details id="<%= id %>" class="group" <%= "open" if open %>>
+  <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+    <h2 class="card-title"><%= title %></h2>
+    <span class="btn btn-outline btn-sm">
+      <span class="group-open:hidden"><%= button %></span><span class="hidden group-open:inline">Close</span>
+    </span>
+  </summary>
+  <div class="mt-4 border-b border-base-300 pb-6"><%= yield %></div>
+</details>

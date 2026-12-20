@@ -1,0 +1,20 @@
+<%# locals: (job:, charge:) %>
+<%= form_with model: charge, url: job_charges_path(job, anchor: "add-charge"), class: "space-y-4" do |form| %>
+  <% if charge.errors.any? %>
+    <div role="alert" class="alert alert-error alert-soft"><%= charge.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <div>
+    <%= form.label :charge_type, "Type", class: "label mb-1" %>
+    <%= form.select :charge_type, JobCharge.charge_types.keys.map { |type| [type.humanize, type] }, {}, class: "select w-full" %>
+  </div>
+  <div>
+    <%= form.label :amount, "Amount, in credits", class: "label mb-1" %>
+    <%= form.number_field :amount, min: 1, max: 1_000_000, step: 1, class: "input w-full", required: true %>
+  </div>
+  <div>
+    <%= form.label :description, "What was it for?", class: "label mb-1" %>
+    <%= form.text_field :description, maxlength: 255, class: "input w-full", required: true, placeholder: "Harbor master at Kessel" %>
+  </div>
+  <button type="submit" class="btn btn-primary">Add charge</button>
+  <p class="text-sm text-base-content/70">The customer sees this on the invoice. It also puts a note on the job.</p>
+<% end %>

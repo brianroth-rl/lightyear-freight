@@ -36,15 +36,18 @@ class Job < ApplicationRecord
     scheduled? || in_transit?
   end
 
-  # Bills the quoted price and the charges added along the way. Anything else, such as a docking
-  # wait, is left for a review to find.
+  # What the invoice will list on delivery: the quoted price and the charges added along the way.
+  # Anything else, such as a docking wait, is left for a review to find.
+  def delivery_lines
+    freight = InvoiceLine.new(charge_type: :freight, description: "Freight, #{origin} to #{destination}", amount: quoted_price)
+    [freight, *charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }]
+  end
+
   def create_delivery_invoice!
     issued_on = Date.current
-    freight = InvoiceLine.new(charge_type: :freight, description: "Freight, #{origin} to #{destination}", amount: quoted_price)
-    additional = charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }
     create_invoice!(
       number: reference.sub("LF", "INV"), issued_on:, due_on: issued_on + customer.payment_terms_days,
-      lines: [freight, *additional]
+      lines: delivery_lines
     )
   end
 

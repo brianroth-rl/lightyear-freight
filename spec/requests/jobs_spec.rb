@@ -49,7 +49,7 @@ RSpec.describe "Jobs" do
     it "shows a job that has nothing on it yet" do
       get job_path(create(:job))
 
-      expect(response.body).to include("Nobody has written anything", "Not started", "Not invoiced")
+      expect(response.body).to include("Nobody has written anything", "Not started", "Invoice so far", "created when the job is delivered")
     end
 
     it "escapes HTML in notes" do

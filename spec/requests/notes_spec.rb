@@ -16,6 +16,7 @@ RSpec.describe "Notes" do
 
     expect(response).to have_http_status(:unprocessable_entity)
     expect(response.body).to include("Body can&#39;t be blank", "Captain Typo")
+    expect(Nokogiri::HTML(response.body).css("details[open]").pluck("id")).to eq(["add-note"])
     expect(job.notes.count).to eq(0)
   end
 
@@ -35,6 +36,7 @@ RSpec.describe "Notes" do
 
       expect { draft }.not_to change(Note, :count)
       expect(response.body).to include("Pat asked after the cheese.", "Pat Nebula", "Check it before you save it")
+      expect(Nokogiri::HTML(response.body).css("details[open]").pluck("id")).to eq(["add-note"])
     end
 
     it "explains an empty draft or a made-up source", :aggregate_failures do

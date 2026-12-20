@@ -17,12 +17,13 @@ RSpec.describe "Job charges" do
 
   it "adds a charge and a note to a job in progress", :aggregate_failures do
     add
-    expect(response).to redirect_to(job_path(job, anchor: "additional-charges"))
+    expect(response).to redirect_to(job_path(job, anchor: "invoice"))
     expect(job.charges.sole).to have_attributes(charge_type: "bribe", description: "Harbor master", amount: 200)
     expect(job.notes.sole).to have_attributes(source: "additional_charge", author_name: "System", body: "Bribe of 200 cr: Harbor master")
 
     get job_path(job)
-    expect(page.at_css("#additional-charges tbody").text.squish).to eq("Bribe Harbor master 200 credits")
+    expect(page.at_css("#invoice table").text.squish).to eq("Freight, Vega to Kessel 1,000 credits Bribe: Harbor master 200 credits Total 1,200 credits")
+    expect(page.css("details").pluck("id", "open")).to eq([["add-note", nil], ["add-charge", nil]])
     expect(page.at_css("#notes li").text.squish).to include("Additional charge", "System", "Bribe of 200 credits: Harbor master")
     expect(page.css("select[name='note[source]'] option").pluck("value")).to eq(%w[pilot dispatcher customer_call])
   end
@@ -36,7 +37,8 @@ RSpec.describe "Job charges" do
       expect { add(to: finished) }.not_to(change { [JobCharge.count, Note.count] })
       expect(flash[:alert]).to include("no longer in progress")
       get job_path(finished)
-      expect(page.at_css("#additional-charges")).to be_nil
+      expect(page.at_css("#add-charge")).to be_nil
+      expect(page.at_css("#invoice").text.squish).to eq("Invoice Not invoiced.")
     end
   end
 
@@ -46,8 +48,9 @@ RSpec.describe "Job charges" do
       expect(response).to have_http_status(:unprocessable_entity)
     end
     add(amount: "", description: "Toll <b>gate</b>")
-    expect(page.at_css("#additional-charges [role=alert]").text).to include("Amount is not a number")
+    expect(page.at_css("#add-charge[open] [role=alert]").text).to include("Amount is not a number")
     expect(page.at_css("#job_charge_description")["value"]).to eq("Toll <b>gate</b>")
+    expect(page.at_css("#add-note")["open"]).to be_nil
   end
 
   it "puts the charges on the invoice in a section of their own", :aggregate_failures do
@@ -67,8 +70,8 @@ RSpec.describe "Job charges" do
     expect(section).to eq("Additional charges Bribe Harbor master 200 credits Docking fee Bay 12 at Kessel 150 credits Additional charges subtotal 350 credits")
     expect(page.at_css("tfoot").text.squish).to eq("Total 1,350 credits")
     get job_path(job)
-    expect(response.body).to include("Bribe: Harbor master")
-    expect(page.at_css("#additional-charges")).to be_nil
+    expect(page.at_css("#invoice").text).to include("INV-20", "Bribe: Harbor master")
+    expect(page.at_css("#add-charge")).to be_nil
   end
 
   it "leaves the section off an invoice for freight alone" do
@@ -80,8 +83,9 @@ RSpec.describe "Job charges" do
     add
     job.cancelled!
     get job_path(job)
-    expect(page.at_css("#additional-charges").text).to include("Harbor master", "never invoiced")
-    expect(page.at_css("#additional-charges form")).to be_nil
+    expect(page.at_css("#invoice").text).to include("Harbor master", "never invoiced")
+    expect(page.at_css("#invoice").text).not_to include("Freight")
+    expect(page.at_css("#add-charge")).to be_nil
   end
 
   it "lets a review bill a bribe that isn't on the invoice, at cost", :aggregate_failures do
