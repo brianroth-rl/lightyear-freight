@@ -1,6 +1,6 @@
 class CustomersController < ApplicationController
   def index
-    @customers = Customer.order(:name)
+    @customers = Customer.order(:name).page(params[:page])
     @job_counts = Job.group(:customer_id).count
     @amounts_owed = InvoiceLine.joins(invoice: :job).merge(Invoice.unpaid).group("jobs.customer_id").sum(:amount)
   end

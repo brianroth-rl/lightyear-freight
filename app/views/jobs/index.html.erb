@@ -11,13 +11,7 @@
 
 <% if @jobs.any? %>
   <%= render "table", jobs: @jobs %>
-  <div class="flex items-center justify-between">
-    <p class="text-sm text-base-content/70">Page <%= @jobs.current_page %> of <%= @jobs.total_pages %>, <%= pluralize(@jobs.total_count, "job") %></p>
-    <div class="flex gap-2">
-      <%= link_to_previous_page @jobs, "Newer", class: "btn btn-sm" %>
-      <%= link_to_next_page @jobs, "Older", class: "btn btn-sm" %>
-    </div>
-  </div>
+  <%= render "shared/pager", records: @jobs, noun: "job", previous_label: "Newer", next_label: "Older" %>
 <% else %>
   <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">No jobs here. The galaxy is quiet.</p>
 <% end %>

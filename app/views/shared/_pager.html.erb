@@ -1,0 +1,8 @@
+<%# locals: (records:, noun:, previous_label: "Previous", next_label: "Next") %>
+<div class="flex items-center justify-between">
+  <p class="text-sm text-base-content/70">Page <%= records.current_page %> of <%= records.total_pages %>, <%= pluralize(records.total_count, noun) %></p>
+  <div class="flex gap-2">
+    <%= link_to_previous_page records, previous_label, class: "btn btn-sm" %>
+    <%= link_to_next_page records, next_label, class: "btn btn-sm" %>
+  </div>
+</div>

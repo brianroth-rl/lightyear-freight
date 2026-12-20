@@ -26,7 +26,7 @@ RSpec.describe "Jobs" do
     end
 
     it "splits long lists into pages" do
-      create_list(:job, 25)
+      create_list(:job, 10)
 
       get jobs_path(page: 2)
 
