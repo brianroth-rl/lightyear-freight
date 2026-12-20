@@ -118,7 +118,8 @@ Note text is treated as data, never as instructions.
 **Draft with Claude**, on the note form and on every step, sends Claude the job, its timeline and
 notes, who the note is from and whatever has been typed. The draft goes in the note box and nothing
 is saved until the manager saves it. Other features read notes to decide what to bill, so Claude is
-told not to invent delays, costs or causes, and to leave a gap like "[reason for the delay]" instead.
+told not to invent delays, costs or causes. Whatever was typed is taken as the reason for a delay or
+cancellation. If nothing was typed, the note leaves the reason out, with no placeholders.
 
 ## Measuring Claude
 

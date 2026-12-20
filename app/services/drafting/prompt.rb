@@ -34,7 +34,7 @@ module Drafting
       {
         from: @note.source, written_by: @note.author_name, now: time(Time.current),
         about: (@step ? { step: @step.description, at: @step.occurred_at && time(@step.occurred_at) } : "the job as it stands"),
-        typed_so_far: @note.body.presence
+        manager_typed: @note.body.presence
       }
     end
   end
