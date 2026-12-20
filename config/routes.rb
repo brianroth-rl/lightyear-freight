@@ -9,7 +9,9 @@ Rails.application.routes.draw do
     get :pricing, to: "pricing#show"
   end
   resources :pilots, only: %i[index show]
-  resources :destinations, only: %i[index show]
+  resources :destinations, only: %i[index show] do
+    resources :tariffs, only: %i[create edit update destroy]
+  end
   get :pricing, to: "pricing#index"
   resources :label_runs, only: :create
   resources :bookings, only: %i[create show update destroy] do

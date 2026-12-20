@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000014) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000015) do
   create_table "booking_messages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "booking_id", null: false
     t.integer "role", null: false
@@ -278,6 +278,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000014) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "tariffs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "destination_id", null: false
+    t.decimal "rate", precision: 5, scale: 2, null: false
+    t.date "starts_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["destination_id", "starts_on"], name: "index_tariffs_on_destination_id_and_starts_on", unique: true
+  end
+
   add_foreign_key "booking_messages", "bookings"
   add_foreign_key "bookings", "customers"
   add_foreign_key "bookings", "jobs"
@@ -293,4 +302,5 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000014) do
   add_foreign_key "jobs", "pilots"
   add_foreign_key "notes", "jobs"
   add_foreign_key "reviews", "jobs"
+  add_foreign_key "tariffs", "destinations"
 end

@@ -33,6 +33,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
 | Destination | A system we deliver to: name, region, and details such as terrain and main port. Jobs match it by name |
+| Tariff | What a destination charges on deliveries: a rate and the day it starts. See [TARIFF_SPEC.md](TARIFF_SPEC.md) |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
@@ -65,7 +66,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
-4. **Destinations:** list, and a page with a summary panel above the jobs delivering there
+4. **Destinations:** list, and a page with a summary panel, the tariff rates and the jobs delivering there
 5. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
    invoice section shows what will be billed so far. The forms for notes and charges stay closed until needed
 6. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.

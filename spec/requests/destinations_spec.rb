@@ -27,8 +27,8 @@ RSpec.describe "Destinations" do
     create(:job, origin: "Naboo", destination: "Kessel", status: :cancelled)
     found
 
-    expect(row("Kessel")).to eq(["Kessel", "Outer Rim", "Spice mining", "6", "2", "1,205", "66.7%"])
-    expect(row("Naboo")).to eq(["Naboo", "Mid Rim", "Plasma and art", "0", "0", "0", "None yet"])
+    expect(row("Kessel")).to eq(["Kessel", "Outer Rim", "Spice mining", "None", "6", "2", "1,205", "66.7%"])
+    expect(row("Naboo")).to eq(["Naboo", "Mid Rim", "Plasma and art", "None", "0", "0", "0", "None yet"])
   end
 
   it "searches and filters", :aggregate_failures do
@@ -39,6 +39,12 @@ RSpec.describe "Destinations" do
     expect(found(q: { name_or_known_for_cont: "mantell" })).to eq(["Ord Mantell"])
     expect(found(q: { name_or_known_for_cont: "spice" })).to eq(["Kessel"])
     expect(found(q: { region_eq: "Mid Rim" })).to eq(["Naboo", "Ord Mantell"])
+    expect(found(q: { in_progress: "1" })).to eq(["Ord Mantell"])
+    create(:tariff, destination: naboo, rate: 0)
+    create(:tariff, destination: kessel, rate: 3, starts_on: Date.tomorrow)
+    create(:tariff, destination: mantell, rate: 7.25)
+    expect(found(q: { with_tariff: "1" })).to eq(["Ord Mantell"])
+    expect(row("Ord Mantell")).to include("7.25%")
     expect(found(q: { in_progress: "1" })).to eq(["Ord Mantell"])
     expect(response.body).to include(">Clear<")
     expect(found(q: { in_progress: "1", region_eq: "Outer Rim" })).to be_empty
@@ -56,13 +62,16 @@ RSpec.describe "Destinations" do
     2.times { create(:job, :in_transit, destination: "Naboo") }
     create(:job, destination: "Ord Mantell", status: :cancelled)
 
-    { name: %w[Kessel Naboo Ord], region: %w[Kessel Ord Naboo], known_for: %w[Naboo Ord Kessel], jobs_count: %w[Naboo Ord Kessel],
+    create(:tariff, destination: kessel, rate: 10)
+    create(:tariff, destination: mantell, rate: 9.5)
+
+    { name: %w[Kessel Naboo Ord], tariff: %w[Naboo Ord Kessel], region: %w[Kessel Ord Naboo], known_for: %w[Naboo Ord Kessel], jobs_count: %w[Naboo Ord Kessel],
       in_progress_count: %w[Ord Kessel Naboo], tons_delivered: %w[Ord Kessel Naboo], on_time: %w[Kessel Ord Naboo] }.each do |column, order|
       expect(found(q: { s: "#{column} asc" }).map { |name| name.split.first }).to eq(order), column.to_s
       expect(found(q: { s: "#{column} desc" }).map { |name| name.split.first }).to eq(order.reverse), column.to_s
     end
     sorts = Nokogiri::HTML(response.body).css("thead a").map { |link| link["href"][/s%5D=(\w+)/, 1] }
-    expect(sorts).to eq(%w[name region known_for jobs_count in_progress_count tons_delivered on_time])
+    expect(sorts).to eq(%w[name region known_for tariff jobs_count in_progress_count tons_delivered on_time])
   end
 
   it "shows 10 to a page, and ignores nonsense in the address", :aggregate_failures do
@@ -91,7 +100,7 @@ RSpec.describe "Destinations" do
       get "/destinations/ord-mantell"
 
       text = Nokogiri::HTML(response.body).at_css("[aria-label=Summary]").text.squish
-      expect(text).to include("Ord Mantell Mid Rim", "Buy <b>back</b> the part.", "Jobs 3", "In progress 1", "Delivered on time 50%", "1,201 metric tons", "2,345")
+      expect(text).to include("Ord Mantell Mid Rim", "Buy <b>back</b> the part.", "Jobs 3", "In progress 1", "Delivered on time 50%", "Metric tons delivered 1,201", "2,345")
       expect(text).to include("Known for Salvage", "Terrain Scrapyards", "Main port Ord Mantell City", "Customers based here 1")
     end
 

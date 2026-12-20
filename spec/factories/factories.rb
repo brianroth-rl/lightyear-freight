@@ -17,6 +17,12 @@ FactoryBot.define do
     region { "Outer Rim" }
   end
 
+  factory :tariff do
+    destination
+    rate { 5 }
+    starts_on { Date.current }
+  end
+
   factory :job do
     customer
     pilot
