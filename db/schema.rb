@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000005) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000006) do
   create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -19,6 +19,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000005) do
     t.integer "payment_terms_days", default: 30, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "industry"
+    t.text "about"
+    t.string "contact_role"
+    t.string "phone"
+    t.string "address"
+    t.integer "employees"
+    t.date "customer_since"
     t.index ["name"], name: "index_customers_on_name", unique: true
   end
 

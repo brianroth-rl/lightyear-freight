@@ -1,12 +1,19 @@
-<%# locals: (search:, status:) %>
-<%= search_form_for search, url: jobs_path, class: "flex flex-wrap items-end gap-3" do |f| %>
-  <%= hidden_field_tag :status, status, id: nil if status %>
-  <%= f.hidden_field :s, value: params.dig(:q, :s), id: nil if params[:q].respond_to?(:permit) && params.dig(:q, :s).present? %>
-
+<%# locals: (search:, url:, keep: {}, customer: nil) %>
+<%= render layout: "shared/filters", locals: { search:, url:, keep: } do |f| %>
   <label class="grow">
     <span class="mb-1 block text-sm text-base-content/70">Search</span>
-    <%= f.search_field :reference_or_cargo_or_customer_name_or_pilot_name_cont, class: "input w-full min-w-44", placeholder: "Job, customer, cargo or pilot" %>
+    <% if customer %>
+      <%= f.search_field :reference_or_cargo_or_pilot_name_cont, class: "input w-full min-w-44", placeholder: "Job, cargo or pilot" %>
+    <% else %>
+      <%= f.search_field :reference_or_cargo_or_customer_name_or_pilot_name_cont, class: "input w-full min-w-44", placeholder: "Job, customer, cargo or pilot" %>
+    <% end %>
   </label>
+  <% if customer %>
+    <label>
+      <span class="mb-1 block text-sm text-base-content/70">Status</span>
+      <%= f.select :status_eq, Job.statuses.transform_keys(&:humanize).to_a, { include_blank: "Any" }, class: "select w-32" %>
+    </label>
+  <% end %>
   <label>
     <span class="mb-1 block text-sm text-base-content/70">Destination</span>
     <%= f.select :destination_eq, Job.distinct.order(:destination).pluck(:destination), { include_blank: "Any" }, class: "select w-36" %>
@@ -27,10 +34,4 @@
     <%= f.check_box :late, { class: "checkbox checkbox-sm", checked: search.late.present?, include_hidden: false }, "1" %>
     <span>Late only</span>
   </label>
-  <div class="flex gap-1">
-    <%= f.submit "Filter", name: nil, class: "btn btn-primary" %>
-    <% if search.conditions.any? || search.late %>
-      <%= link_to "Clear", jobs_path(status:), class: "btn btn-ghost" %>
-    <% end %>
-  </div>
 <% end %>

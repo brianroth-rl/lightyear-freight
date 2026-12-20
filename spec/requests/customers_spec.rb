@@ -26,28 +26,66 @@ RSpec.describe "Customers" do
     expect(assigns(:customers).size).to eq(1)
   end
 
-  it "shows only that customer's jobs and invoices" do
+  it "shows only that customer's jobs and invoices, on separate tabs", :aggregate_failures do
     create(:invoice, job: create(:job, :delivered, customer:, cargo: "Goat cheese"), number: "INV-GOAT")
-    create(:job, cargo: "Somebody else's spoons")
+    create(:invoice, job: create(:job, :delivered, cargo: "Somebody else's spoons"), number: "INV-ELSE")
 
-    get customer_path(customer)
+    [customer_path(customer), customer_path(customer, tab: "nonsense")].each do |path|
+      get path
+      expect(response.body).to include("Goat cheese")
+      expect(response.body).not_to include("INV-GOAT", "Somebody else")
+    end
 
-    expect(response.body).to include("Goat cheese", "INV-GOAT")
-    expect(response.body).not_to include("Somebody else")
+    get customer_path(customer, tab: "invoices")
+    expect(response.body).to include("INV-GOAT")
+    expect(response.body).not_to include("Goat cheese", "INV-ELSE")
   end
 
-  it "pages a customer's jobs and invoices separately, newest first", :aggregate_failures do
-    customer = create(:customer)
+  it "pages each tab, newest first", :aggregate_failures do
     # Created newest first, so the order has to come from the dates.
     12.times do |i|
       job = create(:job, :delivered, customer:, reference: "LF-70#{format('%02d', i)}", promised_at: (i + 1).days.ago)
       create(:invoice, job:, number: "INV-70#{format('%02d', i)}", issued_on: (i + 1).days.ago)
     end
 
-    get customer_path(customer, jobs_page: 2)
-
+    get customer_path(customer, page: 2)
     expect(assigns(:jobs).map(&:reference)).to eq(%w[LF-7010 LF-7011])
-    expect(response.body).to include("LF-7010", "INV-7000", "invoices_page=2")
-    expect(response.body).not_to include("INV-7010")
+
+    get customer_path(customer, tab: "invoices")
+    expect(assigns(:invoices).first.number).to eq("INV-7000")
+    expect(response.body).to match(/href="[^"]*page=2[^"]*tab=invoices/)
+  end
+
+  describe "the summary" do
+    it "adds up the customer's jobs and money", :aggregate_failures do
+      late = create(:job, :delivered, customer:, picked_up_at: 9.days.ago, promised_at: 5.days.ago, delivered_at: 4.days.ago)
+      on_time = create(:job, :delivered, customer:, picked_up_at: 9.days.ago, promised_at: 3.days.ago, delivered_at: 4.days.ago)
+      paid = create(:job, :delivered, customer:, picked_up_at: 9.days.ago, promised_at: 3.days.ago, delivered_at: 4.days.ago)
+      create(:invoice_line, invoice: create(:invoice, job: late, issued_on: 9.days.ago, due_on: 1.day.ago), amount: 1_000)
+      create(:invoice_line, invoice: create(:invoice, job: on_time, due_on: Date.current), amount: 200)
+      create(:invoice_line, invoice: create(:invoice, job: paid, paid_on: Date.current), amount: 30)
+      create(:invoice_line, amount: 5_000)
+
+      expect(customer).to have_attributes(amount_billed: 1_230, amount_owed: 1_200, amount_overdue: 1_000, on_time_percent: 67)
+      get customer_path(customer)
+      expect(response.body).to include("1,230 cr", "1,200 cr", "1,000 cr overdue", "67%")
+    end
+
+    it "shows the customer's details and a robot that isn't told who they are", :aggregate_failures do
+      customer.update!(industry: "Animals and farming", about: "Keeps <b>goats</b>.", contact_role: "Farm Manager", phone: "555-0134",
+                       address: "Long Barn", employees: 42, customer_since: Date.new(2018, 3, 1))
+      get customer_path(customer)
+
+      expect(response.body).to include("Animals and farming", "Keeps &lt;b&gt;goats", "Farm Manager", "555-0134", "Long Barn", "42 employees", "March 2018")
+      expect(Nokogiri::HTML(response.body).at_css("img")["src"]).to eq("https://robohash.dark-gaming.com/customer-#{customer.id}?size=240x240")
+    end
+
+    it "copes with a customer who has no details or jobs yet", :aggregate_failures do
+      get customer_path(customer)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("None yet", "No jobs yet.")
+      expect(response.body).not_to include("Customer since")
+    end
   end
 end

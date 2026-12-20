@@ -9,7 +9,7 @@
   </nav>
 </div>
 
-<%= render "filters", search: @search, status: @status %>
+<%= render "filters", search: @search, url: jobs_path, keep: { status: @status } %>
 
 <% if @jobs.any? %>
   <%= render "table", jobs: @jobs, search: @search %>

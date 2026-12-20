@@ -43,6 +43,16 @@ RSpec.describe Seeds::Generator do
       expect(Job.distinct.count(:origin)).to be <= 12
     end
 
+    it "gives every customer details of their own, from before their first job", :aggregate_failures do
+      details = %w[industry about contact_role phone address employees customer_since]
+      Customer.includes(:jobs).find_each do |customer|
+        expect(customer.attributes.slice(*details).values).to all(be_present), customer.name
+        expect(customer.customer_since).to be < (today - 2.years), customer.name
+      end
+      expect(Customer.distinct.count(:phone)).to eq(40)
+      expect(Customer.distinct.count(:industry)).to be_between(5, 10)
+    end
+
     it "plants 20 unbilled charges, five of each type, and 15 traps", :aggregate_failures do
       planted, traps = scenarios.partition { |scenario| scenario["expected"].any? }
 

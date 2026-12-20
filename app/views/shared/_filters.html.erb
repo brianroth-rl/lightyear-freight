@@ -1,0 +1,18 @@
+<%# locals: (search:, url:, keep: {}) %>
+<%# Wraps a table's filters. `keep` holds other settings in the address, such as the tab. %>
+<% keep = keep.compact_blank %>
+<%= search_form_for search, url:, class: "flex flex-wrap items-end gap-3" do |f| %>
+  <% keep.each do |name, value| %>
+    <%= hidden_field_tag name, value, id: nil %>
+  <% end %>
+  <%= f.hidden_field :s, value: params.dig(:q, :s), id: nil if params[:q].respond_to?(:permit) && params.dig(:q, :s).present? %>
+
+  <%= yield f %>
+
+  <div class="flex gap-1">
+    <%= f.submit "Filter", name: nil, class: "btn btn-primary" %>
+    <% if filtered?(search) %>
+      <%= link_to "Clear", [url, keep.to_query.presence].compact.join("?"), class: "btn btn-ghost" %>
+    <% end %>
+  </div>
+<% end %>

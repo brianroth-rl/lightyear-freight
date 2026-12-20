@@ -24,6 +24,14 @@ module Seeds
       YAML.load_file(DATA_DIR.join("scenarios.yml"))
     end
 
+    # Every customer's name => the details on its page. Nothing here is random, so adding to it
+    # doesn't change the rest of the company.
+    def self.customer_profiles(today: Date.current)
+      YAML.load_file(DATA_DIR.join("customers.yml")).to_h do |entry|
+        [entry.fetch("name"), entry.except("name", "customer_for_months").merge("customer_since" => today << entry.fetch("customer_for_months"))]
+      end
+    end
+
     def initialize(today: Date.current)
       @today = today
       @random = Random.new(RANDOM_SEED)
@@ -55,14 +63,15 @@ module Seeds
 
     def create_customers
       @systems = Array.new(SYSTEM_COUNT) { Faker::Space.unique.star }
-      @customers = load_data("customers").map do |name|
+      @customers = self.class.customer_profiles(today:).map do |name, profile|
         contact = Faker::Name.unique.name
         Customer.create!(
           name:,
           home_system: pick(@systems),
           contact_name: contact,
           contact_email: "#{contact.parameterize(separator: '.')}@#{name.parameterize}.example",
-          payment_terms_days: pick([14, 30, 30, 45])
+          payment_terms_days: pick([14, 30, 30, 45]),
+          **profile
         )
       end
     end

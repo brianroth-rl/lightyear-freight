@@ -63,6 +63,9 @@ may be luck.
 
 After changing the Gemfile, run `docker compose up --build -d`.
 
+To fill in customer details in a database from before they existed, which changes nothing else, run
+`docker compose exec app rake db:migrate customers:profiles`.
+
 ## Two years of history
 
 `rake db:setup` includes it. To add it to a database from before it existed, which erases nothing:
@@ -96,6 +99,8 @@ Changing the prompt makes every label out of date.
 - **The seeds build the same company every time**, apart from dates, which count back from today.
 - **`db/seeds/scenarios.yml` is the answer key** for the problems planted in the data. Reading it
   spoils the fun of finding them.
+- **Customer pictures** are robots from robohash.dark-gaming.com, so they need an internet connection. The site
+  is only sent a number, never a name.
 - **Table filters and sorting** use Ransack. A model's `ransackable_attributes` lists what it allows.
 - **Styling** is Tailwind CSS with daisyUI. The app container rebuilds the CSS when a view changes.
   `app/assets/tailwind/daisyui.mjs` is daisyUI 5.8.3, copied from its GitHub release.

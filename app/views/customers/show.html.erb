@@ -1,45 +1,15 @@
 <% content_for :title, @customer.name %>
-<div>
-  <h1 class="text-2xl font-semibold"><%= @customer.name %></h1>
-  <p class="mt-1 text-base-content/70">
-    <%= @customer.home_system %> · <%= @customer.contact_name %> (<%= @customer.contact_email %>) · pays within <%= pluralize(@customer.payment_terms_days, "day") %>
-  </p>
-</div>
+<%= render "summary", customer: @customer %>
 
-<section class="space-y-3">
-  <h2 class="text-lg font-semibold">Jobs</h2>
-  <% if @jobs.any? %>
-    <%= render "jobs/table", jobs: @jobs, show_customer: false %>
-    <%= render "shared/pager", records: @jobs, noun: "job", previous_label: "Newer", next_label: "Older", param_name: :jobs_page %>
-  <% else %>
-    <p class="text-base-content/70">No jobs yet.</p>
-  <% end %>
-</section>
+<section class="card border border-base-300 bg-base-100" aria-label="Jobs and invoices">
+  <div class="card-body gap-5">
+    <nav class="tabs tabs-border" aria-label="Jobs and invoices">
+      <% CustomersController::TABS.each do |tab| %>
+        <%= link_to tab.humanize, customer_path(@customer, tab:), class: class_names("tab", "tab-active": @tab == tab),
+                                                                  aria: { current: ("page" if @tab == tab) } %>
+      <% end %>
+    </nav>
 
-<section class="space-y-3">
-  <h2 class="text-lg font-semibold">Invoices</h2>
-  <% if @invoices.any? %>
-    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
-      <table class="table">
-        <thead>
-          <tr><th>Invoice</th><th>Job</th><th>Issued</th><th>Due</th><th>Status</th><th class="text-right">Total</th></tr>
-        </thead>
-        <tbody>
-          <% @invoices.each do |invoice| %>
-            <tr>
-              <td><%= invoice.number %></td>
-              <td><%= link_to invoice.job.reference, job_path(invoice.job), class: "link link-primary link-hover" %></td>
-              <td class="whitespace-nowrap"><%= short_date(invoice.issued_on) %></td>
-              <td class="whitespace-nowrap"><%= short_date(invoice.due_on) %></td>
-              <td><%= invoice_badge(invoice) %></td>
-              <td class="whitespace-nowrap text-right tabular-nums"><%= credits(invoice.total) %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-    <%= render "shared/pager", records: @invoices, noun: "invoice", previous_label: "Newer", next_label: "Older", param_name: :invoices_page %>
-  <% else %>
-    <p class="text-base-content/70">No invoices yet.</p>
-  <% end %>
+    <%= render "#{@tab}_tab" %>
+  </div>
 </section>

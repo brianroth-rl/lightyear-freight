@@ -103,10 +103,4 @@ RSpec.describe "Filtering and sorting the jobs table" do
     expect(found(q: { destination_eq: ["Vega"] })).to eq(everything)
     expect(found(page: "-1")).to eq(everything)
   end
-
-  it "leaves the headings plain on a customer's page" do
-    get customer_path(goats)
-
-    expect(Nokogiri::HTML(response.body).css("thead a")).to be_empty
-  end
 end

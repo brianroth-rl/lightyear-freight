@@ -34,7 +34,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 
 | Model | What it holds |
 |---|---|
-| Customer | Name, home system, contact, payment terms |
+| Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
 | Pilot | Name, ship, status |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered |
@@ -60,7 +60,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 ## Pages
 
 1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
-2. **Customers:** list, and a page with the customer's jobs and invoices
+2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
 4. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
 

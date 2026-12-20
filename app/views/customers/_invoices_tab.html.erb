@@ -1,0 +1,50 @@
+<%= render layout: "shared/filters", locals: { search: @search, url: customer_path(@customer), keep: { tab: "invoices" } } do |f| %>
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :number_or_job_reference_cont, class: "input w-full min-w-44", placeholder: "Invoice or job" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Status</span>
+    <%= f.select :status_eq, [%w[Paid paid], %w[Unpaid unpaid], %w[Overdue overdue]], { include_blank: "Any" }, class: "select w-36" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Issued from</span>
+    <%= f.date_field :issued_on_gteq, class: "input w-38" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Issued to</span>
+    <%= f.date_field :issued_on_lteq, class: "input w-38" %>
+  </label>
+<% end %>
+
+<% if @invoices.any? %>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr>
+          <%= sortable_heading @search, "Invoice", :number %>
+          <%= sortable_heading @search, "Job", :job_reference %>
+          <%= sortable_heading @search, "Issued", :issued_on %>
+          <%= sortable_heading @search, "Due", :due_on %>
+          <%= sortable_heading @search, "Status", :status %>
+          <%= sortable_heading @search, "Total", :total, class: "text-right" %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @invoices.each do |invoice| %>
+          <tr class="hover:bg-base-200">
+            <td><%= invoice.number %></td>
+            <td><%= link_to invoice.job.reference, job_path(invoice.job), class: "link link-primary link-hover" %></td>
+            <td class="whitespace-nowrap"><%= short_date(invoice.issued_on) %></td>
+            <td class="whitespace-nowrap"><%= short_date(invoice.due_on) %></td>
+            <td><%= invoice_badge(invoice) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= credits(invoice.total) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pager", records: @invoices, noun: "invoice" %>
+<% else %>
+  <p class="p-8 text-center text-base-content/70"><%= filtered?(@search) ? "No invoices match these filters." : "No invoices yet." %></p>
+<% end %>

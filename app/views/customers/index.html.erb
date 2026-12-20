@@ -1,21 +1,55 @@
 <% content_for :title, "Customers" %>
 <h1 class="text-2xl font-semibold">Customers</h1>
-<div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
-  <table class="table">
-    <thead>
-      <tr><th>Customer</th><th>Home system</th><th>Contact</th><th class="text-right">Jobs</th><th class="text-right">Owes us</th></tr>
-    </thead>
-    <tbody>
-      <% @customers.each do |customer| %>
-        <tr class="hover:bg-base-200">
-          <td><%= link_to customer.name, customer_path(customer), class: "link link-primary link-hover font-medium" %></td>
-          <td><%= customer.home_system %></td>
-          <td><%= customer.contact_name %></td>
-          <td class="text-right tabular-nums"><%= @job_counts.fetch(customer.id, 0) %></td>
-          <td class="whitespace-nowrap text-right tabular-nums"><%= credits(@amounts_owed.fetch(customer.id, 0)) %></td>
+
+<%= render layout: "shared/filters", locals: { search: @search, url: customers_path } do |f| %>
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :name_or_contact_name_cont, class: "input w-full min-w-44", placeholder: "Customer or contact" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Industry</span>
+    <%= f.select :industry_eq, Customer.where.not(industry: nil).distinct.order(:industry).pluck(:industry), { include_blank: "Any" }, class: "select w-52" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Home system</span>
+    <%= f.select :home_system_eq, Customer.distinct.order(:home_system).pluck(:home_system), { include_blank: "Any" }, class: "select w-44" %>
+  </label>
+  <label class="flex h-10 items-center gap-2">
+    <%= f.check_box :owing, { class: "checkbox checkbox-sm", checked: @search.owing.present?, include_hidden: false }, "1" %>
+    <span>Owes us only</span>
+  </label>
+<% end %>
+
+<% if @customers.any? %>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr>
+          <%= sortable_heading @search, "Customer", :name %>
+          <%= sortable_heading @search, "Industry", :industry %>
+          <%= sortable_heading @search, "Home system", :home_system %>
+          <%= sortable_heading @search, "Contact", :contact_name %>
+          <%= sortable_heading @search, "Jobs", :jobs_count, class: "text-right" %>
+          <%= sortable_heading @search, "Owes us", :owed, class: "text-right" %>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
-<%= render "shared/pager", records: @customers, noun: "customer" %>
+      </thead>
+      <tbody>
+        <% @customers.each do |customer| %>
+          <tr class="hover:bg-base-200">
+            <td><%= link_to customer.name, customer_path(customer), class: "link link-primary link-hover font-medium" %></td>
+            <td><%= customer.industry %></td>
+            <td><%= customer.home_system %></td>
+            <td><%= customer.contact_name %></td>
+            <td class="text-right tabular-nums"><%= @job_counts.fetch(customer.id, 0) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= credits(@amounts_owed.fetch(customer.id, 0)) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pager", records: @customers, noun: "customer" %>
+<% else %>
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+    No customers here. <%= link_to "Show every customer", customers_path, class: "link" %>
+  </p>
+<% end %>
