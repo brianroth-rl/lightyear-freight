@@ -39,6 +39,15 @@ module ClaudeHelpers
     stub_request(:post, CLAUDE_URL).to_return(*responses)
   end
 
+  # Streams the blocks that the block returns for each request. It is given what was sent.
+  def stub_claude_chat
+    stub_request(:post, CLAUDE_URL).to_return do |request|
+      blocks = yield(JSON.parse(request.body))
+      reason = blocks.any? { |block| block[:type] == "tool_use" } ? "tool_use" : "end_turn"
+      { status: 200, body: claude_events(blocks, reason), headers: { "content-type" => "text/event-stream" } }
+    end
+  end
+
   def use_tool(name, id: "toolu_#{name}", **input)
     { type: "tool_use", id:, name:, input: }
   end

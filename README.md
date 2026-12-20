@@ -51,6 +51,19 @@ may be luck.
 
 `rake db:reset` erases earlier runs too.
 
+### Booking jobs by chat
+
+**Book a job** on the Jobs page opens the chat. Every message costs money, and the page shows how much so
+far. The instructions are in `app/prompts/book_job.md.erb`, and what Claude can do is in
+`app/services/booking_chat/tools.rb`. The plan is in [docs/BOOKING_SPEC.md](docs/BOOKING_SPEC.md).
+
+| To | Run |
+|---|---|
+| Score Claude on 12 sample requests | `docker compose exec app rake claude:score_bookings` |
+| Score another model | `docker compose exec app rake claude:score_bookings MODEL=claude-sonnet-5-5` |
+| List earlier runs (free) | `docker compose exec app rake claude:booking_scores` |
+| See one run and its instructions (free) | `docker compose exec app rake claude:booking_scores RUN=1` |
+
 ## Everyday commands
 
 | To | Run |

@@ -7,8 +7,8 @@ namespace :claude do
   end
 
   # Every command that spends money goes through here.
-  ask_first = lambda do |count, model, estimate|
-    print "This makes #{count} calls to #{model} and costs #{estimate}. Continue? [y/N] "
+  ask_first = lambda do |action, model, estimate|
+    print "This #{action} to #{model} and costs #{estimate}. Continue? [y/N] "
     $stdout.flush
     abort "\nNothing was sent." unless $stdin.gets.to_s.strip.casecmp?("y")
   end
@@ -25,7 +25,7 @@ namespace :claude do
     estimate = past.any? ? "about #{Scoring::Report.dollars(past.sum.to_f / past.size * count)}, going by earlier calls" : "an unknown amount, as this model hasn't been used yet"
 
     warn_about_notes.call(Scoring::RunScore.changed_jobs)
-    ask_first.call(count, model, estimate)
+    ask_first.call("makes #{count} calls", model, estimate)
 
     begin
       run = Scoring::RunScore.new(model:).call { |result| puts Scoring::Report.line(result) }
@@ -55,7 +55,7 @@ namespace :claude do
     jobs = ENV["LIMIT"].present? ? waiting.first(Integer(ENV["LIMIT"])) : waiting
     abort "Every job with notes is already labeled." if jobs.empty?
 
-    ask_first.call(jobs.size, model, Scoring::LabelEstimate.new(model).describe(jobs.size))
+    ask_first.call("makes #{jobs.size} calls", model, Scoring::LabelEstimate.new(model).describe(jobs.size))
 
     done = 0
     cost = 0
@@ -77,7 +77,7 @@ namespace :claude do
 
     score = Scoring::RunLabelScore.new(model:)
     warn_about_notes.call(score.changed_jobs)
-    ask_first.call(score.size, model, Scoring::LabelEstimate.new(model).describe(score.size))
+    ask_first.call("makes #{score.size} calls", model, Scoring::LabelEstimate.new(model).describe(score.size))
 
     run = score.call { |result| print(result["outcome"] == "right" ? "." : "X") }
     puts "", "", Scoring::LabelReport.new(run), "", "Recent runs", Scoring::LabelReport.history(LabelScoreRun.last(10))
@@ -92,6 +92,43 @@ namespace :claude do
       puts "No label score runs yet."
     else
       puts Scoring::LabelReport.history(LabelScoreRun.all)
+    end
+  end
+
+  desc "Score Claude on 12 sample booking requests. Spends money, so it asks first. MODEL=... tries another model."
+  task score_bookings: :environment do
+    model = choose_model.call(Rails.configuration.x.claude.model)
+    score = Scoring::RunBookingScore.new(model:)
+    past = BookingScoreRun.where(model:).select(&:complete?).map(&:cost_usd)
+    chats = Booking.joins(:messages).distinct.select { |booking| booking.chat_setup["model"] == model }
+    estimate = if past.any?
+                 "about #{Scoring::Report.dollars(past.sum / past.size)}, going by earlier runs"
+               elsif chats.any?
+                 each = chats.sum(&:chat_cost) / chats.sum { |booking| booking.messages.typed.count }
+                 "about #{Scoring::Report.dollars(each * score.messages_count)}, going by earlier chats"
+               else
+                 "an unknown amount, as this model hasn't been used yet"
+               end
+    ask_first.call("sends #{score.messages_count} messages in #{score.size} chats", model, estimate)
+
+    begin
+      run = score.call { |result| puts Scoring::BookingReport.line(result) }
+    rescue Scoring::RunBookingScore::NotReady => e
+      abort e.message
+    end
+
+    puts "", Scoring::BookingReport.new(run), "", "Recent runs", Scoring::BookingReport.history(BookingScoreRun.last(10))
+  end
+
+  desc "List earlier booking score runs, or show one in full with RUN=id. Free."
+  task booking_scores: :environment do
+    if ENV["RUN"].present?
+      run = BookingScoreRun.find(ENV["RUN"])
+      puts Scoring::BookingReport.new(run), "", "Instructions (version #{run.prompt_version})", "", run.instructions
+    elsif BookingScoreRun.none?
+      puts "No booking score runs yet."
+    else
+      puts Scoring::BookingReport.history(BookingScoreRun.all)
     end
   end
 end

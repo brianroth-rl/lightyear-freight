@@ -1,6 +1,6 @@
 # Booking a job by chat: spec
 
-Status: **approved by Brian on 2026-12-20**. Stages 1 and 2 are built; stage 3 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-20**. All 3 stages are built. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 
@@ -140,6 +140,11 @@ We stop after each stage so it can be tried and read.
    real bookings, to see how it behaves and what it costs.
 3. **Checking Claude.** About 12 sample requests with known answers, including vague ones, a customer we don't
    have, an impossible date and a pasted email with instructions in it. One command runs and scores them.
+
+`docker compose exec app rake claude:score_bookings` has the conversations with Claude and compares each form
+with the answer key in `db/seeds/booking_requests.yml`: what was guessed, missed, wrong, or not pointed out to
+the manager. It also lists the values Ruby refused. It shows an estimate and asks before it starts, deletes its
+bookings afterwards and never creates a job.
 
 ## Later, not now
 

@@ -1,4 +1,4 @@
-# Shared by the two kinds of score run. Each result is a hash that includes outcome and cost_usd.
+# Shared by the three kinds of score run. Each result is a hash that includes outcome and cost_usd.
 module Scored
   extend ActiveSupport::Concern
 

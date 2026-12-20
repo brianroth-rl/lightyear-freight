@@ -106,4 +106,20 @@ RSpec.describe "The claude rake tasks" do
       expect(run_task("claude:label_scores", env: { "RUN" => run.id.to_s })).to include("Label the notes.")
     end
   end
+
+  describe "scoring bookings" do
+    it "asks first, and needs the seeded company", :aggregate_failures do
+      expect(run_task("claude:score_bookings", typed: "n\n")).to include("This sends 14 messages in 12 chats to claude-opus-5-5", "Nothing was sent.")
+      expect(run_task("claude:score_bookings", typed: "y\n")).to include("Not in the database: The Left Sock Foundation")
+      expect(WebMock).not_to have_requested(:post, ClaudeHelpers::CLAUDE_URL)
+    end
+
+    it "shows earlier runs, and one in full", :aggregate_failures do
+      expect(run_task("claude:booking_scores")).to include("No booking score runs yet.")
+      run = BookingScoreRun.create!(model: "claude-opus-5-5", prompt_version: "abcd1234", instructions: "Book the job.", planned_count: 1)
+
+      expect(run_task("claude:booking_scores")).to include("abcd1234")
+      expect(run_task("claude:booking_scores", env: { "RUN" => run.id.to_s })).to include("Book the job.")
+    end
+  end
 end
