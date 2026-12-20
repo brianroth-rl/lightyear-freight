@@ -32,13 +32,13 @@
       <tbody>
         <% @pilots.each do |pilot| %>
           <tr class="hover:bg-base-200">
-            <td><%= link_to pilot.name, pilot_jobs_path(pilot), class: "link link-primary link-hover font-medium" %></td>
+            <td><%= link_to pilot.name, pilot_path(pilot), class: "link link-primary link-hover font-medium" %></td>
             <td><%= pilot.ship_name %></td>
             <td><%= pilot_status_badge(pilot) %></td>
             <td class="text-right tabular-nums"><%= @job_counts.fetch(pilot.id, 0) %></td>
             <td class="text-right tabular-nums">
               <% flying = @flying_counts.fetch(pilot.id, 0) %>
-              <%= flying.zero? ? "0" : link_to(flying, pilot_jobs_path(pilot, status: "in_transit"), class: "link link-hover", aria: { label: "#{pluralize(flying, "job")} in transit with #{pilot.name}" }) %>
+              <%= flying.zero? ? "0" : link_to(flying, pilot_path(pilot, q: { status_eq: Job.statuses["in_transit"] }), class: "link link-hover", aria: { label: "#{pluralize(flying, "job")} in transit with #{pilot.name}" }) %>
             </td>
             <td class="text-right tabular-nums"><%= (share = @on_time[pilot.id]) ? percent(share * 100) : "None yet" %></td>
           </tr>

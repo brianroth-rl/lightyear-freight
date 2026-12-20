@@ -1,4 +1,6 @@
 class Pilot < ApplicationRecord
+  include DeliversJobs
+
   has_many :jobs, dependent: :restrict_with_error
 
   enum :status, { active: 0, on_leave: 1, grounded: 2 }

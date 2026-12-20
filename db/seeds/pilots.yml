@@ -1,0 +1,102 @@
+# Lesser-known Star Wars characters. Their working lives here are invented. The order matters: the
+# seeds pick by position. joined_months_ago is counted back from the day you seed.
+- name: "Arvel Crynyd"
+  ship_name: "Imperial Star Destroyer"
+  call_sign: "Longshot"
+  species: Human
+  homeworld: Sullust
+  licence: Heavy freight
+  flight_hours: 11840
+  phone: 555-0151
+  joined_months_ago: 68
+  about: "Flies the largest ship on the fleet and parks it like the smallest. Has strong views about bridge windows."
+- name: "Rune Haako"
+  ship_name: "Y-Wing Starfighter"
+  call_sign: "Footnote"
+  species: Neimoidian
+  homeworld: Neimoidia
+  licence: Light freight
+  flight_hours: 7350
+  phone: 555-0152
+  joined_months_ago: 41
+  about: "A former trade official who reads every contract twice. Never late with paperwork and rarely early with anything else."
+- name: "Zev Senesca"
+  ship_name: "Phantom II"
+  call_sign: "Snowdrift"
+  species: Human
+  homeworld: Kestic
+  licence: Light freight
+  flight_hours: 6920
+  phone: 555-0153
+  joined_months_ago: 37
+  about: "Specialises in finding things that are lost in bad weather. Keeps a spare blanket for everyone."
+- name: "Dannl Faytonni"
+  ship_name: "Naboo Royal Starship"
+  call_sign: "Encore"
+  species: Human
+  homeworld: Corulag
+  licence: Passenger and freight
+  flight_hours: 4480
+  phone: 555-0154
+  joined_months_ago: 29
+  about: "Dresses better than most customers. Nobody is sure where the uniform came from."
+- name: "Borvo the Hutt"
+  ship_name: "Republic Attack Gunship"
+  call_sign: "Big Spender"
+  species: Hutt
+  homeworld: Nal Hutta
+  licence: Heavy freight
+  flight_hours: 9610
+  phone: 555-0155
+  joined_months_ago: 74
+  about: "Needs the whole cockpit and most of the corridor. Knows somebody useful at every port."
+- name: "Shara Bey"
+  ship_name: "Imperial Shuttle"
+  call_sign: "Evergreen"
+  species: Human
+  homeworld: Yavin 4
+  licence: Passenger and freight
+  flight_hours: 10270
+  phone: 555-0156
+  joined_months_ago: 56
+  about: "Calm in a crisis and quietly very fast. Grows a small tree behind the pilot's seat."
+- name: "Kare Kun"
+  ship_name: "V-Wing Fighter"
+  call_sign: "Stiletto"
+  species: Human
+  homeworld: Hosnian Prime
+  licence: Express
+  flight_hours: 5890
+  phone: 555-0157
+  joined_months_ago: 33
+  about: "Takes the express jobs that everybody else calls impossible. Usually asks for another one."
+- name: "Therm Scissorpunch"
+  ship_name: "Naboo N-1 Starfighter"
+  call_sign: "Full House"
+  species: Nephran
+  homeworld: Fort Ypso
+  licence: Express
+  flight_hours: 3760
+  phone: 555-0158
+  joined_months_ago: 27
+  about: "Won the job in a card game and has been excellent at it ever since. Handles fragile cargo surprisingly well."
+- name: "Ric Olie"
+  ship_name: "TIE Interceptor"
+  call_sign: "Obvious"
+  species: Human
+  homeworld: Naboo
+  licence: Light freight
+  flight_hours: 12950
+  phone: 555-0159
+  joined_months_ago: 82
+  about: "Our longest-serving pilot. Announces everything that is already on the screen, which is oddly reassuring."
+- name: "Panaka"
+  ship_name: "Ghost"
+  call_sign: "Checkpoint"
+  species: Human
+  homeworld: Naboo
+  licence: Secure freight
+  flight_hours: 8430
+  phone: 555-0160
+  joined_months_ago: 49
+  about: "Used to run palace security. Inspects the cargo, the dock and, once, the customer."

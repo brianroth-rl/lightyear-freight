@@ -1,4 +1,4 @@
-<%= render "jobs/filters", search: @search, url: customer_path(@customer), keep: { tab: "jobs" }, customer: @customer %>
+<%= render "jobs/filters", search: @search, url: customer_path(@customer), keep: { tab: "jobs" }, only_for: :customer %>
 
 <% if @jobs.any? %>
   <%= render "jobs/table", jobs: @jobs, search: @search, show_customer: false %>

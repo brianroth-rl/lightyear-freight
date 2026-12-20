@@ -25,9 +25,6 @@ gem "kaminari"
 # Filtering and sorting in tables
 gem "ransack", "~> 4.3.0"
 
-# Pinned exactly: the seeds depend on Faker picking the same names every time.
-gem "faker", "3.6.1"
-
 group :development do
   gem "rubocop", require: false
   gem "rubocop-performance", require: false

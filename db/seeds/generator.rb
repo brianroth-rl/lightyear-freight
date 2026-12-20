@@ -1,12 +1,8 @@
-require "faker"
-
 module Seeds
   # Builds the same company every time. Only the dates move: they are counted back from
   # `today`, so there are always recent jobs, whenever you seed.
   class Generator
     RANDOM_SEED = 1977
-    SYSTEM_COUNT = 12
-    PILOT_COUNT = 10
     JOB_COUNT = 185
 
     DELIVERED_THROUGH = 157
@@ -32,18 +28,22 @@ module Seeds
       end
     end
 
+    def self.pilots(today: Date.current)
+      YAML.load_file(DATA_DIR.join("pilots.yml")).map do |entry|
+        entry.except("joined_months_ago").merge("joined_on" => today << entry.fetch("joined_months_ago"))
+      end
+    end
+
     def initialize(today: Date.current)
       @today = today
       @random = Random.new(RANDOM_SEED)
     end
 
     def call
-      with_repeatable_faker do
-        ActiveRecord::Base.transaction do
-          create_customers
-          create_pilots
-          (1..JOB_COUNT).each { |position| create_job(position) }
-        end
+      ActiveRecord::Base.transaction do
+        create_customers
+        @pilots = self.class.pilots(today:).map { |pilot| Pilot.create!(pilot) }
+        (1..JOB_COUNT).each { |position| create_job(position) }
       end
     end
 
@@ -51,36 +51,15 @@ module Seeds
 
     attr_reader :today, :random
 
-    def with_repeatable_faker
-      previous = Faker::Config.random
-      Faker::Config.random = Random.new(RANDOM_SEED)
-      Faker::UniqueGenerator.clear
-      yield
-    ensure
-      Faker::Config.random = previous
-      Faker::UniqueGenerator.clear
-    end
-
     def create_customers
-      @systems = Array.new(SYSTEM_COUNT) { Faker::Space.unique.star }
+      @systems = load_data("systems")
       @customers = self.class.customer_profiles(today:).map do |name, profile|
-        contact = Faker::Name.unique.name
         Customer.create!(
           name:,
           home_system: pick(@systems),
-          contact_name: contact,
-          contact_email: "#{contact.parameterize(separator: '.')}@#{name.parameterize}.example",
+          contact_email: "#{profile.fetch('contact_name').parameterize(separator: '.')}@#{name.parameterize}.example",
           payment_terms_days: pick([14, 30, 30, 45]),
           **profile
-        )
-      end
-    end
-
-    def create_pilots
-      @pilots = Array.new(PILOT_COUNT) do
-        Pilot.create!(
-          name: Faker::Movies::StarWars.unique.character,
-          ship_name: Faker::Movies::StarWars.unique.vehicle
         )
       end
     end

@@ -1,4 +1,6 @@
 class Customer < ApplicationRecord
+  include DeliversJobs
+
   has_many :jobs, dependent: :restrict_with_error
   has_many :invoices, through: :jobs
 
@@ -41,12 +43,6 @@ class Customer < ApplicationRecord
 
   def amount_overdue
     billed(Invoice.overdue)
-  end
-
-  # A whole percentage of delivered jobs, or nil if nothing has been delivered yet.
-  def on_time_percent
-    delivered = jobs.delivered.count
-    ((delivered - jobs.delivered.late.count) * 100.0 / delivered).round if delivered.positive?
   end
 
   private

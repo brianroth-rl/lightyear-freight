@@ -17,7 +17,7 @@ hours:
 
 # Every customer who ships here waits, whoever they are.
 bad_station:
-  name: Wolf 359
+  name: Coruscant
   rate: 0.85
   hours: [1.75, 2.0]
   notes:
@@ -201,7 +201,7 @@ customers:
     jobs: [18, 14]
     newest: 35
     max_mass: 15
-    destination: {name: Altair, share: 1.0}
+    destination: {name: Kamino, share: 1.0}
     problems:
       - {event: waiting, cause: station, hours: [1.75, 2.0], rate: 0.95, from: 725, to: 0}
     notes:
@@ -216,7 +216,7 @@ customers:
     jobs: [24, 14]
     newest: 35
     max_mass: 10
-    destination: {name: Deneb, share: 1.0}
+    destination: {name: Mustafar, share: 1.0}
     problems:
       - {event: waiting, cause: station, hours: [2.0], rate: 1.0, from: 725, to: 0}
     notes:
@@ -257,14 +257,14 @@ customers:
     why: bad_station
     jobs: [12, 14]
     newest: 130
-    destination: {name: Wolf 359, share: 0.7}
+    destination: {name: Coruscant, share: 0.7}
 
   - name: Void Wallpaper and Paint
     answer: not_flagged
     why: bad_station
     jobs: [12, 14]
     newest: 130
-    destination: {name: Wolf 359, share: 0.7}
+    destination: {name: Coruscant, share: 0.7}
 
   # --- Not flagged: our own fault ----------------------------------------------------------
   - name: Galactic Library Returns Desk

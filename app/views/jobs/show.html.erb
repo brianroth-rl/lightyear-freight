@@ -89,7 +89,7 @@
         <h2 class="card-title">Details</h2>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
           <dt class="text-base-content/70">Route</dt><dd><%= @job.origin %> → <%= @job.destination %></dd>
-          <dt class="text-base-content/70">Pilot</dt><dd><%= @job.pilot.name %></dd>
+          <dt class="text-base-content/70">Pilot</dt><dd><%= link_to @job.pilot.name, pilot_path(@job.pilot), class: "link" %></dd>
           <dt class="text-base-content/70">Ship</dt><dd><%= @job.pilot.ship_name %></dd>
           <dt class="text-base-content/70">Mass</dt><dd><%= pluralize(@job.mass_tonnes, "tonne") %></dd>
           <dt class="text-base-content/70">Quoted</dt><dd><%= credits(@job.quoted_price) %></dd>

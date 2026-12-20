@@ -29,6 +29,7 @@ RSpec.describe "Pilots" do
     expect(row("Rey").css("td").map { |td| td.text.strip }).to eq(["Rey", "Ghost", "Grounded", "0", "0", "None yet"])
 
     links = row("Han Solo").css("a").pluck("href")
+    expect(links.first).to eq(pilot_path(han))
     get links.first
     expect(assigns(:jobs)).to include(late, flying)
     get links.last
@@ -79,5 +80,53 @@ RSpec.describe "Pilots" do
   it "ignores nonsense in the address", :aggregate_failures do
     expect(found(q: "nonsense").size).to eq(3)
     expect(found(q: { s: "created_at asc", id_eq: han.id }).size).to eq(3)
+  end
+
+  describe "a pilot's page" do
+    def jobs_found(**query)
+      get pilot_path(han, q: query)
+      expect(response).to have_http_status(:ok)
+      assigns(:jobs).map(&:reference)
+    end
+
+    it "shows the summary, and a photo that isn't told who they are", :aggregate_failures do
+      han.update!(call_sign: "Lucky", species: "Human", homeworld: "Corellia", licence: "Express", flight_hours: 12_000, phone: "555-0199",
+                  joined_on: Date.new(2020, 5, 1), about: "Says <b>never</b> tell me the odds.")
+      2.times { deliver(han) }
+      deliver(han, late: true)
+      create(:job, :in_transit, pilot: han)
+      get pilot_path(han)
+
+      expect(response.body).to include("Falcon", "Lucky", "Human", "Corellia", "Express", "12,000", "555-0199", "May 2020", "67%", "30 tonnes", "&lt;b&gt;never")
+      expect(Nokogiri::HTML(response.body).at_css("img")["src"]).to eq("https://picsum.photos/seed/pilot-#{han.id}/240/240")
+    end
+
+    it "lists only their jobs, with filters and sorting", :aggregate_failures do
+      goats = create(:customer, name: "Space Goat Dairy")
+      create(:job, :in_transit, pilot: han, customer: goats, reference: "LF-1", cargo: "Cheese", destination: "Kessel", promised_at: 1.day.ago)
+      create(:job, pilot: han, reference: "LF-2", cargo: "Bells", destination: "Bespin")
+      create(:job, pilot: rey, reference: "LF-3")
+
+      expect(jobs_found).to eq(%w[LF-2 LF-1])
+      expect(jobs_found(reference_or_cargo_or_customer_name_cont: "goat")).to eq(%w[LF-1])
+      expect(jobs_found(status_eq: Job.statuses["scheduled"])).to eq(%w[LF-2])
+      expect(jobs_found(destination_eq: "Kessel")).to eq(%w[LF-1])
+      expect(jobs_found(late: "1")).to eq(%w[LF-1])
+      expect(jobs_found(s: "cargo desc")).to eq(%w[LF-1 LF-2])
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("thead a").pluck("href")).to all(start_with("/pilots/#{han.id}?"))
+      expect(page.css("thead th").map { |th| th.text[/\w+/] }).to eq(%w[Job Customer Cargo Route Promised Status])
+      expect(page.at_css("select[name='q[pilot_id_eq]']")).to be_nil
+      expect(jobs_found(destination_eq: "Vega")).to be_empty
+      expect(response.body).to include("No jobs match these filters.")
+    end
+
+    it "copes with a pilot who has no details or jobs", :aggregate_failures do
+      get pilot_path(rey)
+
+      expect(response.body).to include("No jobs yet.", "None yet", "0 tonnes")
+      expect(response.body).not_to include("call sign", "Homeworld")
+    end
   end
 end

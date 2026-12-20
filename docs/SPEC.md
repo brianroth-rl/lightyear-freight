@@ -15,13 +15,8 @@ Lightyear Freight hauls cargo between star systems: 10 pilots, each with a ship,
 customers across about a dozen systems. Warp drive makes trips take days. All dates use one
 "Galactic Standard" calendar, which is the normal Rails calendar. Money is in credits.
 
-Names come from the Faker gem:
-
-| What | Source | Examples |
-|---|---|---|
-| Star systems | `Faker::Space.star` | Vega, Betelgeuse, Wolf 359 |
-| Pilots | `Faker::Movies::StarWars.character` | whoever Faker picks |
-| Ships | `Faker::Movies::StarWars.vehicle` | whatever Faker picks |
+Star systems and pilots come from Star Wars. The pilots are lesser-known characters, so nobody
+expects Han Solo to turn up with their moss. The seeds read every name from `db/seeds`.
 
 Names are unique, so no two pilots or ships share one. Customers, cargo and notes are written for
 this app, and notes fill in the pilot, ship and system names from the job they belong to.
@@ -35,7 +30,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Model | What it holds |
 |---|---|
 | Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
-| Pilot | Name, ship, status |
+| Pilot | Name, ship, status, and details such as call sign, species, licence and flight hours |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call |
@@ -61,7 +56,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
 1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
-3. **Pilots:** list, with each pilot linking to their jobs
+3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
 5. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
 
@@ -105,7 +100,7 @@ Note text is treated as data, never as instructions.
 ## Measuring Claude
 
 The seed data is the same every time and includes an answer key, kept out of the prompt. To keep
-Faker repeatable, the seeds use a fixed random seed and the Faker version is pinned.
+it the same, the seeds use a fixed random seed.
 
 - **20 jobs with an unbilled charge**, spread across the four charge types
 - **15 traps:** already billed, under the free limit, our own fault, vague grumbling with no

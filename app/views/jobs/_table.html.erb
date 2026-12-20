@@ -1,4 +1,4 @@
-<%# locals: (jobs:, search:, show_customer: true) %>
+<%# locals: (jobs:, search:, show_customer: true, show_pilot: true) %>
 <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
   <table class="table">
     <thead>
@@ -7,7 +7,7 @@
         <% if show_customer %><%= sortable_heading search, "Customer", :customer_name %><% end %>
         <%= sortable_heading search, "Cargo", :cargo %>
         <%= sortable_heading search, "Route", :route %>
-        <%= sortable_heading search, "Pilot", :pilot_name %>
+        <% if show_pilot %><%= sortable_heading search, "Pilot", :pilot_name %><% end %>
         <%= sortable_heading search, "Promised", :promised_at %>
         <%= sortable_heading search, "Status", :status %>
       </tr>
@@ -19,7 +19,7 @@
           <% if show_customer %><td><%= link_to job.customer.name, customer_path(job.customer), class: "link link-hover" %></td><% end %>
           <td><%= job.cargo %></td>
           <td><%= job.origin %> → <%= job.destination %></td>
-          <td><%= job.pilot.name %></td>
+          <% if show_pilot %><td><%= link_to job.pilot.name, pilot_path(job.pilot), class: "link link-hover" %></td><% end %>
           <td class="whitespace-nowrap"><%= short_date(job.promised_at) %></td>
           <td><div class="flex gap-1"><%= job_status_badge(job) %> <%= late_badge(job) %></div></td>
         </tr>

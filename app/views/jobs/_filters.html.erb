@@ -1,14 +1,17 @@
-<%# locals: (search:, url:, keep: {}, customer: nil) %>
+<%# locals: (search:, url:, keep: {}, only_for: nil) %>
+<%# only_for is :customer or :pilot on their own pages, where filtering by them makes no sense. %>
 <%= render layout: "shared/filters", locals: { search:, url:, keep: } do |f| %>
   <label class="grow">
     <span class="mb-1 block text-sm text-base-content/70">Search</span>
-    <% if customer %>
+    <% if only_for == :customer %>
       <%= f.search_field :reference_or_cargo_or_pilot_name_cont, class: "input w-full min-w-44", placeholder: "Job, cargo or pilot" %>
+    <% elsif only_for == :pilot %>
+      <%= f.search_field :reference_or_cargo_or_customer_name_cont, class: "input w-full min-w-44", placeholder: "Job, cargo or customer" %>
     <% else %>
       <%= f.search_field :reference_or_cargo_or_customer_name_or_pilot_name_cont, class: "input w-full min-w-44", placeholder: "Job, customer, cargo or pilot" %>
     <% end %>
   </label>
-  <% if customer %>
+  <% if only_for %>
     <label>
       <span class="mb-1 block text-sm text-base-content/70">Status</span>
       <%= f.select :status_eq, Job.statuses.transform_keys(&:humanize).to_a, { include_blank: "Any" }, class: "select w-32" %>
@@ -18,10 +21,12 @@
     <span class="mb-1 block text-sm text-base-content/70">Destination</span>
     <%= f.select :destination_eq, Job.distinct.order(:destination).pluck(:destination), { include_blank: "Any" }, class: "select w-36" %>
   </label>
-  <label>
-    <span class="mb-1 block text-sm text-base-content/70">Pilot</span>
-    <%= f.select :pilot_id_eq, Pilot.order(:name).pluck(:name, :id), { include_blank: "Any" }, class: "select w-36" %>
-  </label>
+  <% unless only_for == :pilot %>
+    <label>
+      <span class="mb-1 block text-sm text-base-content/70">Pilot</span>
+      <%= f.select :pilot_id_eq, Pilot.order(:name).pluck(:name, :id), { include_blank: "Any" }, class: "select w-36" %>
+    </label>
+  <% end %>
   <label>
     <span class="mb-1 block text-sm text-base-content/70">Promised from</span>
     <%= f.date_field :promised_at_gteq, value: search.promised_at_gteq&.to_date, class: "input w-38" %>

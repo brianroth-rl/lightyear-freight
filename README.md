@@ -105,8 +105,8 @@ does the same as `rake claude:label`, in the background.
 - **The seeds build the same company every time**, apart from dates, which count back from today.
 - **`db/seeds/scenarios.yml` is the answer key** for the problems planted in the data. Reading it
   spoils the fun of finding them.
-- **Customer pictures** are robots from robohash.dark-gaming.com, so they need an internet connection. The site
-  is only sent a number, never a name.
+- **Customer pictures** are robots from robohash.dark-gaming.com, and **pilot pictures** are photos from
+  picsum.photos, so both need an internet connection. The sites are only sent a number, never a name.
 - **Table filters and sorting** use Ransack. A model's `ransackable_attributes` lists what it allows.
 - **Styling** is Tailwind CSS with daisyUI. The app container rebuilds the CSS when a view changes.
   `app/assets/tailwind/daisyui.mjs` is daisyUI 5.8.3, copied from its GitHub release.

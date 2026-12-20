@@ -1,0 +1,47 @@
+<%# locals: (pilot:) %>
+<section class="card border border-base-300 bg-base-100" aria-label="Summary">
+  <div class="card-body gap-6">
+    <div class="flex flex-col gap-5 sm:flex-row">
+      <%= pilot_picture(pilot) %>
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-semibold"><%= pilot.name %></h1>
+          <%= pilot_status_badge(pilot) %>
+        </div>
+        <p>Flies the <strong><%= pilot.ship_name %></strong><%= ", call sign “#{pilot.call_sign}”" if pilot.call_sign %></p>
+        <% if pilot.about %><p class="max-w-prose text-base-content/70"><%= pilot.about %></p><% end %>
+      </div>
+    </div>
+
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-base-300 py-4 lg:grid-cols-4">
+      <% [
+           ["Jobs", number_with_delimiter(pilot.jobs.count)],
+           ["Flying now", number_with_delimiter(pilot.jobs.in_transit.count)],
+           ["Delivered on time", (share = pilot.on_time_percent) ? "#{share}%" : "None yet"],
+           ["Cargo delivered", pluralize(number_with_delimiter(pilot.jobs.delivered.sum(:mass_tonnes)), "tonne")]
+         ].each do |label, value| %>
+        <div>
+          <dt class="text-sm text-base-content/70"><%= label %></dt>
+          <dd class="text-xl font-semibold tabular-nums"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-4">
+      <% [
+           ["Species", pilot.species],
+           ["Homeworld", pilot.homeworld],
+           ["Licence", pilot.licence],
+           ["Flight hours", pilot.flight_hours && number_with_delimiter(pilot.flight_hours)],
+           ["Phone", pilot.phone],
+           ["Joined", pilot.joined_on&.strftime("%B %Y")]
+         ].each do |label, value| %>
+        <% next if value.blank? %>
+        <div>
+          <dt class="text-base-content/70"><%= label %></dt>
+          <dd><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+</section>

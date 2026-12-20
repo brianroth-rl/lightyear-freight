@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   resources :customers, only: %i[index show] do
     get :pricing, to: "pricing#show"
   end
-  resources :pilots, only: :index
+  resources :pilots, only: %i[index show]
   get :pricing, to: "pricing#index"
   resources :label_runs, only: :create
   resources :jobs, only: %i[index show] do

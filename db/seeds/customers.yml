@@ -2,6 +2,7 @@
 - name: "Martian Ice Cream Exporters"
   industry: Food and drink
   about: "Makes ice cream in 14 flavours, nine of them red. Everything ships frozen."
+  contact_name: "Ashley Ferry"
   contact_role: Export Manager
   phone: 555-0101
   address: "Cold Store 3, Frostbite Wharf"
@@ -10,6 +11,7 @@
 - name: "Gravity Returns Ltd"
   industry: Logistics and storage
   about: "Handles returns for online shops. Whatever goes up comes back through its warehouse."
+  contact_name: "Ms. Kalyn Senger"
   contact_role: Returns Coordinator
   phone: 555-0102
   address: "Unit 9, Downward Way"
@@ -18,6 +20,7 @@
 - name: "The Beige Emporium"
   industry: Home and garden
   about: "Sells paint, rugs and curtains in 212 shades of beige. Takes colour matching very seriously."
+  contact_name: "Amb. Sergio Cummings"
   contact_role: Head Buyer
   phone: 555-0103
   address: "14 Neutral Parade"
@@ -26,6 +29,7 @@
 - name: "Nebula Noodle Company"
   industry: Food and drink
   about: "Supplies dried noodles and broth to restaurants on forty stations."
+  contact_name: "Holley Price"
   contact_role: Supply Chain Lead
   phone: 555-0104
   address: "The Noodle Works, 2 Broth Street"
@@ -34,6 +38,7 @@
 - name: "Second-Hand Satellites"
   industry: Technology
   about: "Buys, repairs and resells retired satellites. Every one comes with a 90-day warranty."
+  contact_name: "Elton Gerhold"
   contact_role: Owner
   phone: 555-0105
   address: "Yard 6, Low Orbit Lane"
@@ -42,6 +47,7 @@
 - name: "Cosmic Cheese Cooperative"
   industry: Food and drink
   about: "A cooperative of 22 dairies that share a maturing cellar and a delivery budget."
+  contact_name: "Melinda Smith"
   contact_role: Dispatch Manager
   phone: 555-0106
   address: "Cellar 1, Rind Road"
@@ -50,6 +56,7 @@
 - name: "Perfectly Normal Plants"
   industry: Home and garden
   about: "Grows houseplants for offices. Every plant is perfectly normal, and the label says so."
+  contact_name: "Rodolfo Armstrong"
   contact_role: Greenhouse Manager
   phone: 555-0107
   address: "Greenhouse 7, Fern Terrace"
@@ -58,6 +65,7 @@
 - name: "Zero-G Furniture Outlet"
   industry: Home and garden
   about: "Discount furniture for homes without gravity. Straps are included."
+  contact_name: "Florentino Towne DC"
   contact_role: Warehouse Manager
   phone: 555-0108
   address: "Hangar 12, Floating Mile"
@@ -66,6 +74,7 @@
 - name: "Quantum Socks (Pairs Not Guaranteed)"
   industry: Clothing and beauty
   about: "Sells socks by subscription. Customers learn the colour when they open the box."
+  contact_name: "Glory Crist"
   contact_role: Operations Manager
   phone: 555-0109
   address: "Suite 4b, Uncertainty House"
@@ -74,6 +83,7 @@
 - name: "Orbital Hat Society"
   industry: Clothing and beauty
   about: "A members' club that designs, makes and trades formal hats."
+  contact_name: "Felica Murazik"
   contact_role: Secretary
   phone: 555-0110
   address: "The Brim, 1 Crown Circle"
@@ -82,6 +92,7 @@
 - name: "Big Bang Fireworks"
   industry: Arts and entertainment
   about: "Plans and supplies firework displays. Holds a class 1 hazardous goods licence."
+  contact_name: "Alden Halvorson"
   contact_role: Safety Officer
   phone: 555-0111
   address: "Bunker 2, Quiet Fields"
@@ -90,6 +101,7 @@
 - name: "Slow Light Lamps"
   industry: Home and garden
   about: "Designs lamps that take a moment to come on. Popular with people who hate mornings."
+  contact_name: "Bud Hartmann"
   contact_role: Co-founder
   phone: 555-0112
   address: "8 Dimmer Row"
@@ -98,6 +110,7 @@
 - name: "Intergalactic Jam Consortium"
   industry: Food and drink
   about: "Speaks for 60 jam makers and buys their freight, fruit and jars together."
+  contact_name: "Yu Rodriguez"
   contact_role: Logistics Director
   phone: 555-0113
   address: "Preserve House, Berry Dock"
@@ -106,6 +119,7 @@
 - name: "Black Hole Storage Solutions"
   industry: Logistics and storage
   about: "Self-storage with a great deal of room. Putting things in is the easy part."
+  contact_name: "Miss Robin Thiel"
   contact_role: Site Manager
   phone: 555-0114
   address: "Bay 0, Horizon Park"
@@ -114,6 +128,7 @@
 - name: "Tentacle Glove Makers"
   industry: Clothing and beauty
   about: "Makes gloves to measure, in sizes from two fingers to thirty-one."
+  contact_name: "Refugia Yost"
   contact_role: Production Manager
   phone: 555-0115
   address: "Workshop 8, Eight Arms Yard"
@@ -122,6 +137,7 @@
 - name: "Antimatter Antiques"
   industry: Arts and entertainment
   about: "Deals in pre-warp furniture, clocks and curiosities. Please don't touch the stock."
+  contact_name: "Lala Rosenbaum IV"
   contact_role: Proprietor
   phone: 555-0116
   address: "3 Careful Lane"
@@ -130,6 +146,7 @@
 - name: "Royal Moss Gardens"
   industry: Home and garden
   about: "Keeps the royal moss collection and sells cuttings to other gardens."
+  contact_name: "Raymond Skiles"
   contact_role: Head Gardener
   phone: 555-0117
   address: "The Gatehouse, Moss Palace"
@@ -138,6 +155,7 @@
 - name: "Galactic Library Returns Desk"
   industry: Public and charity
   about: "Collects overdue books for the Galactic Library. Some are 300 years late."
+  contact_name: "Rep. Bryon McCullough"
   contact_role: Head of Circulation
   phone: 555-0118
   address: "Level B2, Central Library"
@@ -146,6 +164,7 @@
 - name: "Wormhole Pet Supplies"
   industry: Animals and farming
   about: "Sells food, beds and toys for pets with any number of legs."
+  contact_name: "Santiago Mueller"
   contact_role: Stock Controller
   phone: 555-0119
   address: "Unit 21, Burrow Estate"
@@ -154,6 +173,7 @@
 - name: "The Left Sock Foundation"
   industry: Public and charity
   about: "A charity that reunites lost left socks with their owners. Right socks are referred elsewhere."
+  contact_name: "Georgette Mosciski"
   contact_role: Trustee
   phone: 555-0120
   address: "Room 12, Community Hall"
@@ -162,6 +182,7 @@
 - name: "Supernova Soup Kitchens"
   industry: Public and charity
   about: "Runs free kitchens on eleven stations and serves 4,000 bowls a day."
+  contact_name: "Renda Towne LLD"
   contact_role: Kitchens Coordinator
   phone: 555-0121
   address: "Canteen 5, Ladle Square"
@@ -170,6 +191,7 @@
 - name: "Asteroid Garden Gnomes"
   industry: Home and garden
   about: "Hand-paints garden gnomes rated for hard vacuum and light meteor showers."
+  contact_name: "Sen. Gerardo Shields"
   contact_role: Sales Manager
   phone: 555-0122
   address: "The Kiln, Pebble Belt"
@@ -178,6 +200,7 @@
 - name: "Plasma Candle Company"
   industry: Home and garden
   about: "Makes scented candles that burn at 9,000 degrees. Best enjoyed from the next room."
+  contact_name: "Rebbecca Beatty III"
   contact_role: Operations Manager
   phone: 555-0123
   address: "Wick House, 40 Ember Street"
@@ -186,6 +209,7 @@
 - name: "Interstellar Umbrella Works"
   industry: Clothing and beauty
   about: "Makes umbrellas for every kind of rain, including the kind that falls upward."
+  contact_name: "Jenice Bosco I"
   contact_role: Factory Manager
   phone: 555-0124
   address: "Canopy Mill, Drizzle Dock"
@@ -194,6 +218,7 @@
 - name: "Dark Matter Coffee Roasters"
   industry: Food and drink
   about: "Roasts coffee so dark that it can only be detected by its effect on other people."
+  contact_name: "Josh Padberg"
   contact_role: Head Roaster
   phone: 555-0125
   address: "The Roastery, 11 Midnight Way"
@@ -202,6 +227,7 @@
 - name: "Comet Tail Shampoo"
   industry: Clothing and beauty
   about: "Makes hair care for long-distance travellers. Customers are told to repeat every 76 years."
+  contact_name: "Rafaela Schaden"
   contact_role: Distribution Manager
   phone: 555-0126
   address: "Lather Labs, Rinse Road"
@@ -210,6 +236,7 @@
 - name: "Robots With Feelings Inc"
   industry: Technology
   about: "Builds companion robots. Each one spends a week in counselling before it is sold."
+  contact_name: "Sandy Hackett"
   contact_role: Head of Wellbeing
   phone: 555-0127
   address: "Empathy Campus, Building 3"
@@ -218,6 +245,7 @@
 - name: "Vacuum Cleaners of the Vacuum"
   industry: Technology
   about: "Sells and services vacuum cleaners for use in an actual vacuum."
+  contact_name: "Zola Lebsack Sr."
   contact_role: Regional Manager
   phone: 555-0128
   address: "Filter House, Suction Street"
@@ -226,6 +254,7 @@
 - name: "Hyperspace Harpsichords"
   industry: Arts and entertainment
   about: "Builds harpsichords by hand and tunes them again after every jump."
+  contact_name: "Rebecca Tillman"
   contact_role: Master Tuner
   phone: 555-0129
   address: "The Soundboard, Minuet Mews"
@@ -234,6 +263,7 @@
 - name: "Meteor Muffins"
   industry: Food and drink
   about: "Bakes muffins overnight for stations, schools and one very loyal moon."
+  contact_name: "Johnathon Russel"
   contact_role: Bakery Manager
   phone: 555-0130
   address: "Oven 4, Crumb Crescent"
@@ -242,6 +272,7 @@
 - name: "The Lost Luggage Museum"
   industry: Arts and entertainment
   about: "Shows suitcases that nobody claimed. Visitors sometimes leave with their own."
+  contact_name: "Mary Lockman"
   contact_role: Curator
   phone: 555-0131
   address: "Carousel 9, Old Terminal"
@@ -250,6 +281,7 @@
 - name: "Event Horizon Travel Pillows"
   industry: Home and garden
   about: "Makes travel pillows that nobody has ever managed to put down."
+  contact_name: "Yadira Hackett"
   contact_role: Brand Manager
   phone: 555-0132
   address: "Snooze House, Platform 3"
@@ -258,6 +290,7 @@
 - name: "Lunar Lawn Care"
   industry: Home and garden
   about: "Looks after lawns on airless moons, mostly with a rake and optimism."
+  contact_name: "Candyce Lubowitz"
   contact_role: Fleet Supervisor
   phone: 555-0133
   address: "The Shed, Sea of Turf"
@@ -266,6 +299,7 @@
 - name: "Space Goat Dairy"
   industry: Animals and farming
   about: "Keeps 900 goats in low gravity. Milking is done with nets."
+  contact_name: "Ying Dickens"
   contact_role: Farm Manager
   phone: 555-0134
   address: "Long Barn, Hoof Hill"
@@ -274,6 +308,7 @@
 - name: "Temporal Clock Repair"
   industry: Technology
   about: "Repairs clocks, watches and the occasional paradox. Most jobs are ready last Tuesday."
+  contact_name: "Alan Lebsack CPA"
   contact_role: Chief Horologist
   phone: 555-0135
   address: "12 Yesterday Yard"
@@ -282,6 +317,7 @@
 - name: "Stardust Glitter Wholesale"
   industry: Arts and entertainment
   about: "Sells glitter by the tonne to party shops, theatres and people with enemies."
+  contact_name: "Tracy Aufderhar VM"
   contact_role: Wholesale Manager
   phone: 555-0136
   address: "Unit 3, Sparkle Park"
@@ -290,6 +326,7 @@
 - name: "Pulsar Percussion"
   industry: Arts and entertainment
   about: "Makes drums and cymbals that keep time to within a billionth of a second."
+  contact_name: "Adena Shields"
   contact_role: Studio Manager
   phone: 555-0137
   address: "The Loud Building, Beat Street"
@@ -298,6 +335,7 @@
 - name: "Void Wallpaper and Paint"
   industry: Home and garden
   about: "Wallpaper and paint for people who like a room to have nothing in it."
+  contact_name: "Eli Keeling"
   contact_role: Showroom Manager
   phone: 555-0138
   address: "The Blank Wall, 100 Empty Street"
@@ -306,6 +344,7 @@
 - name: "Infinite Spoons"
   industry: Home and garden
   about: "Makes spoons. Has never managed to finish a stock count."
+  contact_name: "Jackeline King VM"
   contact_role: Inventory Manager
   phone: 555-0139
   address: "Drawer 1, Ladle Lane"
@@ -314,6 +353,7 @@
 - name: "Tiny Planet Toy Company"
   industry: Arts and entertainment
   about: "Makes model planets and the very small people who live on them."
+  contact_name: "Nichole Conroy III"
   contact_role: Purchasing Manager
   phone: 555-0140
   address: "The Small Factory, Marble Way"
