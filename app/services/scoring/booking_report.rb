@@ -1,7 +1,7 @@
 module Scoring
   # Turns booking score runs into text for the terminal.
   class BookingReport
-    KINDS = { "guessed" => "Guessed", "missed" => "Missed", "wrong" => "Wrong value", "not_said" => "Not said" }.freeze
+    KINDS = { "guessed" => "Guessed", "missed" => "Missed", "wrong" => "Wrong value", "not_said" => "Not said", "made_up" => "Made up" }.freeze
 
     def self.line(result)
       "#{result['outcome'] == 'right' ? 'ok ' : 'XX '} #{result['name'].humanize.ljust(26)} #{result['outcome'].humanize}"
@@ -15,7 +15,7 @@ module Scoring
           run.refused_count.to_s.rjust(8), Report.dollars(run.cost_usd).rjust(6), ("incomplete" unless run.complete?)
         ].compact.join("  ")
       end
-      ["Run  When (UTC)        Model               Prompt     Right   Guessed    Missed     Wrong  Not said   Refused    Cost", *rows].join("\n")
+      ["Run  When (UTC)        Model               Prompt     Right   Guessed    Missed     Wrong  Not said   Made up   Refused    Cost", *rows].join("\n")
     end
 
     def initialize(run)
@@ -60,6 +60,7 @@ module Scoring
       when "guessed" then "Guessed:  #{about}, #{found}"
       when "missed" then "Missed:   #{about}, #{expected}"
       when "wrong" then "Wrong:    #{about}, #{found} instead of #{expected}"
+      when "made_up" then "Made up:  #{found}"
       else "Not said: nothing in the reply matches #{expected}"
       end
     end

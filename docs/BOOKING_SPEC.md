@@ -80,7 +80,8 @@ manager asks in the chat.
   the page shows a warning but allows it.
 - The promised time must be in the future. If no time of day is given, it is 17:00. Times are UTC.
 - The pilot must be active. Nothing stops a pilot having several jobs, so workload is shown, not enforced.
-- Licenses are for judgment: Claude takes them into account, and Ruby doesn't enforce them.
+- Licenses are for judgment: Claude takes them into account, and Ruby doesn't enforce them. Licenses and ships
+  have no weight limits, so Claude goes by workload and the kind of cargo.
 - The price is a whole number of credits. It starts as the suggestion, and the manager can change it.
 
 ## Suggested price
@@ -143,7 +144,7 @@ We stop after each stage so it can be tried and read.
 
 `docker compose exec app rake claude:score_bookings` has the conversations with Claude and compares each form
 with the answer key in `db/seeds/booking_requests.yml`: what was guessed, missed, wrong, or not pointed out to
-the manager. It also lists the values Ruby refused. It shows an estimate and asks before it starts, deletes its
+the manager. It also catches replies that make up a weight limit for a license. It also lists the values Ruby refused. It shows an estimate and asks before it starts, deletes its
 bookings afterwards and never creates a job.
 
 ## Later, not now
