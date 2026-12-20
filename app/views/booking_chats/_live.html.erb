@@ -1,0 +1,17 @@
+<%# locals: (booking:, text: nil) %>
+<% if booking.chat_failed? || booking.chat_stuck? %>
+  <div role="alert" class="alert alert-error alert-soft">
+    <span><%= booking.chat_failed? ? booking.chat_error : "No reply came back. Is the Sidekiq worker running?" %></span>
+    <button type="submit" form="chat_retry" class="btn btn-sm">Try again</button>
+  </div>
+<% elsif booking.chat_waiting? %>
+  <div class="chat chat-start" data-chat-waiting>
+    <div class="chat-bubble chat-bubble-neutral whitespace-pre-line break-words">
+      <%- if text.present? -%>
+        <%= text %>
+      <%- else -%>
+        <span class="loading loading-dots loading-sm align-middle"></span><span class="sr-only">Claude is thinking</span>
+      <%- end -%>
+    </div>
+  </div>
+<% end %>

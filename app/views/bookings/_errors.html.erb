@@ -1,0 +1,8 @@
+<%# locals: (booking:) %>
+<% if booking.errors.any? %>
+  <div role="alert" class="alert alert-error alert-soft">
+    <ul class="list-inside list-disc">
+      <% booking.errors.full_messages.uniq.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  </div>
+<% end %>

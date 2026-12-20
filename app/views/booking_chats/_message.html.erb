@@ -1,0 +1,18 @@
+<%# locals: (message:, message_counter: nil, message_iteration: nil) %>
+<%# The results of lookups aren't shown here, only that Claude looked. They are behind the scenes. %>
+<% if message.typed %>
+  <div id="<%= dom_id(message) %>" class="chat chat-end">
+    <div class="chat-bubble chat-bubble-primary whitespace-pre-line break-words"><span class="sr-only">You: </span><%= message.typed %></div>
+  </div>
+<% elsif message.assistant? && message.usable? %>
+  <div id="<%= dom_id(message) %>" class="space-y-3">
+    <% message.blocks("text").each do |block| %>
+      <div class="chat chat-start">
+        <div class="chat-bubble chat-bubble-neutral whitespace-pre-line break-words"><span class="sr-only">Claude: </span><%= block["text"] %></div>
+      </div>
+    <% end %>
+    <% message.blocks("tool_use").each do |block| %>
+      <p class="text-sm text-base-content/70"><%= lookup_summary(block) %></p>
+    <% end %>
+  </div>
+<% end %>

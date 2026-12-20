@@ -1,63 +1,11 @@
 <%# locals: (booking:) %>
-<% suggestion = booking.suggested_price %>
-<%= form_with model: booking, class: "space-y-4" do |form| %>
-  <% if booking.errors.any? %>
-    <div role="alert" class="alert alert-error alert-soft">
-      <ul class="list-inside list-disc">
-        <% booking.errors.full_messages.uniq.each do |message| %><li><%= message %></li><% end %>
-      </ul>
-    </div>
-  <% end %>
-  <div>
-    <%= form.label :customer_id, "Customer", class: "label mb-1" %>
-    <%= form.collection_select :customer_id, Customer.order(:name), :id, :name, { include_blank: "Choose a customer" }, class: "select w-full" %>
-    <% if booking.customer && Pricing::Report.new.customer(booking.customer).first.flagged? %>
-      <p class="mt-1 text-sm text-warning">
-        This customer costs us more than their price covers. <%= link_to "See the figures", customer_pricing_path(booking.customer), class: "link" %>
-      </p>
-    <% end %>
-  </div>
+<%# app/assets/javascripts/booking.js saves each field as soon as it is changed. %>
+<%= form_with model: booking, class: "space-y-4", data: { autosave: true } do %>
+  <div id="booking_errors"><%= render "bookings/errors", booking: %></div>
   <div class="grid gap-4 sm:grid-cols-2">
-    <div>
-      <%= form.label :cargo, "Cargo", class: "label mb-1" %>
-      <%= form.text_field :cargo, maxlength: 255, class: "input w-full" %>
-    </div>
-    <div>
-      <%= form.label :mass_tonnes, "Weight, in metric tons", class: "label mb-1" %>
-      <%= form.number_field :mass_tonnes, min: 1, max: 100_000, step: 1, class: "input w-full" %>
-      <% if (heaviest = heavier_than_ever(booking)) %>
-        <p class="mt-1 text-sm text-warning">That's heavier than anything we've carried. The record is <%= pluralize(heaviest, "metric ton") %>.</p>
-      <% end %>
-    </div>
-    <% systems = Job.systems %>
-    <div>
-      <%= form.label :origin, "From", class: "label mb-1" %>
-      <%= form.select :origin, systems, { include_blank: "Choose a system" }, class: "select w-full" %>
-    </div>
-    <div>
-      <%= form.label :destination, "To", class: "label mb-1" %>
-      <%= form.select :destination, systems, { include_blank: "Choose a system" }, class: "select w-full" %>
-    </div>
-    <div>
-      <%= form.label :promised_at, "Promised by, UTC", class: "label mb-1" %>
-      <%= form.datetime_local_field :promised_at, include_seconds: false, class: "input w-full" %>
-    </div>
-    <div>
-      <%= form.label :pilot_id, "Pilot", class: "label mb-1" %>
-      <%= form.select :pilot_id, pilot_choices(booking), { include_blank: "Choose a pilot" }, class: "select w-full" %>
-    </div>
-    <div>
-      <%= form.label :quoted_price, "Price, in credits", class: "label mb-1" %>
-      <%= form.number_field :quoted_price, min: 1, max: 10_000_000, step: 1, class: "input w-full" %>
-      <p class="mt-1 text-sm text-base-content/70">
-        <% if suggestion %>
-          Suggested: <%= credits(suggestion.amount) %>. The <%= pluralize(suggestion.jobs_count, "past job") %> closest in weight
-          cost <%= credits(suggestion.lowest) %> to <%= credits(suggestion.highest) %>.
-        <% else %>
-          Leave it blank and save to get a suggestion based on the weight.
-        <% end %>
-      </p>
-    </div>
+    <% Booking::FIELDS.each do |field| %>
+      <%= render "bookings/field", booking:, field: %>
+    <% end %>
   </div>
   <%# Saving comes first, because pressing Enter in a field clicks the first button. %>
   <div class="flex flex-wrap gap-3">

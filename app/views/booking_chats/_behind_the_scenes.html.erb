@@ -1,0 +1,15 @@
+<%# locals: (booking:) %>
+<% setup = booking.chat_setup || BookingChat::Prompt.setup %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body">
+    <h2 class="card-title">Behind the scenes</h2>
+    <p class="text-sm text-base-content/70">Every message sent to <%= setup["model"] %> and everything it sent back, in order.</p>
+    <div class="space-y-2">
+      <%= review_text("The instructions we sent", setup["system"]) %>
+      <%= review_text("The tools Claude can use", JSON.pretty_generate(setup["tools"])) %>
+    </div>
+    <div id="chat_calls" class="space-y-2">
+      <%= render partial: "booking_chats/call", collection: booking.messages.in_order, as: :message %>
+    </div>
+  </div>
+</section>

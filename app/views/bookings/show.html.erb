@@ -1,11 +1,31 @@
 <% content_for :title, "Book a job" %>
+<% content_for :head do %>
+  <%= javascript_include_tag "turbo.min", type: "module" %>
+  <%= javascript_include_tag "booking", type: "module" %>
+<% end %>
+<%= turbo_stream_from @booking %>
+
 <div>
   <h1 class="text-2xl font-semibold">Book a job</h1>
-  <p class="mt-1 text-base-content/70">Save it at any point and come back later. Nothing is scheduled until you book it.</p>
+  <p class="mt-1 text-base-content/70">
+    Tell Claude about it, or fill in the form. Changes are saved as you go, and nothing is scheduled until you book it.
+  </p>
 </div>
 
-<section class="card max-w-3xl border border-base-300 bg-base-100">
-  <div class="card-body">
-    <%= render "form", booking: @booking %>
-  </div>
-</section>
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+  <section class="card border border-base-300 bg-base-100">
+    <div class="card-body">
+      <h2 class="card-title">Chat with Claude</h2>
+      <%= render "booking_chats/chat", booking: @booking %>
+    </div>
+  </section>
+
+  <section class="card border border-base-300 bg-base-100">
+    <div class="card-body">
+      <h2 class="card-title">Booking</h2>
+      <%= render "form", booking: @booking %>
+    </div>
+  </section>
+</div>
+
+<%= render "booking_chats/behind_the_scenes", booking: @booking %>

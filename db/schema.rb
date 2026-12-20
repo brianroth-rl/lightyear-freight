@@ -10,7 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000011) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000012) do
+  create_table "booking_messages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "booking_id", null: false
+    t.integer "role", null: false
+    t.text "typed"
+    t.json "content", null: false
+    t.boolean "usable", default: true, null: false
+    t.integer "input_tokens"
+    t.integer "cache_write_tokens"
+    t.integer "cache_read_tokens"
+    t.integer "output_tokens"
+    t.decimal "cost_usd", precision: 10, scale: 6
+    t.integer "duration_ms"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_booking_messages_on_booking_id"
+  end
+
   create_table "bookings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "status", default: 0, null: false
     t.bigint "customer_id"
@@ -24,6 +41,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000011) do
     t.integer "quoted_price"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.json "hand_set"
+    t.json "chat_setup"
+    t.integer "chat_status", default: 0, null: false
+    t.integer "chat_run", default: 0, null: false
+    t.datetime "chat_active_at"
+    t.string "chat_error"
     t.index ["customer_id"], name: "index_bookings_on_customer_id"
     t.index ["job_id"], name: "index_bookings_on_job_id", unique: true
     t.index ["pilot_id"], name: "index_bookings_on_pilot_id"
@@ -232,6 +255,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000011) do
     t.datetime "updated_at", null: false
   end
 
+  add_foreign_key "booking_messages", "bookings"
   add_foreign_key "bookings", "customers"
   add_foreign_key "bookings", "jobs"
   add_foreign_key "bookings", "pilots"

@@ -9,7 +9,8 @@
     <%= stylesheet_link_tag "tailwind" %>
     <%= yield :head %>
   </head>
-  <body class="min-h-screen bg-base-200">
+  <%# Turbo is loaded only on live pages, and there it handles only what asks for it. %>
+  <body class="min-h-screen bg-base-200" data-turbo="false">
     <header class="starfield border-b border-base-300 bg-base-300">
       <nav class="navbar mx-auto max-w-6xl px-4" aria-label="Main">
         <div class="flex-1">
@@ -17,7 +18,7 @@
         </div>
         <ul class="menu menu-horizontal gap-1 rounded-box bg-base-300/80">
           <li><%= nav_link "Home", root_path, active: controller_name == "issues" %></li>
-          <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs bookings job_steps notes reviews]) %></li>
+          <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs bookings booking_chats job_steps notes reviews]) %></li>
           <li><%= nav_link "Customers", customers_path, active: controller_name.in?(%w[customers invoices invoice_lines]) %></li>
           <li><%= nav_link "Pilots", pilots_path, active: controller_name == "pilots" %></li>
           <li><%= nav_link "Pricing", pricing_path, active: controller_name == "pricing" %></li>

@@ -1,0 +1,8 @@
+<%# locals: (booking:, messages:, changed_fields:) %>
+<%= turbo_stream.append "chat_messages" do %><%= render partial: "booking_chats/message", collection: messages, formats: :html %><% end %>
+<%= turbo_stream.update "chat_live", partial: "booking_chats/live", locals: { booking: } %>
+<%= turbo_stream.update "chat_cost", chat_cost(booking) %>
+<%= turbo_stream.append "chat_calls" do %><%= render partial: "booking_chats/call", collection: messages, as: :message, formats: :html %><% end %>
+<% (changed_fields | (changed_fields.include?("mass_tonnes") ? ["quoted_price"] : [])).each do |field| %>
+  <%= turbo_stream.replace "field_#{field}", partial: "bookings/field", locals: { booking:, field:, updated: changed_fields.include?(field) } %>
+<% end %>

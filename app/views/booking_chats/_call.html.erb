@@ -1,0 +1,2 @@
+<%# locals: (message:, message_counter: nil, message_iteration: nil) %>
+<div id="<%= dom_id(message, :call) %>"><%= review_text(call_summary(message), JSON.pretty_generate(message.content)) %></div>

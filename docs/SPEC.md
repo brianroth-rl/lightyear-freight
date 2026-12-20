@@ -37,6 +37,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
 | Booking | A job being put together: the details so far, and the job it became |
+| BookingMessage | One message in a booking's chat with Claude: what was sent or came back, tokens and cost |
 | JobCharge | Something we paid while a job was in progress, such as a bribe or a docking fee |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
 | RuleRun | One click of Run rules: when, how many issues opened and how many resolved |
@@ -165,8 +166,8 @@ Modelled on lead-ingestion-publication-service.
 - **Versions:** Ruby 3.3.11, Rails 7.1, Sidekiq 6.5 (free edition)
 - **Ports:** app on 3001, MySQL on 3308, bound to this machine only, so both apps can run at once
 - **Config:** `.env` for harmless local defaults; `.env.development`, ignored by Git, for `ANTHROPIC_API_KEY`
-- **Pages:** ERB styled with Tailwind CSS 4 and the daisyUI component library, in a dark theme. No CDN,
-  Node or JavaScript framework. Tailwind comes from the `tailwindcss-rails` gem, and the daisyUI
+- **Pages:** ERB styled with Tailwind CSS 4 and the daisyUI component library, in a dark theme. No CDN
+  or Node. Only the booking page uses JavaScript: Turbo, from its gem, and one small file. Tailwind comes from the `tailwindcss-rails` gem, and the daisyUI
   files are kept in this repo. CSS rebuilds inside the `app` container, so there is no extra container.
 - **Claude:** the official `anthropic` gem, called from small classes in `app/services`:
   one builds the prompt, one makes the call, one checks the answer. The prompt has its own file.

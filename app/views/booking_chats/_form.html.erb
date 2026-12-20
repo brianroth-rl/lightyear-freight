@@ -1,0 +1,8 @@
+<%# locals: (booking:) %>
+<%= form_with url: booking_chat_path(booking), method: :post, class: "flex items-end gap-3", data: { turbo: true, chat: true } do %>
+  <div class="grow">
+    <label for="chat_message" class="sr-only">Message</label>
+    <textarea id="chat_message" name="message" rows="2" maxlength="<%= BookingMessage::MAX_LENGTH %>" class="textarea w-full" placeholder="Type a message" required></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Send</button>
+<% end %>

@@ -1,0 +1,124 @@
+module BookingChat
+  # What Claude can look up, and the one thing it can change. Nothing here can create a job.
+  class Tools
+    MAX_CUSTOMERS = 5
+    MAX_PAST_JOBS = 8
+
+    class BadInput < StandardError; end
+
+    def self.tool(name, description, properties = {}, required: properties.keys)
+      {
+        name:, description:, strict: true,
+        input_schema: { type: "object", properties:, required: required.map(&:to_s), additionalProperties: false }
+      }
+    end
+
+    REPLACE_HAND_SET = {
+      type: "boolean", description: "True only if the manager asked in the chat to change a field they set by hand."
+    }.freeze
+
+    DEFINITIONS = [
+      tool("find_customers", "Finds customers by part of their name or their contact's name. If nothing matches, it lists every customer.",
+           { search: { type: "string" } }),
+      tool("past_jobs", "A customer's latest jobs: cargo, weight, route, price, and whether each was late.",
+           { customer_id: { type: "integer" } }),
+      tool("pilots", "The pilots who can fly now, with ship, license and how many jobs each has in progress."),
+      tool("suggest_price", "Our suggested price for a weight, based on past jobs.", { weight_metric_tons: { type: "integer" } }),
+      tool("update_booking",
+           "Fills in the booking form, except the price. Send everything you know in one call, and leave out fields you aren't changing. " \
+           "Returns the booking, and why any value was refused.",
+           {
+             customer_id: { type: "integer" }, cargo: { type: "string", description: "What is being carried, without the weight." },
+             weight_metric_tons: { type: "integer" }, origin: { type: "string" }, destination: { type: "string" },
+             promised_at: { type: "string", description: "YYYY-MM-DD HH:MM in UTC. Use YYYY-MM-DD if no time was given, which means 17:00." },
+             pilot_id: { type: "integer" },
+             clear: { type: "array", items: { type: "string", enum: UpdateBooking::NAMES.values }, description: "Fields to empty." },
+             replace_hand_set: REPLACE_HAND_SET
+           }, required: []),
+      # Separate from update_booking, where Claude sometimes sent a price of 0 that nobody asked for.
+      tool("set_price", "Sets the price to an amount the manager gave you in the chat. The suggested price fills in without this.",
+           { price_credits: { type: "integer" }, replace_hand_set: REPLACE_HAND_SET }, required: [:price_credits])
+    ].freeze
+
+    # The booking fields that changed, so the page can show them.
+    attr_reader :changed_fields
+
+    def initialize(booking)
+      @booking = booking
+      @changed_fields = []
+    end
+
+    # Takes the blocks in which Claude asked for tools, and returns the blocks that answer them.
+    def answer(requests)
+      requests.map do |request|
+        { type: "tool_result", tool_use_id: request["id"], content: run(request["name"], request["input"]).to_json }
+      rescue BadInput => e
+        { type: "tool_result", tool_use_id: request["id"], content: e.message, is_error: true }
+      end
+    end
+
+    private
+
+    def run(name, input)
+      raise BadInput, "The input wasn't valid JSON." unless input.is_a?(Hash)
+
+      case name
+      when "find_customers" then find_customers(input["search"].to_s)
+      when "past_jobs" then past_jobs(input["customer_id"])
+      when "pilots" then pilots
+      when "suggest_price" then suggest_price(input["weight_metric_tons"].to_i)
+      when "update_booking", "set_price" then update_booking(input)
+      else raise BadInput, "There is no tool called #{name}."
+      end
+    end
+
+    def find_customers(search)
+      pattern = "%#{Customer.sanitize_sql_like(search.squish)}%"
+      found = Customer.where("name LIKE :pattern OR contact_name LIKE :pattern", pattern:).order(:name).limit(MAX_CUSTOMERS)
+      return { matches: [], every_customer: Customer.order(:name).pluck(:id, :name).map { |id, name| { id:, name: } } } if found.empty?
+
+      matches = found.map do |customer|
+        {
+          id: customer.id, name: customer.name, contact: customer.contact_name, home_system: customer.home_system,
+          outstanding_balance_credits: customer.amount_owed, past_due_credits: customer.amount_overdue
+        }
+      end
+      { matches: }
+    end
+
+    def past_jobs(customer_id)
+      customer = Customer.find_by(id: customer_id) or raise BadInput, "There is no customer with that id."
+      customer.jobs.newest_first.limit(MAX_PAST_JOBS).map do |job|
+        {
+          reference: job.reference, status: job.status, cargo: job.cargo, weight_metric_tons: job.mass_tonnes,
+          origin: job.origin, destination: job.destination, price_credits: job.quoted_price,
+          promised_on: job.promised_at.to_date.iso8601, late: job.late?
+        }
+      end
+    end
+
+    def pilots
+      in_progress = Job.where(status: %i[scheduled in_transit]).group(:pilot_id).count
+      Pilot.active.order(:name).map do |pilot|
+        { id: pilot.id, name: pilot.name, ship: pilot.ship_name, license: pilot.licence, jobs_in_progress: in_progress.fetch(pilot.id, 0) }
+      end
+    end
+
+    def suggest_price(weight)
+      raise BadInput, "The weight has to be at least 1." unless weight.positive?
+
+      suggestion = SuggestedPrice.for(weight) or raise BadInput, "There are no past jobs to base a price on."
+      {
+        suggested_credits: suggestion.amount, based_on: "the #{suggestion.jobs_count} past jobs closest in weight",
+        lowest_credits: suggestion.lowest, highest_credits: suggestion.highest
+      }
+    end
+
+    def update_booking(input)
+      update = UpdateBooking.new(@booking, input)
+      result = update.call
+      @changed_fields |= update.changed_fields
+      result
+    end
+  end
+end

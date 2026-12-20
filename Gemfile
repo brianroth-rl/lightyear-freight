@@ -20,6 +20,9 @@ gem "sidekiq", "~> 6.5.2"
 gem "propshaft"
 gem "tailwindcss-rails", "~> 4.7"
 
+# Live pages, with its JavaScript served by Rails
+gem "turbo-rails", "~> 2.0"
+
 gem "kaminari"
 
 # Filtering and sorting in tables

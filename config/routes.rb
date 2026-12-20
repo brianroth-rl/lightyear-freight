@@ -11,7 +11,9 @@ Rails.application.routes.draw do
   resources :pilots, only: %i[index show]
   get :pricing, to: "pricing#index"
   resources :label_runs, only: :create
-  resources :bookings, only: %i[create show update destroy]
+  resources :bookings, only: %i[create show update destroy] do
+    resource :chat, only: %i[show create update], controller: "booking_chats"
+  end
   resources :jobs, only: %i[index show] do
     resources :notes, only: :create
     resources :charges, only: :create, controller: "job_charges"

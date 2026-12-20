@@ -1,0 +1,6 @@
+<% message = @booking.messages.typed.in_order.last %>
+<%= turbo_stream.append "chat_messages", partial: "booking_chats/message", locals: { message: } %>
+<%= turbo_stream.append "chat_calls", partial: "booking_chats/call", locals: { message: } %>
+<%= turbo_stream.update "chat_live", partial: "booking_chats/live", locals: { booking: @booking } %>
+<%= turbo_stream.update "chat_notice", "" %>
+<%= turbo_stream.update "chat_form", partial: "booking_chats/form", locals: { booking: @booking } %>

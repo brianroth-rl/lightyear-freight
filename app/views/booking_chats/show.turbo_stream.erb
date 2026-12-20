@@ -1,0 +1,8 @@
+<%# Everything that live updates may have missed. %>
+<%= turbo_stream.update "chat_messages" do %><%= render partial: "booking_chats/message", collection: @booking.messages.in_order, formats: :html %><% end %>
+<%= turbo_stream.update "chat_live", partial: "booking_chats/live", locals: { booking: @booking } %>
+<%= turbo_stream.update "chat_cost", chat_cost(@booking) %>
+<%= turbo_stream.update "chat_calls" do %><%= render partial: "booking_chats/call", collection: @booking.messages.in_order, as: :message, formats: :html %><% end %>
+<% Booking::FIELDS.each do |field| %>
+  <%= turbo_stream.replace "field_#{field}", partial: "bookings/field", locals: { booking: @booking, field: } %>
+<% end %>

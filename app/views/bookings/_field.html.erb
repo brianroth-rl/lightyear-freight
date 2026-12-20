@@ -1,0 +1,45 @@
+<%# locals: (booking:, field:, updated: false) %>
+<%# One field of the booking form, so that each can be updated by itself. %>
+<div id="field_<%= field %>" class="<%= class_names("rounded-field", "sm:col-span-2": field == "customer_id", "outline-2 outline-offset-4 outline-primary/60": updated) %>">
+  <%= fields :booking, model: booking do |form| %>
+    <% case field %>
+    <% when "customer_id" %>
+      <%= form.label field, "Customer", class: "label mb-1" %>
+      <%= form.collection_select field, Customer.order(:name), :id, :name, { include_blank: "Choose a customer" }, class: "select w-full" %>
+      <% if booking.customer && Pricing::Report.new.customer(booking.customer).first.flagged? %>
+        <p class="mt-1 text-sm text-warning">
+          This customer costs us more than their price covers. <%= link_to "See the figures", customer_pricing_path(booking.customer), class: "link" %>
+        </p>
+      <% end %>
+    <% when "cargo" %>
+      <%= form.label field, "Cargo", class: "label mb-1" %>
+      <%= form.text_field field, maxlength: 255, class: "input w-full" %>
+    <% when "mass_tonnes" %>
+      <%= form.label field, "Weight, in metric tons", class: "label mb-1" %>
+      <%= form.number_field field, min: 1, max: 100_000, step: 1, class: "input w-full" %>
+      <% if (heaviest = heavier_than_ever(booking)) %>
+        <p class="mt-1 text-sm text-warning">That's heavier than anything we've carried. The record is <%= pluralize(heaviest, "metric ton") %>.</p>
+      <% end %>
+    <% when "origin", "destination" %>
+      <%= form.label field, field == "origin" ? "From" : "To", class: "label mb-1" %>
+      <%= form.select field, Job.systems, { include_blank: "Choose a system" }, class: "select w-full" %>
+    <% when "promised_at" %>
+      <%= form.label field, "Promised by, UTC", class: "label mb-1" %>
+      <%= form.datetime_local_field field, include_seconds: false, class: "input w-full" %>
+    <% when "pilot_id" %>
+      <%= form.label field, "Pilot", class: "label mb-1" %>
+      <%= form.select field, pilot_choices(booking), { include_blank: "Choose a pilot" }, class: "select w-full" %>
+    <% when "quoted_price" %>
+      <%= form.label field, "Price, in credits", class: "label mb-1" %>
+      <%= form.number_field field, min: 1, max: 10_000_000, step: 1, class: "input w-full" %>
+      <p class="mt-1 text-sm text-base-content/70">
+        <% if (suggestion = booking.suggested_price) %>
+          Suggested: <%= credits(suggestion.amount) %>. The <%= pluralize(suggestion.jobs_count, "past job") %> closest in weight
+          cost <%= credits(suggestion.lowest) %> to <%= credits(suggestion.highest) %>.
+        <% else %>
+          The suggested price appears here once there is a weight.
+        <% end %>
+      </p>
+    <% end %>
+  <% end %>
+</div>

@@ -1,6 +1,6 @@
 # Booking a job by chat: spec
 
-Status: **approved by Brian on 2026-12-20**. Stage 1 is built; stage 2 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-20**. Stages 1 and 2 are built; stage 3 is next. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 
@@ -40,7 +40,8 @@ Claude: Where are we picking up?        Pilot      ?
 - The manager's message appears straight away, and Claude's reply appears as it is written.
 - While Claude looks something up, the chat says what, such as "Looking up past jobs...".
 - The booking fills in as Claude learns things, and fields that have just changed stand out.
-- If the connection drops, reloading the page shows everything saved so far.
+- If a live update is missed, the page catches up by itself within about 10 seconds while it is waiting.
+- Each field is saved as soon as it is changed, so Claude always knows what the manager set.
 - The form works without live updates, so a problem with Claude never stops a booking.
 
 ## Who does what
@@ -65,8 +66,9 @@ Claude can only use these tools. All but the last only read.
 | `pilots` | Active pilots, with ship, license and number of jobs in progress |
 | `suggest_price` | Ruby's suggested price for a weight, and how it was reached |
 | `update_booking` | Fills in or clears fields on this booking, and returns any problems Ruby found |
+| `set_price` | Sets the price to an amount the manager gave in the chat |
 
-Ruby checks whatever `update_booking` is given, as if it had been typed into the form. If a value is wrong,
+Ruby checks whatever these last two are given, as if it had been typed into the form. If a value is wrong,
 Claude is told why and can fix it or ask. A field filled in by hand is never changed by Claude unless the
 manager asks in the chat.
 

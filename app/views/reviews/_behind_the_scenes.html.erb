@@ -16,7 +16,7 @@
     </dl>
     <div class="mt-2 space-y-2">
       <% reasoning = review_reasoning(review) %>
-      <%= review_text("Claude's reasoning, summarised", reasoning) if reasoning.present? %>
+      <%= review_text("Claude's reasoning, summarized", reasoning) if reasoning.present? %>
       <% if review.request %>
         <%= review_text("The instructions we sent", review.request["system"]) %>
         <%= review_text("The job we sent", review.request["messages"].first["content"]) %>

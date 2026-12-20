@@ -1,0 +1,20 @@
+<%# locals: (booking:) %>
+<%# The reversed column keeps the newest message in view as the reply grows. %>
+<div class="flex h-[26rem] flex-col-reverse overflow-y-auto rounded-box bg-base-200 p-4" tabindex="0" role="log" aria-label="Chat with Claude">
+  <div class="space-y-3">
+    <p class="text-sm text-base-content/70">
+      Describe the job, or paste in a customer's message. For example: "The Left Sock Foundation need 40 tons of socks on Kessel by Friday."
+    </p>
+    <div id="chat_messages" class="space-y-3">
+      <%= render partial: "booking_chats/message", collection: booking.messages.in_order %>
+    </div>
+    <div id="chat_live" data-refresh-url="<%= booking_chat_path(booking) %>"><%= render "booking_chats/live", booking: %></div>
+  </div>
+</div>
+<p id="chat_notice" role="status" class="text-sm text-warning"></p>
+<div id="chat_form"><%= render "booking_chats/form", booking: %></div>
+<%# The Try again button is sent from a background job, which can't make a form of its own. %>
+<%= form_with url: booking_chat_path(booking), method: :patch, id: "chat_retry" do %><% end %>
+<p class="text-sm text-base-content/70">
+  Every message costs a little money. This chat so far: <span id="chat_cost"><%= chat_cost(booking) %></span>
+</p>

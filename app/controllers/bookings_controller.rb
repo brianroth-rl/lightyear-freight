@@ -3,19 +3,24 @@ class BookingsController < ApplicationController
 
   # Uses an empty booking again if there is one, so looking at the page doesn't leave empty ones behind.
   def create
-    booking = Booking.open.find_by(Booking::FIELDS.index_with(nil)) || Booking.create!
-    redirect_to booking_path(booking)
+    redirect_to booking_path(Booking.open.untouched.first || Booking.create!)
   end
 
   def show; end
 
+  # The form sends everything when the manager clicks a button. The page also sends each field by
+  # itself as soon as it is changed, and gets back only what that affects.
   def update
-    @booking.assign_attributes(params.require(:booking).permit(*Booking::FIELDS))
-    suggested = fill_in_price
-    return book(suggested) if params[:book]
-    return redirect_to booking_path(@booking), notice: "Booking saved." if @booking.save
+    @booking.with_lock do
+      suggested = @booking.change_by_hand(params.require(:booking).permit(*Booking::FIELDS))
+      next book(suggested) if params[:book]
 
-    render :show, status: :unprocessable_entity
+      saved = @booking.open? && @booking.save
+      next render_changes(saved) if request.format.turbo_stream?
+      next redirect_to booking_path(@booking), notice: "Booking saved." if saved
+
+      render :show, status: :unprocessable_entity
+    end
   end
 
   def destroy
@@ -32,19 +37,17 @@ class BookingsController < ApplicationController
     redirect_to @booking.job ? job_path(@booking.job) : jobs_path, alert: "That booking is already #{@booking.status}."
   end
 
-  # True if the price was blank and now has the suggestion in it.
-  def fill_in_price
-    return false if @booking.quoted_price_before_type_cast.present?
-
-    @booking.quoted_price = @booking.suggested_price&.amount
-    @booking.quoted_price.present?
+  def render_changes(saved)
+    @sent = params[:booking].keys & Booking::FIELDS
+    @changed_fields = saved ? @booking.saved_changes.keys & Booking::FIELDS : []
+    render :update, formats: :turbo_stream, status: saved ? :ok : :unprocessable_entity
   end
 
   # Never books at a price the manager hasn't seen.
   def book(suggested)
     if suggested
       @booking.valid?(:book)
-      @booking.errors.add(:quoted_price, "was blank, so the suggested price has been filled in. Check it, then book the job")
+      @booking.errors.add(:quoted_price, "has been filled in with the suggested price. Check it, then book the job")
       return render :show, status: :unprocessable_entity
     end
 

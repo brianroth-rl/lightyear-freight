@@ -1,5 +1,7 @@
 # A job that is being put together. It can be saved half finished, and becomes a job when it's booked.
 class Booking < ApplicationRecord
+  include HasChat
+
   FIELDS = %w[customer_id cargo mass_tonnes origin destination promised_at pilot_id quoted_price].freeze
   NAMES = { "mass_tonnes" => "Weight", "quoted_price" => "Price", "promised_at" => "Promised time" }.freeze
 
@@ -9,10 +11,13 @@ class Booking < ApplicationRecord
 
   enum :status, { open: 0, booked: 1, discarded: 2 }
 
+  # The fields the manager filled in. Claude leaves these alone unless it's asked to change them.
+  attribute :hand_set, :json, default: -> { [] }
+
   normalizes :cargo, :origin, :destination, with: ->(text) { text.squish.presence }
 
-  # Somebody has filled something in.
-  scope :started, -> { where.not(FIELDS.index_with(nil)) }
+  scope :untouched, -> { where(FIELDS.index_with(nil)).where.missing(:messages) }
+  scope :started, -> { where.not(id: untouched.select(:id)) }
 
   # Whatever is filled in has to make sense, even in a booking saved for later.
   validates :cargo, length: { maximum: 255 }
@@ -31,6 +36,24 @@ class Booking < ApplicationRecord
   # Error messages start with these names, which match the form.
   def self.human_attribute_name(attribute, options = {})
     NAMES[attribute.to_s] || super
+  end
+
+  # Remembers which fields the manager changed. Returns true if the price now has a new suggestion in it.
+  def change_by_hand(values)
+    assign_attributes(values)
+    edited = changed & FIELDS
+    self.hand_set = (hand_set.to_a | edited).select { |field| self[field].present? }
+    fill_in_price
+  end
+
+  # Keeps the price in step with the weight, until somebody sets a price.
+  def fill_in_price
+    return false if hand_set.to_a.include?("quoted_price")
+    return false unless quoted_price.nil? || mass_tonnes_changed?
+
+    before = quoted_price
+    self.quoted_price = suggested_price&.amount
+    quoted_price.present? && quoted_price != before
   end
 
   # Creates the job. Returns :booked, :invalid or :closed.

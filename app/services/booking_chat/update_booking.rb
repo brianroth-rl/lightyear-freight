@@ -1,0 +1,89 @@
+module BookingChat
+  # Puts what Claude learned into the booking, with the same checks as the form. Good values are
+  # saved even if others are refused, and Claude is told which and why.
+  class UpdateBooking
+    # Our field => the name Claude uses
+    NAMES = {
+      "customer_id" => "customer", "cargo" => "cargo", "mass_tonnes" => "weight_metric_tons", "origin" => "origin",
+      "destination" => "destination", "promised_at" => "promised_at", "pilot_id" => "pilot", "quoted_price" => "price_credits"
+    }.freeze
+    INPUTS = NAMES.merge("customer_id" => "customer_id", "pilot_id" => "pilot_id").invert.freeze
+    DEFAULT_TIME = "17:00".freeze
+
+    attr_reader :changed_fields
+
+    def initialize(booking, input)
+      @booking = booking
+      @input = input
+      @refused = {}
+      @changed_fields = []
+    end
+
+    def call
+      @booking.with_lock do
+        raise Tools::BadInput, "This booking is already #{@booking.status}." unless @booking.open?
+
+        values = allowed(wanted)
+        @booking.assign_attributes(values)
+        refuse_invalid(values.keys)
+        save
+      end
+      { changed: @changed_fields.map { |field| NAMES.fetch(field) }, refused: @refused, booking: Prompt.facts(@booking) }
+    end
+
+    private
+
+    def wanted
+      values = @input.slice(*INPUTS.keys).compact.transform_keys(INPUTS)
+      Array(@input["clear"]).each { |name| values[NAMES.key(name)] = nil if NAMES.value?(name) }
+      values["promised_at"] = parse_time(values["promised_at"]) if values["promised_at"]
+      values.delete("promised_at") if @refused.key?("promised_at")
+      values
+    end
+
+    def parse_time(text)
+      raise ArgumentError unless text.match?(/\A\d{4}-\d\d-\d\d([ T]\d\d:\d\d)?\z/)
+
+      Time.zone.parse(text.length == 10 ? "#{text} #{DEFAULT_TIME}" : text)
+    rescue ArgumentError
+      refuse("promised_at", "That isn't a real date written as YYYY-MM-DD HH:MM.")
+    end
+
+    # Takes out fields the manager set by hand, unless they asked for the change.
+    def allowed(values)
+      return values if @input["replace_hand_set"]
+
+      protected_fields = values.keys & @booking.hand_set.to_a
+      protected_fields.each { |field| refuse(field, "The manager set this by hand. Change it only if they ask you to.") }
+      values.except(*protected_fields)
+    end
+
+    # Undoes the values that don't make sense, until what is left does.
+    def refuse_invalid(fields)
+      until @booking.valid?
+        wrong = fields.select { |field| @booking.errors.include?(field) || @booking.errors.include?(field.delete_suffix("_id")) }
+        wrong = fields & @booking.changed if wrong.empty?
+        break if wrong.empty?
+
+        message = @booking.errors.full_messages.to_sentence
+        wrong.each { |field| refuse(field, message) }
+        @booking.restore_attributes(wrong)
+        fields -= wrong
+      end
+    end
+
+    def refuse(field, reason)
+      @refused[NAMES.fetch(field)] = reason
+      nil
+    end
+
+    def save
+      changed = @booking.changed & Booking::FIELDS
+      # A price only comes from Claude when the manager named it, so it counts as theirs.
+      @booking.hand_set = (@booking.hand_set.to_a - changed) | (changed & ["quoted_price"]).select { @booking.quoted_price }
+      @booking.fill_in_price
+      @changed_fields = @booking.changed & Booking::FIELDS
+      @booking.save!
+    end
+  end
+end

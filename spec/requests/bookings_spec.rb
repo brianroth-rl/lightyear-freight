@@ -15,7 +15,7 @@ RSpec.describe "Bookings" do
     2.times { post bookings_path }
     expect(response).to redirect_to(booking_path(Booking.sole))
     get booking_path(Booking.sole)
-    expect(response.body).to include("Leave it blank and save to get a suggestion")
+    expect(response.body).to include("The suggested price appears here")
     get jobs_path
     expect(response.body).to include("Book a job")
     expect(response.body).not_to include("Unfinished bookings")
@@ -71,8 +71,42 @@ RSpec.describe "Bookings" do
 
   it "never books at a price that wasn't shown first", :aggregate_failures do
     expect { submit(book: true, quoted_price: "") }.not_to change(Job, :count)
-    expect(page.at_css("[role=alert]").text).to include("suggested price has been filled in")
+    expect(page.at_css("[role=alert]").text).to include("filled in with the suggested price")
     expect(page.at_css("#booking_quoted_price")["value"]).to eq("1600")
+  end
+
+  it "keeps the suggested price in step with the weight until a price is set by hand", :aggregate_failures do
+    create(:job, promised_at: 1.month.ago, quoted_price: 900, mass_tonnes: 5)
+    stub_const("SuggestedPrice::JOBS", 1)
+    submit(quoted_price: "", mass_tonnes: "390")
+    expect(booking.reload.quoted_price).to eq(1_600)
+    expect { submit(book: true, mass_tonnes: "5") }.not_to change(Job, :count)
+    expect(page.at_css("#booking_quoted_price")["value"]).to eq("900")
+
+    submit(quoted_price: "1234")
+    submit(mass_tonnes: "5")
+    expect(booking.reload).to have_attributes(quoted_price: 1_234, hand_set: contain_exactly("quoted_price", "mass_tonnes"))
+  end
+
+  describe "saving one field as it is changed" do
+    def autosave(**fields)
+      patch booking_path(booking), params: { booking: fields }, as: :turbo_stream
+      Nokogiri::HTML5.fragment(response.body).css("turbo-stream").pluck("target")
+    end
+
+    it "saves it and sends back only what it affects", :aggregate_failures do
+      expect(autosave(mass_tonnes: "41")).to eq(%w[booking_errors field_mass_tonnes field_quoted_price])
+      expect(autosave(cargo: "Odd socks")).to eq(%w[booking_errors field_cargo])
+      expect(booking.reload).to have_attributes(mass_tonnes: 41, cargo: "Odd socks", hand_set: %w[mass_tonnes cargo])
+      autosave(cargo: "")
+      expect(booking.reload).to have_attributes(cargo: nil, hand_set: %w[mass_tonnes])
+    end
+
+    it "explains a problem and saves nothing", :aggregate_failures do
+      expect(autosave(promised_at: 1.day.ago.to_s)).to eq(%w[booking_errors])
+      expect(response.body).to include("Promised time has to be in the future")
+      expect(booking.reload.hand_set).to be_empty
+    end
   end
 
   it "refuses details that make no sense, even when saving for later", :aggregate_failures do
