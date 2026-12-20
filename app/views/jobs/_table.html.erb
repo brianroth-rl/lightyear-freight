@@ -1,15 +1,15 @@
-<%# locals: (jobs:, show_customer: true) %>
+<%# locals: (jobs:, show_customer: true, search: nil) %>
 <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
   <table class="table">
     <thead>
       <tr>
-        <th>Job</th>
-        <% if show_customer %><th>Customer</th><% end %>
-        <th>Cargo</th>
-        <th>Route</th>
-        <th>Pilot</th>
-        <th>Promised</th>
-        <th>Status</th>
+        <%= sortable_heading search, "Job", :reference %>
+        <% if show_customer %><%= sortable_heading search, "Customer", :customer_name %><% end %>
+        <%= sortable_heading search, "Cargo", :cargo %>
+        <%= sortable_heading search, "Route", :route %>
+        <%= sortable_heading search, "Pilot", :pilot_name %>
+        <%= sortable_heading search, "Promised", :promised_at %>
+        <%= sortable_heading search, "Status", :status %>
       </tr>
     </thead>
     <tbody>

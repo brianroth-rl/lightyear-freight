@@ -79,6 +79,7 @@ The answer key is in `db/seeds/history.yml`. The plan for using it is in
 - **The seeds build the same company every time**, apart from dates, which count back from today.
 - **`db/seeds/scenarios.yml` is the answer key** for the problems planted in the data. Reading it
   spoils the fun of finding them.
+- **Table filters and sorting** use Ransack. A model's `ransackable_attributes` lists what it allows.
 - **Styling** is Tailwind CSS with daisyUI. The app container rebuilds the CSS when a view changes.
   `app/assets/tailwind/daisyui.mjs` is daisyUI 5.8.3, copied from its GitHub release.
 - **Sidekiq is the free edition**, so a job can be lost if the worker crashes while running it.

@@ -1,0 +1,36 @@
+<%# locals: (search:, status:) %>
+<%= search_form_for search, url: jobs_path, class: "flex flex-wrap items-end gap-3" do |f| %>
+  <%= hidden_field_tag :status, status, id: nil if status %>
+  <%= f.hidden_field :s, value: params.dig(:q, :s), id: nil if params[:q].respond_to?(:permit) && params.dig(:q, :s).present? %>
+
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :reference_or_cargo_or_customer_name_or_pilot_name_cont, class: "input w-full min-w-44", placeholder: "Job, customer, cargo or pilot" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Destination</span>
+    <%= f.select :destination_eq, Job.distinct.order(:destination).pluck(:destination), { include_blank: "Any" }, class: "select w-36" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Pilot</span>
+    <%= f.select :pilot_id_eq, Pilot.order(:name).pluck(:name, :id), { include_blank: "Any" }, class: "select w-36" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Promised from</span>
+    <%= f.date_field :promised_at_gteq, value: search.promised_at_gteq&.to_date, class: "input w-38" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Promised to</span>
+    <%= f.date_field :promised_at_by, class: "input w-38" %>
+  </label>
+  <label class="flex h-10 items-center gap-2">
+    <%= f.check_box :late, { class: "checkbox checkbox-sm", checked: search.late.present?, include_hidden: false }, "1" %>
+    <span>Late only</span>
+  </label>
+  <div class="flex gap-1">
+    <%= f.submit "Filter", name: nil, class: "btn btn-primary" %>
+    <% if search.conditions.any? || search.late %>
+      <%= link_to "Clear", jobs_path(status:), class: "btn btn-ghost" %>
+    <% end %>
+  </div>
+<% end %>

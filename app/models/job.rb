@@ -33,6 +33,24 @@ class Job < ApplicationRecord
     reference
   end
 
+  # Lets the table sort by the route as it is shown: origin, then destination.
+  ransacker :route do |parent|
+    Arel::Nodes::NamedFunction.new("CONCAT_WS", [Arel::Nodes.build_quoted(" → "), parent.table[:origin], parent.table[:destination]])
+  end
+
+  # What the jobs table may be filtered and sorted by. Ransack refuses anything else.
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[reference cargo origin destination status promised_at pilot_id route]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[customer pilot]
+  end
+
+  def self.ransackable_scopes(_auth_object = nil)
+    %i[late]
+  end
+
   private
 
   def delivered_after_pickup
