@@ -1,0 +1,54 @@
+<% content_for :title, "Pilots" %>
+<h1 class="text-2xl font-semibold">Pilots</h1>
+
+<%= render layout: "shared/filters", locals: { search: @search, url: pilots_path } do |f| %>
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :name_or_ship_name_cont, class: "input w-full min-w-44", placeholder: "Pilot or ship" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Status</span>
+    <%= f.select :status_eq, Pilot.statuses.transform_keys(&:humanize).to_a, { include_blank: "Any" }, class: "select w-36" %>
+  </label>
+  <label class="flex h-10 items-center gap-2">
+    <%= f.check_box :flying, { class: "checkbox checkbox-sm", checked: @search.flying.present?, include_hidden: false }, "1" %>
+    <span>Flying now only</span>
+  </label>
+<% end %>
+
+<% if @pilots.any? %>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr>
+          <%= sortable_heading @search, "Pilot", :name %>
+          <%= sortable_heading @search, "Ship", :ship_name %>
+          <%= sortable_heading @search, "Status", :status %>
+          <%= sortable_heading @search, "Jobs", :jobs_count, class: "text-right" %>
+          <%= sortable_heading @search, "Flying now", :flying_count, class: "text-right" %>
+          <%= sortable_heading @search, "Delivered on time", :on_time, class: "text-right" %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @pilots.each do |pilot| %>
+          <tr class="hover:bg-base-200">
+            <td><%= link_to pilot.name, pilot_jobs_path(pilot), class: "link link-primary link-hover font-medium" %></td>
+            <td><%= pilot.ship_name %></td>
+            <td><%= pilot_status_badge(pilot) %></td>
+            <td class="text-right tabular-nums"><%= @job_counts.fetch(pilot.id, 0) %></td>
+            <td class="text-right tabular-nums">
+              <% flying = @flying_counts.fetch(pilot.id, 0) %>
+              <%= flying.zero? ? "0" : link_to(flying, pilot_jobs_path(pilot, status: "in_transit"), class: "link link-hover", aria: { label: "#{pluralize(flying, "job")} in transit with #{pilot.name}" }) %>
+            </td>
+            <td class="text-right tabular-nums"><%= (share = @on_time[pilot.id]) ? percent(share * 100) : "None yet" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pager", records: @pilots, noun: "pilot" %>
+<% else %>
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+    No pilots here. <%= link_to "Show every pilot", pilots_path, class: "link" %>
+  </p>
+<% end %>

@@ -61,8 +61,9 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
 1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
-3. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
-4. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
+3. **Pilots:** list, with each pilot linking to their jobs
+4. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
+5. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
 
 The rules run when the manager clicks **Run rules** on the home page, which shows when they last
 ran. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
