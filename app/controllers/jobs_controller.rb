@@ -1,7 +1,7 @@
 class JobsController < ApplicationController
   def index
     @status = params[:status].presence_in(Job.statuses.keys)
-    @jobs = Job.includes(:customer, :pilot).order(id: :desc).page(params[:page])
+    @jobs = Job.includes(:customer, :pilot).newest_first.page(params[:page])
     @jobs = @jobs.where(status: @status) if @status
   end
 

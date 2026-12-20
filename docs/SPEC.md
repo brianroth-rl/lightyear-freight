@@ -74,7 +74,7 @@ The navigation bar also links to the Sidekiq admin interface.
 
 ## Rule-based issues (no AI)
 
-- Job delivered late, or undelivered past its promised time
+- Job delivered late, if it was promised in the last 4 months, or undelivered past its promised time
 - Invoice past its payment terms
 - Delivered job with no invoice
 
@@ -147,3 +147,5 @@ We stop after each stage so it can be tried and read.
 ## Later, not now
 
 Late-job causes, customers at risk, repeat causes, automatic reviews, and "ask about the business".
+
+The next feature, which looks for patterns in two years of history, is in [PRICING_SPEC.md](PRICING_SPEC.md).

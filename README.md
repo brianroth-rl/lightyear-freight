@@ -63,6 +63,17 @@ may be luck.
 
 After changing the Gemfile, run `docker compose up --build -d`.
 
+## Two years of history
+
+`rake db:setup` includes it. To add it to a database from before it existed, which erases nothing:
+
+```
+docker compose exec app rake history:load
+```
+
+The answer key is in `db/seeds/history.yml`. The plan for using it is in
+[docs/PRICING_SPEC.md](docs/PRICING_SPEC.md).
+
 ## Good to know
 
 - **The seeds build the same company every time**, apart from dates, which count back from today.

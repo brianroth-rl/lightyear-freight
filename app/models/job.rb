@@ -16,6 +16,9 @@ class Job < ApplicationRecord
   validates :delivered_at, presence: true, if: :delivered?
   validate :delivered_after_pickup
 
+  # By date, not id, because older jobs can be added later.
+  scope :newest_first, -> { order(promised_at: :desc, id: :desc) }
+
   # Keep this in step with #late?
   scope :late, -> { where.not(status: :cancelled).where("COALESCE(jobs.delivered_at, ?) > jobs.promised_at", Time.current) }
 

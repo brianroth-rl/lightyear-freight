@@ -35,4 +35,19 @@ RSpec.describe "Customers" do
     expect(response.body).to include("Goat cheese", "INV-GOAT")
     expect(response.body).not_to include("Somebody else")
   end
+
+  it "pages a customer's jobs and invoices separately, newest first", :aggregate_failures do
+    customer = create(:customer)
+    # Created newest first, so the order has to come from the dates.
+    12.times do |i|
+      job = create(:job, :delivered, customer:, reference: "LF-70#{format('%02d', i)}", promised_at: (i + 1).days.ago)
+      create(:invoice, job:, number: "INV-70#{format('%02d', i)}", issued_on: (i + 1).days.ago)
+    end
+
+    get customer_path(customer, jobs_page: 2)
+
+    expect(assigns(:jobs).map(&:reference)).to eq(%w[LF-7010 LF-7011])
+    expect(response.body).to include("LF-7010", "INV-7000", "invoices_page=2")
+    expect(response.body).not_to include("INV-7010")
+  end
 end

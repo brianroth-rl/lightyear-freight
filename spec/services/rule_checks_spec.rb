@@ -126,4 +126,12 @@ RSpec.describe RuleChecks do
 
     expect(issue.reload).to be_open
   end
+
+  it "leaves old late deliveries in the past, but never forgets a job that hasn't arrived", :aggregate_failures do
+    invoiced_job(picked_up_at: now - 6.months, promised_at: now - 5.months, delivered_at: now - 5.months + 1.day)
+    missing = create(:job, :in_transit, picked_up_at: now - 6.months, promised_at: now - 5.months)
+    run
+
+    expect(Issue.sole).to have_attributes(kind: "late_job", job: missing)
+  end
 end

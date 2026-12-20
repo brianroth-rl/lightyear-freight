@@ -3,6 +3,9 @@
 # Safe to run as often as you like. It never touches an issue the manager has already
 # accepted or dismissed. Returns a RuleRun saying what changed.
 class RuleChecks
+  # The home page is about today, so a job delivered late long ago is history, not an issue.
+  LATE_JOBS_SINCE = 4.months
+
   Finding = Data.define(:job_id, :kind, :evidence, :amount, :arose_at) do
     def key
       [job_id, kind]
@@ -22,7 +25,7 @@ class RuleChecks
   private
 
   def late_jobs
-    Job.late.map do |job|
+    Job.late.where("jobs.delivered_at IS NULL OR jobs.promised_at >= ?", LATE_JOBS_SINCE.ago).map do |job|
       outcome = job.delivered? ? "delivered #{date(job.delivered_at)}" : "still #{job.status.humanize(capitalize: false)}"
       Finding.new(
         job_id: job.id, kind: "late_job", amount: nil, arose_at: job.promised_at,

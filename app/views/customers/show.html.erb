@@ -10,6 +10,7 @@
   <h2 class="text-lg font-semibold">Jobs</h2>
   <% if @jobs.any? %>
     <%= render "jobs/table", jobs: @jobs, show_customer: false %>
+    <%= render "shared/pager", records: @jobs, noun: "job", previous_label: "Newer", next_label: "Older", param_name: :jobs_page %>
   <% else %>
     <p class="text-base-content/70">No jobs yet.</p>
   <% end %>
@@ -37,6 +38,7 @@
         </tbody>
       </table>
     </div>
+    <%= render "shared/pager", records: @invoices, noun: "invoice", previous_label: "Newer", next_label: "Older", param_name: :invoices_page %>
   <% else %>
     <p class="text-base-content/70">No invoices yet.</p>
   <% end %>
