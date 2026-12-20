@@ -12,7 +12,7 @@ module JobFacts
   def job_summary(job)
     {
       reference: job.reference, status: job.status, customer: job.customer.name, contact: job.customer.contact_name,
-      pilot: job.pilot.name, ship: job.pilot.ship_name, cargo: job.cargo, mass_tonnes: job.mass_tonnes,
+      pilot: job.pilot.name, ship: job.pilot.ship_name, cargo: job.cargo, mass_metric_tons: job.mass_tonnes,
       route: "#{job.origin} to #{job.destination}", promised_at: time(job.promised_at),
       timeline: timeline_facts(job), notes: note_facts(job)
     }

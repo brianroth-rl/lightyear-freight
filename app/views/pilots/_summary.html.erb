@@ -27,7 +27,7 @@
            ["Jobs", number_with_delimiter(pilot.jobs.count)],
            ["Flying now", number_with_delimiter(pilot.jobs.in_transit.count)],
            ["Delivered on time", (share = pilot.on_time_percent) ? "#{share}%" : "None yet"],
-           ["Cargo delivered", pluralize(number_with_delimiter(pilot.jobs.delivered.sum(:mass_tonnes)), "tonne")]
+           ["Cargo delivered", pluralize(number_with_delimiter(pilot.jobs.delivered.sum(:mass_tonnes)), "metric ton")]
          ].each do |label, value| %>
         <div>
           <dt class="text-sm text-base-content/70"><%= label %></dt>

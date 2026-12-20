@@ -66,7 +66,7 @@ RSpec.describe "Job steps" do
     it "fills in the note and saves nothing", :aggregate_failures do
       create(:note, job:, body: "The goat bites.")
       request = stub_claude(text: { note: "Storm out by <b>Kessel</b>." }.to_json)
-                .with { |sent| sent.body.include?("ion storm") && sent.body.include?("Loaded at") && sent.body.include?("The goat bites.") }
+                .with { |sent| sent.body.include?("ion storm") && sent.body.include?("Loaded at") && sent.body.include?("The goat bites.") && sent.body.include?("mass_metric_tons") }
       at = 3.hours.ago
 
       expect { submit("pick_up", at:, note: { body: "ion storm" }, draft: "1") }.not_to change(Note, :count)
