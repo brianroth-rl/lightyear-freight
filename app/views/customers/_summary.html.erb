@@ -23,11 +23,11 @@
         <dd class="text-xl font-semibold tabular-nums"><%= (percent = customer.on_time_percent) ? "#{percent}%" : "None yet" %></dd>
       </div>
       <div>
-        <dt class="text-sm text-base-content/70">Billed so far</dt>
+        <dt class="text-sm text-base-content/70">Total invoiced</dt>
         <dd class="text-xl font-semibold tabular-nums"><%= credits(customer.amount_billed) %></dd>
       </div>
       <div>
-        <dt class="text-sm text-base-content/70">Owes us</dt>
+        <dt class="text-sm text-base-content/70">Outstanding balance</dt>
         <dd class="text-xl font-semibold tabular-nums"><%= credits(customer.amount_owed) %></dd>
         <% if (overdue = customer.amount_overdue).positive? %><dd class="text-sm text-error"><%= credits(overdue) %> overdue</dd><% end %>
       </div>

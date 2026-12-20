@@ -16,7 +16,7 @@
   </label>
   <label class="flex h-10 items-center gap-2">
     <%= f.check_box :owing, { class: "checkbox checkbox-sm", checked: @search.owing.present?, include_hidden: false }, "1" %>
-    <span>Owes us only</span>
+    <span>Outstanding only</span>
   </label>
 <% end %>
 
@@ -30,7 +30,7 @@
           <%= sortable_heading @search, "Home system", :home_system %>
           <%= sortable_heading @search, "Contact", :contact_name %>
           <%= sortable_heading @search, "Jobs", :jobs_count, class: "text-right" %>
-          <%= sortable_heading @search, "Owes us", :owed, class: "text-right" %>
+          <%= sortable_heading @search, "Outstanding balance", :owed, class: "text-right" %>
         </tr>
       </thead>
       <tbody>
