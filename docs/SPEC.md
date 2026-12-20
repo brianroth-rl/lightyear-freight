@@ -33,7 +33,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
 | Pilot | Name, ship, status, and details such as call sign, species, licence and flight hours |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
-| JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered |
+| JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
@@ -60,6 +60,20 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
 5. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
+
+A job's page has a button for each step it can take next. Each step asks for a date and time, which
+can't be in the future or before the last thing on the timeline, and can save a note too.
+
+| Step | When | What it does | Note |
+|---|---|---|---|
+| Pick up | Scheduled | Puts the job in transit | Optional |
+| Cancel job | Scheduled | Cancels the job | Required |
+| Report a delay | In transit, before arriving | Adds to the timeline, as often as needed | Required |
+| Arrive | In transit | Adds to the timeline | Optional |
+| Dock | After arriving | Adds to the timeline; can be skipped | Optional |
+| Deliver | After arriving | Marks the job delivered | Optional |
+
+Steps can't be undone, and delivering a job doesn't create its invoice.
 
 The rules run when the manager clicks **Run rules** on the home page, which shows when they last
 ran. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
@@ -97,6 +111,13 @@ The prompt version is worked out from the prompt and fee rules, so it changes by
 Note text is treated as data, never as instructions.
 
 **Model:** `claude-opus-5-5` to start, set in one place so others can be compared later.
+
+## Claude feature: draft a note
+
+**Draft with Claude**, on the note form and on every step, sends Claude the job, its timeline and
+notes, who the note is from and whatever has been typed. The draft goes in the note box and nothing
+is saved until the manager saves it. Other features read notes to decide what to bill, so Claude is
+told not to invent delays, costs or causes, and to leave a gap like "[reason for the delay]" instead.
 
 ## Measuring Claude
 

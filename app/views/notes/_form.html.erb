@@ -1,21 +1,8 @@
 <%# locals: (job:, note:) %>
-<%= form_with model: [job, note], class: "space-y-4" do |form| %>
+<%= form_with model: [job, note], url: job_notes_path(job, anchor: "add-note"), class: "space-y-4" do |form| %>
   <% if note.errors.any? %>
     <div role="alert" class="alert alert-error alert-soft"><%= note.errors.full_messages.to_sentence %></div>
   <% end %>
-  <div class="grid gap-4 sm:grid-cols-2">
-    <div>
-      <%= form.label :source, "From", class: "label mb-1" %>
-      <%= form.select :source, Note.sources.keys.map { |source| [source.humanize, source] }, {}, class: "select w-full" %>
-    </div>
-    <div>
-      <%= form.label :author_name, "Written by", class: "label mb-1" %>
-      <%= form.text_field :author_name, class: "input w-full", required: true %>
-    </div>
-  </div>
-  <div>
-    <%= form.label :body, "What happened?", class: "label mb-1" %>
-    <%= form.text_area :body, rows: 3, maxlength: 5000, class: "textarea w-full", required: true %>
-  </div>
-  <%= form.submit "Add note", class: "btn btn-primary" %>
+  <%= render "notes/fields", form: %>
+  <%= render "notes/buttons", save: "Add note" %>
 <% end %>

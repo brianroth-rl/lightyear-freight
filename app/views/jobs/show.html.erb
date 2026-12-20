@@ -8,6 +8,14 @@
   <p class="mt-1 text-base-content/70">
     <%= @job.cargo %> for <%= link_to @job.customer.name, customer_path(@job.customer), class: "link" %>
   </p>
+  <% steps = JobStep.available_for(@job) %>
+  <% if steps.any? %>
+    <nav class="mt-4 flex flex-wrap gap-3" aria-label="Next steps">
+      <% steps.each_with_index do |name, index| %>
+        <%= link_to JobStep::STEPS.fetch(name).label, new_job_step_path(@job, name:), class: "btn #{index.zero? ? "btn-primary" : "btn-outline"}" %>
+      <% end %>
+    </nav>
+  <% end %>
 </div>
 
 <div class="grid items-start gap-6 lg:grid-cols-3">
@@ -75,7 +83,7 @@
       </div>
     </section>
 
-    <section class="card border border-base-300 bg-base-100">
+    <section id="add-note" class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <h2 class="card-title">Add a note</h2>
         <%= render "notes/form", job: @job, note: @note %>

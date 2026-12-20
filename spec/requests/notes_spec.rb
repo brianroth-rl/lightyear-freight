@@ -24,4 +24,26 @@ RSpec.describe "Notes" do
 
     expect(response).to have_http_status(:unprocessable_entity)
   end
+
+  describe "drafting with Claude" do
+    def draft(**note)
+      post job_notes_path(job), params: { note: { source: "customer_call", author_name: "", body: "" }.merge(note), draft: "1" }
+    end
+
+    it "fills in the note and its author, and saves nothing", :aggregate_failures do
+      stub_claude(text: { note: " Pat asked after the cheese. " }.to_json)
+
+      expect { draft }.not_to change(Note, :count)
+      expect(response.body).to include("Pat asked after the cheese.", "Pat Nebula", "Check it before you save it")
+    end
+
+    it "explains an empty draft or a made-up source", :aggregate_failures do
+      stub_claude(text: { note: " " }.to_json)
+      draft(body: "Keep me")
+      expect(response.body).to include("Claude sent back an empty note", "Keep me")
+
+      draft(source: "ghost")
+      expect(response.body).to include("Choose who the note is from first")
+    end
+  end
 end

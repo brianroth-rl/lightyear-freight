@@ -1,0 +1,78 @@
+require "rails_helper"
+
+RSpec.describe "Job steps" do
+  let(:job) { create(:job, destination: "Kessel") }
+
+  def submit(name, at: Time.current, note: {}, **extra)
+    post job_steps_path(job), params: {
+      name:, step: { occurred_at: at.strftime("%Y-%m-%dT%H:%M") }, note: { source: "pilot", author_name: "Ric Olie", body: "" }.merge(note), **extra
+    }
+  end
+
+  it "offers only the steps that come next", :aggregate_failures do
+    buttons = lambda do |shown|
+      get job_path(shown)
+      Nokogiri::HTML(response.body).css("nav[aria-label='Next steps'] a").map(&:text)
+    end
+
+    expect(buttons.call(job)).to eq(["Pick up", "Cancel job"])
+    expect(buttons.call(create(:job, :in_transit))).to eq(["Arrive", "Report a delay"])
+    expect(buttons.call(create(:job, :delivered))).to be_empty
+    expect(buttons.call(create(:job, status: :cancelled))).to be_empty
+  end
+
+  it "shows a form with the time filled in, then records the step", :aggregate_failures do
+    get new_job_step_path(job, name: "pick_up")
+    picker = Nokogiri::HTML(response.body).at_css("input[type='datetime-local']")
+    expect(Time.zone.parse(picker["value"])).to be_within(2.minutes).of(Time.current)
+
+    submit("pick_up", at: 1.hour.ago, note: { body: "Loaded and away." })
+    expect(response).to redirect_to(job_path(job))
+    expect(job.reload).to be_in_transit
+    expect(job.notes.sole).to have_attributes(body: "Loaded and away.", author_name: "Ric Olie")
+  end
+
+  it "explains a problem and keeps what was typed", :aggregate_failures do
+    submit("pick_up", at: 2.days.from_now, note: { body: "From the future." })
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.body).to include("The time can&#39;t be in the future", "From the future.")
+    expect(job.reload).to be_scheduled
+  end
+
+  it "goes back to the job when the step doesn't apply or exist", :aggregate_failures do
+    ["deliver", "teleport", nil].each do |name|
+      get new_job_step_path(job, name:)
+      expect(response).to redirect_to(job_path(job))
+    end
+    submit("deliver")
+    expect(response).to redirect_to(job_path(job))
+    expect(job.reload).to be_scheduled
+  end
+
+  describe "drafting the note with Claude" do
+    it "fills in the note and saves nothing", :aggregate_failures do
+      create(:note, job:, body: "The goat bites.")
+      request = stub_claude(text: { note: "Storm out by <b>Kessel</b>." }.to_json)
+                .with { |sent| sent.body.include?("ion storm") && sent.body.include?("Loaded at") && sent.body.include?("The goat bites.") }
+      at = 3.hours.ago
+
+      expect { submit("pick_up", at:, note: { body: "ion storm" }, draft: "1") }.not_to change(Note, :count)
+
+      expect(request).to have_been_requested.once
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("textarea").text.strip).to eq("Storm out by <b>Kessel</b>.")
+      expect(page.at_css("input[type='datetime-local']")["value"]).to eq(at.strftime("%Y-%m-%dT%H:%M"))
+      expect(response.body).to include("Claude wrote this draft for $0.0140")
+      expect(job.reload).to be_scheduled
+    end
+
+    it "says what went wrong and keeps what was typed", :aggregate_failures do
+      stub_claude_error(500, "Overloaded")
+      submit("cancel", note: { source: "dispatcher", body: "Changed their mind" }, draft: "1")
+
+      expect(response.body).to include("Claude returned an error (500)", "Changed their mind")
+      expect(job.reload).to be_scheduled
+    end
+  end
+end

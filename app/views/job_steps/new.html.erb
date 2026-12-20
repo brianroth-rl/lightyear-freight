@@ -1,0 +1,33 @@
+<% content_for :title, "#{@step.label}: #{@job.reference}" %>
+<div>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-semibold"><%= @step.label %>: <%= @job.reference %></h1>
+    <%= job_status_badge(@job) %>
+  </div>
+  <p class="mt-1 text-base-content/70">
+    <%= @job.cargo %>, <%= @job.origin %> → <%= @job.destination %>, flown by <%= @job.pilot.name %>. Promised <%= stardate(@job.promised_at) %>.
+  </p>
+</div>
+
+<section class="card max-w-2xl border border-base-300 bg-base-100">
+  <div class="card-body">
+    <%= form_with url: job_steps_path(@job), class: "space-y-4" do %>
+      <%= hidden_field_tag :name, @step.name, id: nil %>
+      <% if @step.errors.any? %>
+        <div role="alert" class="alert alert-error alert-soft"><%= @step.errors.full_messages.to_sentence %></div>
+      <% end %>
+      <%= fields :step, model: @step do |form| %>
+        <div>
+          <%= form.label :occurred_at, "When", class: "label mb-1" %>
+          <%= form.datetime_local_field :occurred_at, include_seconds: false, class: "input block w-full sm:w-64", required: true %>
+          <p class="mt-1 text-sm text-base-content/70">It is now <%= Time.current.strftime("%H:%M %Z") %>, the time zone this app uses.</p>
+        </div>
+      <% end %>
+      <%= fields :note, model: @step.note do |form| %>
+        <%= render "notes/fields", form:, body_required: @step.note_required %>
+      <% end %>
+      <%= render "notes/buttons", save: @step.label %>
+    <% end %>
+    <p><%= link_to "Back to the job", job_path(@job), class: "link" %></p>
+  </div>
+</section>

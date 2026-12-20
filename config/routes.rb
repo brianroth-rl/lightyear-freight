@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   resources :label_runs, only: :create
   resources :jobs, only: %i[index show] do
     resources :notes, only: :create
+    resources :steps, only: %i[new create], controller: "job_steps"
     resources :reviews, only: :create
   end
   resources :reviews, only: :show

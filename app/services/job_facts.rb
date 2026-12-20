@@ -8,8 +8,9 @@ module JobFacts
     end
   end
 
+  # Leaves out a note that is still being written.
   def note_facts(job)
-    job.notes.sort_by { |note| [note.recorded_at, note.id] }.map do |note|
+    job.notes.select(&:persisted?).sort_by { |note| [note.recorded_at, note.id] }.map do |note|
       { id: note.id, source: note.source, written_by: note.author_name, at: time(note.recorded_at), text: note.body }
     end
   end

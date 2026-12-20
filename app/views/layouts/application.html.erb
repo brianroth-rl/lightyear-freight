@@ -17,7 +17,7 @@
         </div>
         <ul class="menu menu-horizontal gap-1 rounded-box bg-base-300/80">
           <li><%= nav_link "Home", root_path, active: controller_name == "issues" %></li>
-          <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs notes reviews]) %></li>
+          <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs job_steps notes reviews]) %></li>
           <li><%= nav_link "Customers", customers_path, active: controller_name == "customers" %></li>
           <li><%= nav_link "Pilots", pilots_path, active: controller_name == "pilots" %></li>
           <li><%= nav_link "Pricing", pricing_path, active: controller_name == "pricing" %></li>
