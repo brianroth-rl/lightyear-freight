@@ -1,6 +1,6 @@
-<% content_for :title, "What needs my attention?" %>
+<% content_for :title, "Items requiring attention" %>
 <div class="flex flex-wrap items-center justify-between gap-4">
-  <h1 class="text-2xl font-semibold">What needs my attention?</h1>
+  <h1 class="text-2xl font-semibold">Items requiring attention</h1>
   <div class="flex items-center gap-4">
     <p class="text-sm text-base-content/70">
       <%= @last_run ? "Rules last run #{time_ago_in_words(@last_run.created_at)} ago" : "Rules not run yet" %>
