@@ -98,7 +98,7 @@ RSpec.describe "Pilots" do
       create(:job, :in_transit, pilot: han)
       get pilot_path(han)
 
-      expect(response.body).to include("Falcon", "Lucky", "Human", "Corellia", "Express", "12,000", "555-0199", "May 2020", "67%", "30 tonnes", "&lt;b&gt;never")
+      expect(response.body).to include("Falcon", "Lucky", "Human", "Corellia", "Express", "12,000", "Comlink", "555-0199", "May 2020", "67%", "30 tonnes", "&lt;b&gt;never")
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("main img")["src"]).to eq("https://pictures.example/han.png")
       expect(page.at_css("a[href='https://wiki.example/Han']").text).to eq("Wookieepedia")

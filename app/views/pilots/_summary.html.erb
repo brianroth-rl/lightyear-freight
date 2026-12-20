@@ -42,7 +42,7 @@
            ["Homeworld", pilot.homeworld],
            ["Licence", pilot.licence],
            ["Flight hours", pilot.flight_hours && number_with_delimiter(pilot.flight_hours)],
-           ["Phone", pilot.phone],
+           ["Comlink", pilot.phone],
            ["Joined", pilot.joined_on&.strftime("%B %Y")]
          ].each do |label, value| %>
         <% next if value.blank? %>

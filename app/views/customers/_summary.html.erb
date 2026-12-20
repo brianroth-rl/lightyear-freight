@@ -39,7 +39,7 @@
         <dd><%= [customer.contact_name, customer.contact_role].compact.join(", ") %></dd>
       </div>
       <div class="min-w-0">
-        <dt class="text-base-content/70">Email and phone</dt>
+        <dt class="text-base-content/70">Email and comlink</dt>
         <dd class="break-words"><%= mail_to customer.contact_email, class: "link link-hover" %></dd>
         <% if customer.phone %><dd><%= customer.phone %></dd><% end %>
       </div>
