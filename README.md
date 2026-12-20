@@ -30,6 +30,27 @@ The instructions Claude gets are in `app/prompts/find_unbilled_charges.md.erb`, 
 `app/services/fee_schedule.rb`, and the model is set in `config/initializers/claude.rb`. Restart the
 containers after changing the rules or the model: `docker compose restart app sidekiq-worker`.
 
+### Scoring Claude
+
+```
+docker compose exec app rake claude:score
+```
+
+This reviews the 35 marked jobs and compares the answers with the answer key. It costs money, so it
+shows an estimate and asks before it starts. The report gives away the planted problems.
+
+To improve the prompt: edit `app/prompts/find_unbilled_charges.md.erb`, score again, and compare the
+two versions in the list of runs. Claude's answers vary a little, so a difference of one or two jobs
+may be luck.
+
+| To | Run |
+|---|---|
+| Score another model | `docker compose exec app rake claude:score MODEL=claude-haiku-5-5` |
+| List earlier runs (free) | `docker compose exec app rake claude:scores` |
+| See one run and its prompt (free) | `docker compose exec app rake claude:scores RUN=1` |
+
+`rake db:reset` erases earlier runs too.
+
 ## Everyday commands
 
 | To | Run |

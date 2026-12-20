@@ -1,6 +1,6 @@
 # Lightyear Freight: spec
 
-Status: **approved by Brian on 2026-12-19**. Stages 1 to 3 are built; stage 4 is next.
+Status: **approved by Brian on 2026-12-19**. All four stages are built.
 
 ## Purpose
 
@@ -113,7 +113,9 @@ Faker repeatable, the seeds use a fixed random seed and the Faker version is pin
 
 `docker compose exec app rake claude:score` reviews the 35 marked jobs and reports what was
 caught, missed and wrongly flagged, plus the cost. It shows the number of calls and asks
-before it starts. Results are saved by prompt version so runs can be compared.
+before it starts. Results are saved by prompt version so runs can be compared, and
+`rake claude:scores` lists them for free. Scoring creates no reviews or issues, so it doesn't
+change the home page. It stops after 3 failed calls in a row.
 
 ## Architecture
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000003) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000004) do
   create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -136,6 +136,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000003) do
   create_table "rule_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "opened_count", null: false
     t.integer "resolved_count", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "score_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "model", null: false
+    t.string "prompt_version", null: false
+    t.text "instructions", null: false
+    t.integer "planned_count", null: false
+    t.json "results", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end

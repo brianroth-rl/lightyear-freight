@@ -68,4 +68,11 @@ FactoryBot.define do
     job
     model { "claude-opus-5-5" }
   end
+
+  factory :score_run do
+    model { "claude-opus-5-5" }
+    prompt_version { "abcd1234" }
+    instructions { "Find unbilled charges." }
+    planned_count { 1 }
+  end
 end
