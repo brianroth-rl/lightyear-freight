@@ -36,6 +36,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
+| Booking | A job being put together: the details so far, and the job it became |
 | JobCharge | Something we paid while a job was in progress, such as a bribe or a docking fee |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
 | RuleRun | One click of Run rules: when, how many issues opened and how many resolved |
@@ -62,7 +63,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
-4. **Jobs:** list, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
+4. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
    invoice section shows what will be billed so far. The forms for notes and charges stay closed until needed
 5. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.
    It can be marked as paid or unpaid, and charges can be added until it is paid

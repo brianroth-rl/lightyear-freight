@@ -36,6 +36,17 @@ FactoryBot.define do
     end
   end
 
+  factory :booking do
+    customer
+    pilot
+    cargo { "Socks" }
+    mass_tonnes { 40 }
+    origin { "Vega" }
+    destination { "Sirius B" }
+    promised_at { 5.days.from_now.change(sec: 0) }
+    quoted_price { 1_500 }
+  end
+
   factory :job_event do
     job
     kind { :arrived }

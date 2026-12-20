@@ -7,6 +7,7 @@ class Job < ApplicationRecord
   has_many :issues, dependent: :destroy
   has_many :reviews, dependent: :destroy
   has_one :invoice, dependent: :destroy
+  has_one :booking, dependent: :destroy
   has_one :label, class_name: "JobLabel", dependent: :destroy
 
   enum :status, { scheduled: 0, in_transit: 1, delivered: 2, cancelled: 3 }
@@ -23,6 +24,16 @@ class Job < ApplicationRecord
 
   # Keep this in step with #late?
   scope :late, -> { where.not(status: :cancelled).where("COALESCE(jobs.delivered_at, ?) > jobs.promised_at", Time.current) }
+
+  # Every star system we've carried something from or to.
+  def self.systems
+    (distinct.pluck(:origin) | distinct.pluck(:destination)).sort
+  end
+
+  def self.next_reference
+    latest = where("reference REGEXP '^LF-[0-9]+$'").maximum(Arel.sql("CAST(SUBSTRING(reference, 4) AS UNSIGNED)"))
+    format("LF-%04d", latest.to_i + 1)
+  end
 
   # Delivered after the promised time, or still undelivered past it. Cancelled jobs are never late.
   def late?

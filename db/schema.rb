@@ -10,7 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000010) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_20_000011) do
+  create_table "bookings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.integer "status", default: 0, null: false
+    t.bigint "customer_id"
+    t.bigint "pilot_id"
+    t.bigint "job_id"
+    t.string "cargo"
+    t.integer "mass_tonnes"
+    t.string "origin"
+    t.string "destination"
+    t.datetime "promised_at"
+    t.integer "quoted_price"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_bookings_on_customer_id"
+    t.index ["job_id"], name: "index_bookings_on_job_id", unique: true
+    t.index ["pilot_id"], name: "index_bookings_on_pilot_id"
+  end
+
   create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -214,6 +232,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000010) do
     t.datetime "updated_at", null: false
   end
 
+  add_foreign_key "bookings", "customers"
+  add_foreign_key "bookings", "jobs"
+  add_foreign_key "bookings", "pilots"
   add_foreign_key "invoice_lines", "invoices"
   add_foreign_key "invoices", "jobs"
   add_foreign_key "issues", "jobs"

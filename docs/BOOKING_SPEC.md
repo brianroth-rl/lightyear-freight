@@ -1,6 +1,6 @@
 # Booking a job by chat: spec
 
-Status: **approved by Brian on 2026-12-20**. Stage 1 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-20**. Stage 1 is built; stage 2 is next. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 

@@ -1,0 +1,11 @@
+<% content_for :title, "Book a job" %>
+<div>
+  <h1 class="text-2xl font-semibold">Book a job</h1>
+  <p class="mt-1 text-base-content/70">Save it at any point and come back later. Nothing is scheduled until you book it.</p>
+</div>
+
+<section class="card max-w-3xl border border-base-300 bg-base-100">
+  <div class="card-body">
+    <%= render "form", booking: @booking %>
+  </div>
+</section>

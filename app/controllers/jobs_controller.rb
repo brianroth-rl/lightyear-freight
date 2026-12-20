@@ -11,6 +11,7 @@ class JobsController < ApplicationController
     jobs = @status ? Job.where(status: @status) : Job.all
     @search = table_search(jobs, filters: FILTERS, sort: "promised_at desc")
     @jobs = table_page(@search.result.includes(:customer, :pilot))
+    @unfinished = Booking.open.started.includes(:customer).order(updated_at: :desc)
   end
 
   def show

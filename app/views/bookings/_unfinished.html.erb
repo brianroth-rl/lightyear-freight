@@ -1,0 +1,20 @@
+<%# locals: (bookings:) %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body">
+    <h2 class="card-title">Unfinished bookings</h2>
+    <ul class="divide-y divide-base-300">
+      <% bookings.each do |booking| %>
+        <li class="flex flex-wrap items-center justify-between gap-3 py-2">
+          <div class="min-w-0">
+            <p class="break-words"><%= booking_summary(booking) %></p>
+            <p class="text-sm text-base-content/70">Last changed <%= time_ago_in_words(booking.updated_at) %> ago</p>
+          </div>
+          <div class="flex gap-2">
+            <%= link_to "Continue", booking_path(booking), class: "btn btn-outline btn-sm" %>
+            <%= button_to "Discard", booking_path(booking), method: :delete, class: "btn btn-ghost btn-sm" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</section>
