@@ -1,6 +1,8 @@
 # Lesser-known Star Wars characters. Their working lives here are invented. The order matters: the
 # seeds pick by position. joined_months_ago is counted back from the day you seed.
 - name: "Arvel Crynyd"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/d/de/Arvel-crynyd.jpg/revision/latest/scale-to-width-down/360?cb=20120113223349"
+  wiki_url: "https://starwars.fandom.com/wiki/Arvel_Crynyd"
   ship_name: "Imperial Star Destroyer"
   call_sign: "Longshot"
   species: Human
@@ -11,6 +13,8 @@
   joined_months_ago: 68
   about: "Flies the largest ship on the fleet and parks it like the smallest. Has strong views about bridge windows."
 - name: "Rune Haako"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/4/4b/RuneHaako-ALTA.png/revision/latest/scale-to-width-down/360?cb=20251107053143"
+  wiki_url: "https://starwars.fandom.com/wiki/Rune_Haako"
   ship_name: "Y-Wing Starfighter"
   call_sign: "Footnote"
   species: Neimoidian
@@ -21,6 +25,8 @@
   joined_months_ago: 41
   about: "A former trade official who reads every contract twice. Never late with paperwork and rarely early with anything else."
 - name: "Zev Senesca"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/2/27/ZevSenesca-TESB40.png/revision/latest/scale-to-width-down/360?cb=20230808051719"
+  wiki_url: "https://starwars.fandom.com/wiki/Zev_Senesca"
   ship_name: "Phantom II"
   call_sign: "Snowdrift"
   species: Human
@@ -31,6 +37,8 @@
   joined_months_ago: 37
   about: "Specialises in finding things that are lost in bad weather. Keeps a spare blanket for everyone."
 - name: "Dannl Faytonni"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/4/47/DannlFaytonni-SWCTP.png/revision/latest/scale-to-width-down/360?cb=20230912031304"
+  wiki_url: "https://starwars.fandom.com/wiki/Dannl_Faytonni"
   ship_name: "Naboo Royal Starship"
   call_sign: "Encore"
   species: Human
@@ -41,6 +49,8 @@
   joined_months_ago: 29
   about: "Dresses better than most customers. Nobody is sure where the uniform came from."
 - name: "Borvo the Hutt"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/5/52/Borvo.png/revision/latest/scale-to-width-down/360?cb=20071128202439"
+  wiki_url: "https://starwars.fandom.com/wiki/Borvo"
   ship_name: "Republic Attack Gunship"
   call_sign: "Big Spender"
   species: Hutt
@@ -51,6 +61,8 @@
   joined_months_ago: 74
   about: "Needs the whole cockpit and most of the corridor. Knows somebody useful at every port."
 - name: "Shara Bey"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/a/a3/SharaBey-ShatteredEmpire2.png/revision/latest/scale-to-width-down/360?cb=20180131043216"
+  wiki_url: "https://starwars.fandom.com/wiki/Shara_Bey"
   ship_name: "Imperial Shuttle"
   call_sign: "Evergreen"
   species: Human
@@ -61,6 +73,8 @@
   joined_months_ago: 56
   about: "Calm in a crisis and quietly very fast. Grows a small tree behind the pilot's seat."
 - name: "Kare Kun"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/0/05/KareKun-PoeDameron1.png/revision/latest/scale-to-width-down/360?cb=20160407094447"
+  wiki_url: "https://starwars.fandom.com/wiki/Kar%C3%A9_Kun"
   ship_name: "V-Wing Fighter"
   call_sign: "Stiletto"
   species: Human
@@ -71,6 +85,8 @@
   joined_months_ago: 33
   about: "Takes the express jobs that everybody else calls impossible. Usually asks for another one."
 - name: "Therm Scissorpunch"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/6/64/Therm_Scissorpunch_SWCT.png/revision/latest/scale-to-width-down/360?cb=20181015055557"
+  wiki_url: "https://starwars.fandom.com/wiki/Thermoculus_Krisintvolt_Scissorpunch"
   ship_name: "Naboo N-1 Starfighter"
   call_sign: "Full House"
   species: Nephran
@@ -81,6 +97,8 @@
   joined_months_ago: 27
   about: "Won the job in a card game and has been excellent at it ever since. Handles fragile cargo surprisingly well."
 - name: "Ric Olie"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/e/e0/RicOlie-2024SWHyperspace.png/revision/latest/scale-to-width-down/360?cb=20251121055104"
+  wiki_url: "https://starwars.fandom.com/wiki/Ric_Oli%C3%A9"
   ship_name: "TIE Interceptor"
   call_sign: "Obvious"
   species: Human
@@ -91,6 +109,8 @@
   joined_months_ago: 82
   about: "Our longest-serving pilot. Announces everything that is already on the screen, which is oddly reassuring."
 - name: "Panaka"
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/7/72/PanakaHS-TPM.png/revision/latest/scale-to-width-down/360?cb=20130126044005"
+  wiki_url: "https://starwars.fandom.com/wiki/Panaka"
   ship_name: "Ghost"
   call_sign: "Checkpoint"
   species: Human

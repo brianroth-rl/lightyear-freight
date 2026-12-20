@@ -2,7 +2,16 @@
 <section class="card border border-base-300 bg-base-100" aria-label="Summary">
   <div class="card-body gap-6">
     <div class="flex flex-col gap-5 sm:flex-row">
-      <%= pilot_picture(pilot) %>
+      <% if pilot.picture_url.present? %>
+        <div class="shrink-0">
+          <%= pilot_picture(pilot) %>
+          <% if pilot.wiki_url.present? %>
+            <p class="mt-1 text-xs text-base-content/70">
+              Picture: <%= link_to "Wookieepedia", pilot.wiki_url, class: "link", rel: "noreferrer" %>
+            </p>
+          <% end %>
+        </div>
+      <% end %>
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-3">
           <h1 class="text-2xl font-semibold"><%= pilot.name %></h1>

@@ -89,16 +89,19 @@ RSpec.describe "Pilots" do
       assigns(:jobs).map(&:reference)
     end
 
-    it "shows the summary, and a photo that isn't told who they are", :aggregate_failures do
+    it "shows the summary, and a picture with a credit", :aggregate_failures do
       han.update!(call_sign: "Lucky", species: "Human", homeworld: "Corellia", licence: "Express", flight_hours: 12_000, phone: "555-0199",
-                  joined_on: Date.new(2020, 5, 1), about: "Says <b>never</b> tell me the odds.")
+                  joined_on: Date.new(2020, 5, 1), about: "Says <b>never</b> tell me the odds.",
+                  picture_url: "https://pictures.example/han.png", wiki_url: "https://wiki.example/Han")
       2.times { deliver(han) }
       deliver(han, late: true)
       create(:job, :in_transit, pilot: han)
       get pilot_path(han)
 
       expect(response.body).to include("Falcon", "Lucky", "Human", "Corellia", "Express", "12,000", "555-0199", "May 2020", "67%", "30 tonnes", "&lt;b&gt;never")
-      expect(Nokogiri::HTML(response.body).at_css("img")["src"]).to eq("https://picsum.photos/seed/pilot-#{han.id}/240/240")
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("main img")["src"]).to eq("https://pictures.example/han.png")
+      expect(page.at_css("a[href='https://wiki.example/Han']").text).to eq("Wookieepedia")
     end
 
     it "lists only their jobs, with filters and sorting", :aggregate_failures do
@@ -126,6 +129,7 @@ RSpec.describe "Pilots" do
       get pilot_path(rey)
 
       expect(response.body).to include("No jobs yet.", "None yet", "0 tonnes")
+      expect(Nokogiri::HTML(response.body).css("main img")).to be_empty
       expect(response.body).not_to include("call sign", "Homeworld")
     end
   end
