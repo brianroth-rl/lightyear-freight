@@ -5,7 +5,7 @@ module ReviewsHelper
     return "Failed" if review.failed?
 
     found = review.findings.count { |finding| finding["problem"].nil? }
-    found.zero? ? "Nothing found" : "Found #{pluralize(found, 'unbilled charge')}"
+    found.zero? ? "Nothing found" : "Found #{pluralize(found, 'omitted charge')}"
   end
 
   def review_cost(review)

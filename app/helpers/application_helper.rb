@@ -7,10 +7,10 @@ module ApplicationHelper
   }.freeze
 
   ISSUE_KINDS = {
-    "late_job" => ["Late job", "badge-warning"],
-    "overdue_invoice" => ["Overdue invoice", "badge-error"],
-    "missing_invoice" => ["Not invoiced", "badge-info"],
-    "unbilled_charge" => ["Unbilled charge", "badge-accent"]
+    "late_job" => ["Late delivery", "badge-warning"],
+    "overdue_invoice" => ["Past due invoice", "badge-error"],
+    "missing_invoice" => ["Uninvoiced delivery", "badge-info"],
+    "unbilled_charge" => ["Omitted charge", "badge-accent"]
   }.freeze
 
   def issue_kind_badge(issue)
@@ -47,7 +47,7 @@ module ApplicationHelper
 
   def invoice_badge(invoice)
     return tag.span("Paid", class: "badge badge-soft badge-success") if invoice.paid?
-    return tag.span("Overdue", class: "badge badge-soft badge-error") if invoice.overdue?
+    return tag.span("Past due", class: "badge badge-soft badge-error") if invoice.overdue?
 
     tag.span("Unpaid", class: "badge badge-soft badge-warning")
   end

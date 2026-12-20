@@ -60,7 +60,7 @@ RSpec.describe "Reviews" do
       UnbilledCharges::RunReview.new(review).call
       body = show(review)
 
-      expect(body).to include("Found 1 unbilled charge", money("1,050"), "The quote isn&#39;t in the note.")
+      expect(body).to include("Found 1 omitted charge", money("1,050"), "The quote isn&#39;t in the note.")
       expect(body).to include("$0.0140", "Nine hours is a long time.", "msg_test", "You check finished work")
       expect(body).to include(issue_path(job.issues.sole))
     end
@@ -75,7 +75,7 @@ RSpec.describe "Reviews" do
     UnbilledCharges::RunReview.new(create(:review, job:)).call
 
     get root_path
-    expect(response.body).to include("Unbilled charge", money("1,050"))
+    expect(response.body).to include("Omitted charge", money("1,050"))
 
     get issue_path(job.issues.sole)
     expect(response.body).to include("Behind the scenes", "9 hours, less 2 free", "The station kept us waiting.")

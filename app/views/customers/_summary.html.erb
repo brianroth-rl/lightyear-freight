@@ -29,7 +29,7 @@
       <div>
         <dt class="text-sm text-base-content/70">Outstanding balance</dt>
         <dd class="text-xl font-semibold tabular-nums"><%= credits(customer.amount_owed) %></dd>
-        <% if (overdue = customer.amount_overdue).positive? %><dd class="text-sm text-error"><%= credits(overdue) %> overdue</dd><% end %>
+        <% if (overdue = customer.amount_overdue).positive? %><dd class="text-sm text-error"><%= credits(overdue) %> past due</dd><% end %>
       </div>
     </dl>
 

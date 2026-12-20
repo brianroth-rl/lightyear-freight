@@ -68,7 +68,7 @@ RSpec.describe "Customers" do
 
       expect(customer).to have_attributes(amount_billed: 1_230, amount_owed: 1_200, amount_overdue: 1_000, on_time_percent: 67)
       get customer_path(customer)
-      expect(response.body).to include(money("1,230"), money("1,200"), "#{money('1,000')} overdue", "67%")
+      expect(response.body).to include(money("1,230"), money("1,200"), "#{money('1,000')} past due", "67%")
     end
 
     it "shows the customer's details and a robot that isn't told who they are", :aggregate_failures do

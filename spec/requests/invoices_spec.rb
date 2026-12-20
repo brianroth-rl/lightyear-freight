@@ -19,14 +19,14 @@ RSpec.describe "Invoices" do
     get invoice_path(invoice)
 
     expect(request.path).to eq("/invoices/INV-10")
-    expect(response.body).to include("Overdue", money("1,000"), "Docking wait", "Waiting &lt;b&gt;around", money("450"), money("1,450"), "Not yet", "1 Crater Road")
+    expect(response.body).to include("Past due", money("1,000"), "Docking wait", "Waiting &lt;b&gt;around", money("450"), money("1,450"), "Not yet", "1 Crater Road")
     expect(links("Space Goat Dairy")).to eq([customer_path(customer)])
     expect(links("LF-10")).to eq([job_path(job)])
 
     invoice.update!(paid_on: 9.days.ago)
     get invoice_path(invoice)
     expect(response.body).to include(9.days.ago.strftime("%-d %b %Y"))
-    expect(response.body).not_to include("Overdue")
+    expect(response.body).not_to include("Past due")
   end
 
   it "is not found for an unknown number" do
@@ -79,7 +79,7 @@ RSpec.describe "Invoices" do
         41.days.ago.to_date.to_s => "before the invoice was issued" }.each do |date, message|
         pay(date)
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include(message, "Overdue")
+        expect(response.body).to include(message, "Past due")
         expect(invoice.reload).not_to be_paid
       end
     end

@@ -11,11 +11,11 @@
 
 <dl class="grid grid-cols-2 gap-4 lg:grid-cols-5">
   <% [
-       ["Credits at stake", credits(@credits_at_stake)],
-       ["Unbilled charges", @open_counts.fetch("unbilled_charge", 0)],
-       ["Overdue invoices", @open_counts.fetch("overdue_invoice", 0)],
-       ["Not invoiced", @open_counts.fetch("missing_invoice", 0)],
-       ["Late jobs", @open_counts.fetch("late_job", 0)]
+       ["Recoverable revenue", credits(@recoverable_revenue)],
+       ["Omitted charges", @open_counts.fetch("unbilled_charge", 0)],
+       ["Past due invoices", @open_counts.fetch("overdue_invoice", 0)],
+       ["Uninvoiced deliveries", @open_counts.fetch("missing_invoice", 0)],
+       ["Late deliveries", @open_counts.fetch("late_job", 0)]
      ].each do |label, value| %>
     <div class="rounded-box border border-base-300 bg-base-100 p-4">
       <dt class="text-sm text-base-content/70"><%= label %></dt>

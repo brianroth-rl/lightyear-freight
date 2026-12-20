@@ -5,7 +5,7 @@
   </label>
   <label>
     <span class="mb-1 block text-sm text-base-content/70">Status</span>
-    <%= f.select :status_eq, [%w[Paid paid], %w[Unpaid unpaid], %w[Overdue overdue]], { include_blank: "Any" }, class: "select w-36" %>
+    <%= f.select :status_eq, [%w[Paid paid], %w[Unpaid unpaid], ["Past due", "overdue"]], { include_blank: "Any" }, class: "select w-36" %>
   </label>
   <label>
     <span class="mb-1 block text-sm text-base-content/70">Issued from</span>
