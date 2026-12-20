@@ -27,6 +27,10 @@ class Invoice < ApplicationRecord
     %w[job]
   end
 
+  def to_param
+    number
+  end
+
   def total
     lines.sum(&:amount)
   end

@@ -5,7 +5,7 @@ class IssuesController < ApplicationController
   def index
     @last_run = RuleRun.last
     @status = params[:status].presence_in(DECISIONS) || "open"
-    @issues = Issue.where(status: @status).includes(job: :customer).ranked.page(params[:page])
+    @issues = Issue.where(status: @status).includes(job: %i[customer invoice]).ranked.page(params[:page])
     @open_counts = Issue.open.group(:kind).count
     @credits_at_stake = Issue.open.sum(:amount)
   end

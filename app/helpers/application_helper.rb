@@ -60,6 +60,14 @@ module ApplicationHelper
     date.strftime("%-d %b %Y")
   end
 
+  # Text that may mention an invoice, with the invoice's number turned into a link.
+  def with_invoice_link(text, number)
+    return text if number.blank?
+
+    parts = text.to_s.split(/(\b#{Regexp.escape(number)}\b)/)
+    safe_join(parts.map { |part| part == number ? link_to(part, invoice_path(part), class: "link") : part })
+  end
+
   def nav_link(text, path, active:)
     link_to text, path, class: class_names("menu-active": active), aria: { current: ("page" if active) }
   end

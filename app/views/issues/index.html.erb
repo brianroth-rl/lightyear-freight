@@ -42,7 +42,7 @@
             <td><%= issue_kind_badge(issue) %></td>
             <td class="whitespace-nowrap"><%= link_to issue.job.reference, job_path(issue.job), class: "link link-hover" %></td>
             <td><%= issue.job.customer.name %></td>
-            <td><%= issue.evidence %></td>
+            <td><%= with_invoice_link(issue.evidence, issue.job.invoice&.number) %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= issue.amount ? credits(issue.amount) : "–" %></td>
             <td class="text-right"><%= link_to "View", issue_path(issue), class: "btn btn-sm", aria: { label: "View issue on #{issue.job.reference}" } %></td>
           </tr>

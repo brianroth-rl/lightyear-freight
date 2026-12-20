@@ -18,4 +18,12 @@ RSpec.describe ApplicationHelper do
     expect(helper.with_credit_symbols("Flat fee")).to eq("Flat fee")
     expect(helper.with_credit_symbols(nil)).to eq("")
   end
+
+  it "links only the right invoice number, and still escapes the rest", :aggregate_failures do
+    html = helper.with_invoice_link("<i>INV-10</i> isn't INV-101.", "INV-10")
+
+    expect(html).to eq('&lt;i&gt;<a class="link" href="/invoices/INV-10">INV-10</a>&lt;/i&gt; isn&#39;t INV-101.')
+    expect(helper.with_invoice_link("No invoice.", nil)).to eq("No invoice.")
+    expect(helper.with_invoice_link(nil, "INV-10")).to eq("")
+  end
 end

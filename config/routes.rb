@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     resources :reviews, only: :create
   end
   resources :reviews, only: :show
+  resources :invoices, only: :show
 
   mount Sidekiq::Web => "/sidekiq"
 end

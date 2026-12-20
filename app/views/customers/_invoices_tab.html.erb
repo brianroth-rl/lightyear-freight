@@ -33,7 +33,7 @@
       <tbody>
         <% @invoices.each do |invoice| %>
           <tr class="hover:bg-base-200">
-            <td><%= invoice.number %></td>
+            <td class="whitespace-nowrap"><%= link_to invoice.number, invoice_path(invoice), class: "link link-primary link-hover" %></td>
             <td><%= link_to invoice.job.reference, job_path(invoice.job), class: "link link-primary link-hover" %></td>
             <td class="whitespace-nowrap"><%= short_date(invoice.issued_on) %></td>
             <td class="whitespace-nowrap"><%= short_date(invoice.due_on) %></td>

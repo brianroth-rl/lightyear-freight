@@ -18,7 +18,7 @@
       <blockquote class="border-l-2 border-base-content/30 pl-3 italic"><%= @issue.evidence %></blockquote>
       <p><%= @issue.explanation %></p>
     <% else %>
-      <p><%= @issue.evidence %></p>
+      <p><%= with_invoice_link(@issue.evidence, job.invoice&.number) %></p>
     <% end %>
     <% if @issue.amount %>
       <p>
@@ -26,7 +26,10 @@
         <% if @issue.calculation %><span class="text-sm text-base-content/70">(<%= with_credit_symbols(@issue.calculation) %>)</span><% end %>
       </p>
     <% end %>
-    <p><%= link_to "See the whole job", job_path(job), class: "link link-primary" %></p>
+    <p class="flex flex-wrap gap-4">
+      <%= link_to "See the whole job", job_path(job), class: "link link-primary" %>
+      <%= link_to "See invoice #{job.invoice.number}", invoice_path(job.invoice), class: "link link-primary" if job.invoice %>
+    </p>
   </div>
 </section>
 

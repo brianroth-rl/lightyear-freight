@@ -59,7 +59,8 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
-5. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
+5. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here
+6. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
 
 A job's page has a button for each step it can take next. Each step asks for a date and time, which
 can't be in the future or before the last thing on the timeline, and can save a note too.

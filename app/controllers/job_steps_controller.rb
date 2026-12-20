@@ -12,6 +12,7 @@ class JobStepsController < ApplicationController
     return draft_note(@step.note, step: @step, page: :new) if params[:draft]
 
     if @step.save
+      flash[:invoice_number] = @job.invoice&.number
       redirect_to job_path(@job), notice: notice_for(@step)
     else
       render :new, status: :unprocessable_entity

@@ -25,7 +25,7 @@
     <% else %>
       <h2 class="card-title"><%= review_summary(@review) %></h2>
       <% if @review.findings.empty? %>
-        <p>Claude read the notes and thinks everything billable is already on the invoice.</p>
+        <p>Claude read the notes and thinks everything billable is already on <%= job.invoice ? link_to("the invoice", invoice_path(job.invoice), class: "link") : "the invoice" %>.</p>
       <% end %>
       <ul class="space-y-4">
         <% @review.findings.each do |finding| %>

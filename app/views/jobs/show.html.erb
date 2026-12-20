@@ -29,8 +29,9 @@
             <% issues.each do |issue| %>
               <li class="flex flex-wrap items-center gap-2">
                 <%= issue_kind_badge(issue) %>
-                <%= link_to issue.evidence, issue_path(issue), class: "link link-hover" %>
+                <span><%= with_invoice_link(issue.evidence, @job.invoice&.number) %></span>
                 <span class="text-sm text-base-content/70"><%= issue.status.humanize %></span>
+                <%= link_to "View issue", issue_path(issue), class: "link link-primary text-sm" %>
               </li>
             <% end %>
           </ul>
@@ -130,7 +131,7 @@
     <section class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <% if (invoice = @job.invoice) %>
-          <h2 class="card-title justify-between"><%= invoice.number %> <%= invoice_badge(invoice) %></h2>
+          <h2 class="card-title justify-between"><%= link_to invoice.number, invoice_path(invoice), class: "link" %> <%= invoice_badge(invoice) %></h2>
           <table class="w-full text-sm">
             <tbody>
               <% invoice.lines.each do |line| %>
