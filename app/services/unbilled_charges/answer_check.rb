@@ -40,20 +40,11 @@ module UnbilledCharges
     def problem_with(finding, known, price)
       note = @notes[finding.note_id]
       return "That note isn't on this job." if note.nil?
-      return "The quote isn't in the note." unless quoted?(finding.quote, note.body)
+      return "The quote isn't in the note." unless note.quoted?(finding.quote)
       return "That charge type doesn't exist." unless known
       return "The quantity has to be more than zero." if price.nil?
 
       "Inside the free allowance, so there is nothing to bill." if price.amount.zero?
-    end
-
-    def quoted?(quote, body)
-      quote.present? && normalise(body).include?(normalise(quote))
-    end
-
-    # Forgives line breaks and curly quotation marks, but nothing else.
-    def normalise(text)
-      text.tr("‘’“”", "''\"\"").squish
     end
   end
 end

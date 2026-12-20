@@ -70,4 +70,40 @@ RSpec.describe "The claude rake tasks" do
     expect(run_task("claude:scores")).to include("abcd1234")
     expect(run_task("claude:scores", env: { "RUN" => run.id.to_s })).to include("Find the charges.")
   end
+
+  describe "labelling" do
+    before { stub_claude(text: { events: [] }.to_json) }
+
+    let!(:jobs) { Array.new(3) { create(:note, job: create(:job, :delivered)).job } }
+
+    it "spends nothing unless the answer is y", :aggregate_failures do
+      expect(run_task("claude:label", typed: "n\n")).to include("This makes 3 calls to claude-haiku-5-5", "Nothing was sent.")
+      expect(WebMock).not_to have_requested(:post, ClaudeHelpers::CLAUDE_URL)
+    end
+
+    it "labels up to the limit, then carries on with the rest", :aggregate_failures do
+      expect(run_task("claude:label", typed: "y\n", env: { "LIMIT" => "2" })).to include("Labelled 2 jobs", "1 still to do.")
+      expect(run_task("claude:label", typed: "y\n")).to include("This makes 1 calls", "0 still to do.")
+      expect(run_task("claude:label", typed: "y\n")).to include("already labelled")
+      expect(JobLabel.pluck(:job_id)).to match_array(jobs.map(&:id))
+    end
+
+    it "says what failed" do
+      stub_claude_error(400, "Your credit balance is too low")
+
+      expect(run_task("claude:label", typed: "y\n")).to include("Labelled 0 jobs", "3 still to do.", "credit balance is too low")
+    end
+
+    it "won't score labels without the history" do
+      expect(run_task("claude:score_labels", typed: "y\n")).to include("Run rake history:load first")
+    end
+
+    it "shows earlier label scores, and one in full", :aggregate_failures do
+      expect(run_task("claude:label_scores")).to include("No label score runs yet.")
+      run = create(:label_score_run)
+
+      expect(run_task("claude:label_scores")).to include("abcd1234")
+      expect(run_task("claude:label_scores", env: { "RUN" => run.id.to_s })).to include("Label the notes.")
+    end
+  end
 end

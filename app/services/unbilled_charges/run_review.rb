@@ -8,7 +8,7 @@ module UnbilledCharges
 
     def call
       prompt = Prompt.new(job)
-      claude = ClaudeCall.new(prompt, model: review.model)
+      claude = ClaudeCall.new(prompt, model: review.model, answer: Answer)
       review.update!(status: :running, prompt_version: Prompt.version, request: claude.request_as_sent)
 
       checked = AnswerCheck.new(ask(claude).answer, job).call

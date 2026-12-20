@@ -5,16 +5,8 @@ RSpec.describe Scoring::RunScore do
     described_class.new(model: "claude-opus-5-5").call
   end
 
-  # Answers each request from the job that was sent.
   def stub_answers
-    stub_request(:post, ClaudeHelpers::CLAUDE_URL).to_return do |request|
-      job = JSON.parse(JSON.parse(request.body)["messages"].first["content"][/\{.*\}/m])
-      body = {
-        id: "msg_test", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: nil,
-        content: [{ type: "text", text: { findings: yield(job) }.to_json }], usage: { input_tokens: 1_000, output_tokens: 500 }
-      }
-      { status: 200, body: body.to_json, headers: { "content-type" => "application/json" } }
-    end
+    stub_claude_by_job { |job| { findings: yield(job) } }
   end
 
   def answer(job, charge_type, quantity)

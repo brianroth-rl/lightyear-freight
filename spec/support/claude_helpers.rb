@@ -18,6 +18,18 @@ module ClaudeHelpers
     stub_request(:post, CLAUDE_URL).to_return(status: 200, body: body.to_json, headers: { "content-type" => "application/json" })
   end
 
+  # Answers each request from the job that was sent. The block returns the whole answer.
+  def stub_claude_by_job
+    stub_request(:post, CLAUDE_URL).to_return do |request|
+      job = JSON.parse(JSON.parse(request.body)["messages"].first["content"][/\{.*\}/m])
+      body = {
+        id: "msg_test", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: nil,
+        content: [{ type: "text", text: yield(job).to_json }], usage: { input_tokens: 1_000, output_tokens: 500 }
+      }
+      { status: 200, body: body.to_json, headers: { "content-type" => "application/json" } }
+    end
+  end
+
   def stub_claude_error(status, message)
     body = { type: "error", error: { type: "api_error", message: } }
     stub_request(:post, CLAUDE_URL).to_return(status:, body: body.to_json, headers: { "content-type" => "application/json" })

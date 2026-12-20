@@ -24,6 +24,8 @@ module UnbilledCharges
 
     private
 
+    include JobFacts
+
     attr_reader :job
 
     def details
@@ -35,24 +37,16 @@ module UnbilledCharges
         cargo: job.cargo,
         route: "#{job.origin} to #{job.destination}",
         status: job.status,
-        timeline: job.events.chronological.map { |event| { at: time(event.occurred_at), event: event.description } },
-        notes: job.notes.chronological.map { |note| note_details(note) },
+        timeline: timeline_facts(job),
+        notes: note_facts(job),
         invoice: invoice_details
       }
-    end
-
-    def note_details(note)
-      { id: note.id, source: note.source, written_by: note.author_name, at: time(note.recorded_at), text: note.body }
     end
 
     def invoice_details
       return "Not invoiced yet" if job.invoice.nil?
 
       job.invoice.lines.map { |line| { charge_type: line.charge_type, description: line.description, credits: line.amount } }
-    end
-
-    def time(value)
-      value.strftime("%Y-%m-%d %H:%M")
     end
   end
 end

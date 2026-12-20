@@ -1,6 +1,6 @@
 # Customer pricing review: spec
 
-Status: **approved by Brian on 2026-12-19**. Stage 5 is built; stage 6 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-19**. Stages 5 and 6 are built; stage 7 is next. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 
@@ -76,7 +76,9 @@ One call per job. It sends the notes and timeline, and gets back a list of event
 | Quantity | Hours or days, if the note says |
 | Quote | Exact words from a note, checked by Ruby |
 
-Labels are saved with the prompt version and model. A job is labelled again only if its notes or the
+The quantity is empty if no note gives one. Problems on the way, such as weather, are not events.
+
+Labels are saved with the prompt version and model, and shown on the job page. A job is labelled again only if its notes or the
 prompt change, so the cost is paid once.
 
 ### 2. Recommends what to do
@@ -148,8 +150,11 @@ repricing:
 **Claude's recommendations** are scored on 12 flagged customers: 5 to reprice, 4 to leave alone, 2 whose
 destination is the cause, and 1 to reprice whose notes try to give Claude instructions.
 
-**Claude's labels** are scored on a fixed sample of 100 jobs. Run it with Haiku and with Opus, and use the
-cheaper one if it is as good.
+**Claude's labels** are scored on a fixed sample of 135 jobs: the 35 marked jobs
+from [SPEC.md](SPEC.md) and 100 from the history. 108 have an event and 27 have none. Run
+it with Haiku and with Opus, and use the cheaper one if it is as good. The sample leaves out notes that
+don't really say who was to blame. `rake claude:score_labels` runs it and `rake claude:label` labels
+the jobs, five at a time.
 
 As now, each scoring command shows its estimated cost and asks first.
 
@@ -159,7 +164,7 @@ Estimates, based on $0.0086 a call in the last scoring run and current prices:
 
 | Step | Calls | Opus 5.5 | Haiku 5.5 |
 |---|---|---|---|
-| Score the labels | 100 | $0.90 | $0.02 |
+| Score the labels | 135 | $1.05 | $0.03 |
 | Label all history, once | about 950 | $8 | $0.20 |
 | Investigate flagged customers | 12 | about $1 | not planned |
 

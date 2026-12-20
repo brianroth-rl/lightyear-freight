@@ -8,16 +8,7 @@ class TrueHiddenCost
 
   # What really happened on the 35 marked jobs, in the same form as the history's answer key.
   def self.marked_truth
-    Seeds::Generator.scenarios.to_h do |scenario|
-      charge = scenario["expected"].first || scenario.fetch("invoice_lines", []).first
-      charge_type = charge ? charge["charge_type"] : { "LF-1088" => "storage" }.fetch(scenario["reference"], "docking_wait")
-      truth = {
-        "event" => charge_type == "docking_wait" ? "waiting" : charge_type,
-        "cause" => scenario["trap"] == "own_fault" ? "us" : "customer",
-        "quantity" => charge&.fetch("quantity", nil) || 1
-      }
-      [scenario["reference"], (truth unless scenario["trap"].in?(%w[grumbling injected_instructions]))]
-    end
+    Seeds::Generator.scenarios.to_h { |scenario| [scenario["reference"], scenario["happened"]] }
   end
 
   def initialize(truth, today:)
@@ -76,7 +67,7 @@ class TrueHiddenCost
     charge_type = event == "waiting" ? "docking_wait" : event
 
     waiting = ours || %w[redelivery storage].include?(event) ? 0 : [(waited * HOUR) - billed.fetch("docking_wait", 0), 0].max
-    unbilled = event && !ours ? [FeeSchedule.price(charge_type, truth["quantity"]).amount - billed.fetch(charge_type, 0), 0].max : 0
+    unbilled = event && !ours ? [FeeSchedule.price(charge_type, truth["quantity"] || waited).amount - billed.fetch(charge_type, 0), 0].max : 0
     extra = event == "waiting" ? 0 : unbilled
 
     Row.new(

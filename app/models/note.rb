@@ -9,4 +9,16 @@ class Note < ApplicationRecord
   validates :body, length: { maximum: 5_000 }
 
   scope :chronological, -> { order(:recorded_at, :id) }
+
+  # Whether the words really are in this note. Forgives line breaks and curly quotation marks,
+  # but nothing else.
+  def quoted?(quote)
+    quote.present? && plain(body).include?(plain(quote))
+  end
+
+  private
+
+  def plain(text)
+    text.tr("‘’“”", "''\"\"").squish
+  end
 end

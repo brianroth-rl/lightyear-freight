@@ -48,6 +48,10 @@
       </div>
     </section>
 
+    <% if @job.label %>
+      <%= render "label", label: @job.label %>
+    <% end %>
+
     <section id="notes" class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <h2 class="card-title">Notes</h2>

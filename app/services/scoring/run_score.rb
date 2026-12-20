@@ -57,12 +57,12 @@ module Scoring
       marker = Marker.new(scenario)
       base = { "reference" => job.reference, "group" => marker.group, "expected" => scenario["expected"], "rejected" => 0 }
       cost = nil
-      claude = UnbilledCharges::ClaudeCall.new(UnbilledCharges::Prompt.new(job), model: @model)
+      claude = ClaudeCall.new(UnbilledCharges::Prompt.new(job), model: @model, answer: UnbilledCharges::Answer)
       answer = claude.call { |response| cost = response.cost_usd }.answer
       passed, rejected = UnbilledCharges::AnswerCheck.new(answer, job).call.partition(&:ok?)
 
       base.merge(marker.mark(passed), "rejected" => rejected.size, "cost_usd" => cost)
-    rescue UnbilledCharges::ClaudeCall::Failed => e
+    rescue ClaudeCall::Failed => e
       base.merge("outcome" => "failed", "found" => [], "extra" => [], "cost_usd" => cost, "error" => e.message)
     end
   end

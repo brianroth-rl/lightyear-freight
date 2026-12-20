@@ -20,7 +20,7 @@ module Seeds
     ORDINARY_MAX_MASS = 400
     UNLOADING_HOURS = 1
 
-    Entry = Data.define(:job, :events, :notes, :invoice, :lines, :truth)
+    Entry = Data.define(:job, :events, :notes, :invoice, :lines, :truth, :templates, :noted)
 
     def self.settings
       YAML.load_file(Generator::DATA_DIR.join("history.yml"))
@@ -113,10 +113,12 @@ module Seeds
       times = times_for(draft[:days_ago], happening)
       job.merge!(times.slice(:picked_up_at, :promised_at, :delivered_at))
 
+      templates = templates_for(draft, happening)
       names = { pilot: pilot.name, ship: pilot.ship_name, contact: customer.contact_name, origin: job[:origin], destination: }
       Entry.new(
-        job:, events: events_for(job, times), notes: notes_for(draft, happening, names, job),
-        invoice: invoice_for(job, customer, happening), lines: lines_for(job, happening), truth: happening[:truth]
+        job:, events: events_for(job, times), notes: notes_for(templates, happening, names, job),
+        invoice: invoice_for(job, customer, happening), lines: lines_for(job, happening), truth: happening[:truth],
+        templates:, noted: happening[:note].nil? || templates.include?(happening[:note])
       )
     end
 
@@ -187,7 +189,7 @@ module Seeds
       ].map { |kind, description, occurred_at| { kind:, description:, occurred_at: } }
     end
 
-    def notes_for(draft, happening, names, job)
+    def templates_for(draft, happening)
       templates = draft[:one_offs].dup
       if happening[:note]
         # Nobody writes everything down, but a disaster or a bill always leaves a note.
@@ -195,7 +197,10 @@ module Seeds
       elsif templates.empty? && random.rand < NOTE_RATE
         templates << pick(@ordinary_notes.fetch(happening[:late] ? "late" : "routine"))
       end
+      templates
+    end
 
+    def notes_for(templates, happening, names, job)
       details = names.merge(hours: settings["hours"][happening[:hours]])
       templates.each_with_index.map do |template, index|
         source = template["source"]
