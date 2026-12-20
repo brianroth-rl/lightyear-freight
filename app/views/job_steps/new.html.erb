@@ -26,6 +26,9 @@
       <%= fields :note, model: @step.note do |form| %>
         <%= render "notes/fields", form:, body_required: @step.note_required %>
       <% end %>
+      <% if @step.name == "deliver" && @job.invoice.nil? %>
+        <p>This also creates the invoice: <%= credits(@job.quoted_price) %> for freight, due in <%= pluralize(@job.customer.payment_terms_days, "day") %>.</p>
+      <% end %>
       <%= render "notes/buttons", save: @step.label %>
     <% end %>
     <p><%= link_to "Back to the job", job_path(@job), class: "link" %></p>

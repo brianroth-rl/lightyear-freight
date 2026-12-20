@@ -32,6 +32,17 @@ RSpec.describe "Job steps" do
     expect(job.notes.sole).to have_attributes(body: "Loaded and away.", author_name: "Ric Olie")
   end
 
+  it "says which invoice a delivery created", :aggregate_failures do
+    flying = create(:job, :in_transit, reference: "LF-88", quoted_price: 2_300)
+    create(:job_event, job: flying, occurred_at: 2.hours.ago)
+    get new_job_step_path(flying, name: "deliver")
+    expect(response.body).to include("This also creates the invoice", money("2,300"), "due in 30 days")
+
+    post job_steps_path(flying), params: { name: "deliver", step: { occurred_at: 1.hour.ago.to_s }, note: { source: "pilot", author_name: "Rey", body: "" } }
+    follow_redirect!
+    expect(response.body).to include("Delivered and signed for. Invoice INV-88 created.", "Freight, Vega to Sirius B")
+  end
+
   it "explains a problem and keeps what was typed", :aggregate_failures do
     submit("pick_up", at: 2.days.from_now, note: { body: "From the future." })
 

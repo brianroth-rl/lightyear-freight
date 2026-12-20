@@ -1,5 +1,5 @@
 # One step in a job's life, such as arriving: it changes the job, adds to the timeline and saves
-# the note that goes with it, all together or not at all.
+# the note that goes with it, all together or not at all. Delivering also creates the invoice.
 class JobStep
   include ActiveModel::Model
 
@@ -63,6 +63,7 @@ class JobStep
       job.update!(job_changes)
       job.events.create!(kind: step.event, description:, occurred_at:)
       note.save! if note.body.present?
+      job.create_freight_invoice! if name == "deliver" && job.invoice.nil?
       true
     end
   end

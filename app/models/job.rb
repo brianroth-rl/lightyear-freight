@@ -30,6 +30,15 @@ class Job < ApplicationRecord
     (delivered_at || Time.current) > promised_at
   end
 
+  # Bills the quoted price. Anything extra, such as a docking wait, is left for a review to find.
+  def create_freight_invoice!
+    issued_on = Date.current
+    create_invoice!(
+      number: reference.sub("LF", "INV"), issued_on:, due_on: issued_on + customer.payment_terms_days,
+      lines: [InvoiceLine.new(charge_type: :freight, description: "Freight, #{origin} to #{destination}", amount: quoted_price)]
+    )
+  end
+
   def to_param
     reference
   end

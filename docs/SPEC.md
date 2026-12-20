@@ -71,9 +71,10 @@ can't be in the future or before the last thing on the timeline, and can save a 
 | Report a delay | In transit, before arriving | Adds to the timeline, as often as needed | Required |
 | Arrive | In transit | Adds to the timeline | Optional |
 | Dock | After arriving | Adds to the timeline; can be skipped | Optional |
-| Deliver | After arriving | Marks the job delivered | Optional |
+| Deliver | After arriving | Marks the job delivered and creates its invoice | Optional |
 
-Steps can't be undone, and delivering a job doesn't create its invoice.
+Steps can't be undone. The invoice is issued the day the step is saved, for the quoted price, and is due
+after the customer's payment terms. It only covers freight: finding anything extra is what Review is for.
 
 The rules run when the manager clicks **Run rules** on the home page, which shows when they last
 ran. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change

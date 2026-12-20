@@ -31,6 +31,32 @@ RSpec.describe JobStep do
     expect(job.notes.pluck(:body, :author_name)).to eq([["Ion storm.", job.pilot.name]] * 2 + [["All signed for.", job.pilot.name]])
   end
 
+  it "creates the invoice on delivery, and not before", :aggregate_failures do
+    job.update!(reference: "LF-77", quoted_price: 1_250)
+    job.customer.update!(payment_terms_days: 14)
+    take("pick_up", at: 3.days.ago)
+    take("arrive", at: 2.days.ago)
+    expect(job.reload.invoice).to be_nil
+    expect(take("deliver", at: 1.day.from_now).errors).to be_present
+    expect(job.reload.invoice).to be_nil
+
+    take("deliver", at: 1.day.ago)
+    expect(job.reload.invoice).to have_attributes(number: "INV-77", issued_on: Date.current, due_on: 14.days.from_now.to_date, paid_on: nil)
+    expect(job.invoice.lines.sole).to have_attributes(charge_type: "freight", description: "Freight, Naboo to Kessel", amount: 1_250)
+    expect(RuleChecks.new.call.opened_count).to eq(0)
+  end
+
+  it "saves nothing if the invoice can't be created", :aggregate_failures do
+    take("pick_up", at: 3.hours.ago)
+    take("arrive", at: 2.hours.ago)
+    create(:invoice, number: job.reference.sub("LF", "INV"))
+
+    expect { take("deliver", body: "Done.") }.to raise_error(ActiveRecord::RecordInvalid)
+    expect(job.reload).to be_in_transit
+    expect(job.events.delivered).to be_empty
+    expect(job.notes).to be_empty
+  end
+
   it "lets docking be skipped, and cancels only with a reason", :aggregate_failures do
     expect(take("cancel").errors.full_messages).to eq(["Note: Body can't be blank"])
     expect(available).to eq(%w[pick_up cancel])
