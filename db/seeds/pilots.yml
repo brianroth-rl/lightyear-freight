@@ -43,7 +43,7 @@
   call_sign: "Encore"
   species: Human
   homeworld: Corulag
-  licence: Passenger and freight
+  licence: Passenger
   flight_hours: 4480
   phone: 555-0154
   joined_months_ago: 29
@@ -67,7 +67,7 @@
   call_sign: "Evergreen"
   species: Human
   homeworld: Yavin 4
-  licence: Passenger and freight
+  licence: Passenger
   flight_hours: 10270
   phone: 555-0156
   joined_months_ago: 56
@@ -79,7 +79,7 @@
   call_sign: "Stiletto"
   species: Human
   homeworld: Hosnian Prime
-  licence: Express
+  licence: Light freight
   flight_hours: 5890
   phone: 555-0157
   joined_months_ago: 33
@@ -91,7 +91,7 @@
   call_sign: "Full House"
   species: Nephran
   homeworld: Fort Ypso
-  licence: Express
+  licence: Light freight
   flight_hours: 3760
   phone: 555-0158
   joined_months_ago: 27

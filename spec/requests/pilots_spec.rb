@@ -90,7 +90,7 @@ RSpec.describe "Pilots" do
     end
 
     it "shows the summary, and a picture with a credit", :aggregate_failures do
-      han.update!(call_sign: "Lucky", species: "Human", homeworld: "Corellia", licence: "Express", flight_hours: 12_000, phone: "555-0199",
+      han.update!(call_sign: "Lucky", species: "Human", homeworld: "Corellia", licence: "Heavy freight", flight_hours: 12_000, phone: "555-0199",
                   joined_on: Date.new(2020, 5, 1), about: "Says <b>never</b> tell me the odds.",
                   picture_url: "https://pictures.example/han.png", wiki_url: "https://wiki.example/Han")
       2.times { deliver(han) }
@@ -98,7 +98,7 @@ RSpec.describe "Pilots" do
       create(:job, :in_transit, pilot: han)
       get pilot_path(han)
 
-      expect(response.body).to include("Falcon", "Lucky", "Human", "Corellia", "License", "Express", "12,000", "Comlink", "555-0199", "May 2020", "67%", "30 metric tons", "&lt;b&gt;never")
+      expect(response.body).to include("Falcon", "Lucky", "Human", "Corellia", "License", "Heavy freight", "12,000", "Comlink", "555-0199", "May 2020", "67%", "30 metric tons", "&lt;b&gt;never")
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("main img")["src"]).to eq("https://pictures.example/han.png")
       expect(page.at_css("a[href='https://wiki.example/Han']").text).to eq("Wookieepedia")
