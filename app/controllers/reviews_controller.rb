@@ -5,7 +5,7 @@ class ReviewsController < ApplicationController
 
   def create
     job = Job.find_by!(reference: params[:job_id])
-    return redirect_to job_path(job), alert: "There are no notes for Claude to read yet." if job.notes.none?
+    return redirect_to job_path(job), alert: "There are no notes for Claude to read yet." if job.notes.written.none?
 
     review, created = find_or_create_review(job)
     ReviewJob.perform_later(review.id) if created

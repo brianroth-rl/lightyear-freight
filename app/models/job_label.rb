@@ -12,13 +12,13 @@ class JobLabel < ApplicationRecord
   # Delivered jobs with notes that have no label, or whose notes or prompt have changed since.
   def self.jobs_to_label
     version = Labelling::Prompt.version
-    Job.delivered.where(id: Note.select(:job_id)).includes(:label, :customer, :pilot, :notes, :events).order(:id)
+    Job.delivered.where(id: Note.written.select(:job_id)).includes(:label, :customer, :pilot, :notes, :events).order(:id)
        .reject { |job| job.label&.current?(job, version) }
   end
 
-  # Skips the blank note behind the job page's form.
+  # Skips the app's own notes, and the blank note behind the job page's form.
   def self.digest(job)
-    Digest::SHA256.hexdigest(job.notes.select(&:persisted?).sort_by(&:id).map { |note| [note.id, note.body] }.to_json)
+    Digest::SHA256.hexdigest(job.notes.select(&:persisted?).reject(&:system_note?).sort_by(&:id).map { |note| [note.id, note.body] }.to_json)
   end
 
   def current?(job, version = Labelling::Prompt.version)

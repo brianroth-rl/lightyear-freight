@@ -1,0 +1,16 @@
+<%# locals: (invoice:) %>
+<% if invoice.paid? %>
+  <p>Paid on <%= short_date(invoice.paid_on) %>.</p>
+  <%= button_to "Mark as unpaid", invoice_path(invoice), method: :patch, params: { unpaid: 1 }, class: "btn" %>
+<% else %>
+  <%= form_with model: invoice, url: invoice_path(invoice), method: :patch, class: "space-y-3" do |form| %>
+    <% if invoice.errors.any? %>
+      <div role="alert" class="alert alert-error alert-soft"><%= invoice.errors.full_messages.to_sentence %></div>
+    <% end %>
+    <div>
+      <%= form.label :paid_on, "Paid on", class: "label mb-1" %>
+      <%= form.date_field :paid_on, value: params.dig(:invoice, :paid_on) || Date.current, class: "input w-full", required: true %>
+    </div>
+    <button type="submit" class="btn btn-primary">Mark as paid</button>
+  <% end %>
+<% end %>

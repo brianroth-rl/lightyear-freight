@@ -1,7 +1,15 @@
 class Note < ApplicationRecord
   belongs_to :job
 
-  enum :source, { pilot: 0, dispatcher: 1, customer_call: 2 }, validate: true
+  enum :source, { pilot: 0, dispatcher: 1, customer_call: 2, system_note: 3 }, validate: true
+
+  # Notes written by people. The app writes the others itself, so they are kept from Claude:
+  # they say what we did, not what happened on the job.
+  scope :written, -> { where.not(source: :system_note) }
+
+  def self.written_sources
+    sources.keys - ["system_note"]
+  end
 
   before_validation { self.recorded_at ||= Time.current }
 

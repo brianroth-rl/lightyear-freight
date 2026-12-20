@@ -1,0 +1,8 @@
+<%# What happened when the manager asked Claude for a draft, if they just did. %>
+<% if @draft_error %>
+  <div role="alert" class="alert alert-error alert-soft"><%= @draft_error %></div>
+<% elsif @draft %>
+  <div role="status" class="alert alert-info alert-soft">
+    Claude wrote this draft<%= " for #{number_to_currency(@draft.cost_usd, precision: 4)}" if @draft.cost_usd %>. Check it before you save it.
+  </div>
+<% end %>

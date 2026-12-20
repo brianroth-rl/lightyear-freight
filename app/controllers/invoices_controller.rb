@@ -1,5 +1,32 @@
 class InvoicesController < ApplicationController
+  before_action :set_invoice
+
   def show
-    @invoice = Invoice.includes(:lines, job: %i[customer pilot]).find_by!(number: params[:id])
+    @line = InvoiceLine.new
+  end
+
+  # Marks the invoice as paid on a date, or as unpaid again.
+  def update
+    return mark_unpaid if params[:unpaid]
+
+    @invoice.paid_on = params.dig(:invoice, :paid_on)
+    if @invoice.save(context: :payment)
+      redirect_to invoice_path(@invoice), notice: "#{@invoice.number} marked as paid."
+    else
+      @invoice.restore_attributes
+      @line = InvoiceLine.new
+      render :show, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def set_invoice
+    @invoice = Invoice.for_page(params[:id])
+  end
+
+  def mark_unpaid
+    @invoice.update!(paid_on: nil)
+    redirect_to invoice_path(@invoice), notice: "#{@invoice.number} marked as unpaid."
   end
 end

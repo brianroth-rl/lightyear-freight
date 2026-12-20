@@ -4,9 +4,16 @@ class Invoice < ApplicationRecord
 
   validates :number, presence: true, uniqueness: true
   validates :issued_on, :due_on, presence: true
+  validates :paid_on, presence: true, on: :payment
+  validate :paid_at_a_possible_time, if: :paid_on_changed?
 
   scope :unpaid, -> { where(paid_on: nil) }
   scope :overdue, -> { unpaid.where(due_on: ...Date.current) }
+
+  # Finds an invoice by number, with everything its page shows.
+  def self.for_page(number)
+    includes(:lines, job: %i[customer pilot]).find_by!(number:)
+  end
 
   # Keep this in step with #paid? and #overdue?
   ransacker :status, type: :string do |parent|
@@ -27,6 +34,18 @@ class Invoice < ApplicationRecord
     %w[job]
   end
 
+  # Adds the charge, and a note on the job saying so. Returns :added, :invalid or :paid.
+  # The lock stops a charge being added while the invoice is being marked as paid.
+  def add_charge(line)
+    with_lock do
+      next :paid if paid?
+      next :invalid unless line.save
+
+      job.notes.create!(source: :system_note, author_name: "System", body: charge_note(line))
+      :added
+    end
+  end
+
   def to_param
     number
   end
@@ -42,5 +61,20 @@ class Invoice < ApplicationRecord
   # Due today is not overdue yet.
   def overdue?
     !paid? && due_on < Date.current
+  end
+
+  private
+
+  def charge_note(line)
+    type = line.charge_type.humanize
+    description = line.description == type ? "" : ": #{line.description}"
+    "#{type} charge of #{line.amount} cr added to #{number}#{description}"
+  end
+
+  def paid_at_a_possible_time
+    return if paid_on.nil?
+
+    errors.add(:paid_on, "can't be in the future") if paid_on > Date.current
+    errors.add(:paid_on, "can't be before the invoice was issued") if issued_on && paid_on < issued_on
   end
 end

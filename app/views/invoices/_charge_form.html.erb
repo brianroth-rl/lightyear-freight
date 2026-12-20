@@ -1,0 +1,38 @@
+<%# locals: (invoice:, line:) %>
+<%= form_with model: line, url: invoice_lines_path(invoice, anchor: "add-charge"), method: :post, class: "space-y-4" do |form| %>
+  <% if line.errors.any? %>
+    <div role="alert" class="alert alert-error alert-soft"><%= line.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <%= render "shared/draft_status" %>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= form.label :charge_type, "Type", class: "label mb-1" %>
+      <%= form.select :charge_type, FeeSchedule::CHARGE_TYPES.map { |type| [type.humanize, type] }, {}, class: "select w-full" %>
+    </div>
+    <div>
+      <%= form.label :amount, "Amount, in credits", class: "label mb-1" %>
+      <%= form.number_field :amount, min: 1, max: 1_000_000, step: 1, class: "input w-full", required: true %>
+    </div>
+  </div>
+  <div>
+    <%= form.label :description, "Description (optional)", class: "label mb-1" %>
+    <%= form.text_field :description, maxlength: 255, class: "input w-full", placeholder: "Docking wait, 9 hours" %>
+  </div>
+  <%# Saving comes first, because pressing Enter in a field clicks the first button. %>
+  <div class="flex flex-wrap items-center gap-3">
+    <button type="submit" class="btn btn-primary">Add charge</button>
+    <button type="submit" name="draft" value="1" formnovalidate class="btn btn-outline">Suggest description</button>
+  </div>
+  <p class="text-sm text-base-content/70">
+    Claude reads the job's notes and suggests a description for you to check. Each suggestion costs about a cent.
+    Adding the charge also puts a note on the job.
+  </p>
+<% end %>
+<details class="text-sm">
+  <summary class="cursor-pointer text-base-content/70">What do we normally charge?</summary>
+  <dl class="mt-2 space-y-2">
+    <% FeeSchedule.rules.each do |type, rule| %>
+      <div><dt class="font-medium"><%= type.humanize %></dt><dd class="text-base-content/70"><%= rule %></dd></div>
+    <% end %>
+  </dl>
+</details>

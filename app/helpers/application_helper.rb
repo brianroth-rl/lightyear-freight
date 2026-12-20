@@ -60,12 +60,19 @@ module ApplicationHelper
     date.strftime("%-d %b %Y")
   end
 
-  # Text that may mention an invoice, with the invoice's number turned into a link.
-  def with_invoice_link(text, number)
-    return text if number.blank?
+  # Text that may mention an invoice, with the invoice's number turned into a link. A block can
+  # format the rest of the text.
+  def with_invoice_link(text, number, &format)
+    format ||= :itself.to_proc
+    return format.call(text) if number.blank?
 
     parts = text.to_s.split(/(\b#{Regexp.escape(number)}\b)/)
-    safe_join(parts.map { |part| part == number ? link_to(part, invoice_path(part), class: "link") : part })
+    safe_join(parts.map { |part| part == number ? link_to(part, invoice_path(part), class: "link") : format.call(part) })
+  end
+
+  # A note the app wrote, with its amount and invoice number shown as they are everywhere else.
+  def system_note_text(note, invoice)
+    with_invoice_link(note.body, invoice&.number) { |part| with_credit_symbols(part) }
   end
 
   def nav_link(text, path, active:)

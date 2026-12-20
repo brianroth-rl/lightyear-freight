@@ -11,36 +11,56 @@
   </p>
 </div>
 
-<div class="grid items-start gap-6 lg:grid-cols-3">
-  <section class="card border border-base-300 bg-base-100 lg:col-span-2">
-    <div class="card-body">
-      <h2 class="card-title">Charges</h2>
-      <div class="overflow-x-auto">
-        <table class="table">
-          <thead>
-            <tr><th>Type</th><th>Description</th><th class="text-right">Amount</th></tr>
-          </thead>
-          <tbody>
-            <% @invoice.lines.sort_by(&:id).each do |line| %>
-              <tr>
-                <td class="whitespace-nowrap"><%= line.charge_type.humanize %></td>
-                <td><%= line.description %></td>
-                <td class="whitespace-nowrap text-right tabular-nums"><%= credits(line.amount) %></td>
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Charges</h2>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr><th>Type</th><th>Description</th><th class="text-right">Amount</th></tr>
+            </thead>
+            <tbody>
+              <% @invoice.lines.sort_by(&:id).each do |line| %>
+                <tr>
+                  <td><%= line.charge_type.humanize %></td>
+                  <td><%= line.description %></td>
+                  <td class="whitespace-nowrap text-right tabular-nums"><%= credits(line.amount) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+            <tfoot>
+              <tr class="text-base font-semibold text-base-content">
+                <td colspan="2">Total</td>
+                <td class="whitespace-nowrap text-right tabular-nums"><%= credits(@invoice.total) %></td>
               </tr>
-            <% end %>
-          </tbody>
-          <tfoot>
-            <tr class="text-base font-semibold text-base-content">
-              <td colspan="2">Total</td>
-              <td class="whitespace-nowrap text-right tabular-nums"><%= credits(@invoice.total) %></td>
-            </tr>
-          </tfoot>
-        </table>
+            </tfoot>
+          </table>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section id="add-charge" class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Add a charge</h2>
+        <% if @invoice.paid? %>
+          <p class="text-base-content/70">This invoice is paid, so charges can't be added.</p>
+        <% else %>
+          <%= render "invoices/charge_form", invoice: @invoice, line: @line %>
+        <% end %>
+      </div>
+    </section>
+  </div>
 
   <div class="space-y-6">
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">Payment</h2>
+        <%= render "invoices/payment", invoice: @invoice %>
+      </div>
+    </section>
+
     <section class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <h2 class="card-title">Details</h2>

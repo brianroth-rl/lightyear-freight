@@ -15,7 +15,7 @@ module Scoring
 
     # Jobs whose notes are no longer the ones the answer key was written for.
     def self.changed_jobs
-      counts = Note.joins(:job).group("jobs.reference").count
+      counts = Note.written.joins(:job).group("jobs.reference").count
       scenarios.filter_map { |s| s["reference"] if counts[s["reference"]] != s["notes"].size }
     end
 

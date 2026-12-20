@@ -34,7 +34,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Pilot | Name, ship, status, and details such as call sign, species, licence and flight hours |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
-| Note | Free text on a job, from a pilot, a dispatcher or a customer call |
+| Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
 | RuleRun | One click of Run rules: when, how many issues opened and how many resolved |
@@ -59,7 +59,8 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Jobs:** list, and a page with the timeline, notes, invoice, an "add note" form and a **Review** button
-5. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here
+5. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.
+   It can be marked as paid or unpaid, and charges can be added until it is paid
 6. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
 
 A job's page has a button for each step it can take next. Each step asks for a date and time, which
@@ -121,6 +122,12 @@ notes, who the note is from and whatever has been typed. The draft goes in the n
 is saved until the manager saves it. Other features read notes to decide what to bill, so Claude is
 told not to invent delays, costs or causes. Whatever was typed is taken as the reason for a delay or
 cancellation. If nothing was typed, the note leaves the reason out, with no placeholders.
+
+**Suggest description**, on the invoice's charge form, works the same way. Claude reads the job's notes
+and writes one plain line for the customer to see.
+
+Adding a charge also puts a note on the job, written by System. Claude never sees these notes in reviews,
+labels or drafts, because they say what we did rather than what happened.
 
 ## Measuring Claude
 

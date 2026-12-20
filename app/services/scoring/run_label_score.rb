@@ -14,7 +14,7 @@ module Scoring
 
     # Jobs whose notes are no longer the ones the answer key was written for.
     def changed_jobs
-      @sample.filter_map { |item| item.reference if @jobs[item.reference] && @jobs[item.reference].notes.size != item.notes_count }
+      @sample.filter_map { |item| item.reference if @jobs[item.reference] && @jobs[item.reference].notes.count { |note| !note.system_note? } != item.notes_count }
     end
 
     def call

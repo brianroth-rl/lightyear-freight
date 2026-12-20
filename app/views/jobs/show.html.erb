@@ -43,7 +43,7 @@
       <div class="card-body">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="card-title">Ask Claude</h2>
-          <%= button_to "Review", job_reviews_path(@job), class: "btn btn-primary", disabled: !@job.notes.exists? %>
+          <%= button_to "Review", job_reviews_path(@job), class: "btn btn-primary", disabled: !@job.notes.written.exists? %>
         </div>
         <p class="text-base-content/70">Claude reads the notes and looks for charges we forgot to bill. Each review costs a little money.</p>
         <% reviews = @job.reviews.latest_first.load %>
@@ -74,7 +74,7 @@
                   <span><%= note.author_name %></span>
                   <span><%= stardate(note.recorded_at) %></span>
                 </p>
-                <p class="mt-1 whitespace-pre-line break-words"><%= note.body %></p>
+                <p class="mt-1 whitespace-pre-line break-words"><%= note.system_note? ? system_note_text(note, @job.invoice) : note.body %></p>
               </li>
             <% end %>
           </ul>

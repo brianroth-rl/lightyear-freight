@@ -1,15 +1,9 @@
 <%# locals: (form:, body_required: true) %>
-<% if @draft_error %>
-  <div role="alert" class="alert alert-error alert-soft"><%= @draft_error %></div>
-<% elsif @draft %>
-  <div role="status" class="alert alert-info alert-soft">
-    Claude wrote this draft<%= " for #{number_to_currency(@draft.cost_usd, precision: 4)}" if @draft.cost_usd %>. Check it before you save it.
-  </div>
-<% end %>
+<%= render "shared/draft_status" %>
 <div class="grid gap-4 sm:grid-cols-2">
   <div>
     <%= form.label :source, "From", class: "label mb-1" %>
-    <%= form.select :source, Note.sources.keys.map { |source| [source.humanize, source] }, {}, class: "select w-full" %>
+    <%= form.select :source, Note.written_sources.map { |source| [source.humanize, source] }, {}, class: "select w-full" %>
   </div>
   <div>
     <%= form.label :author_name, "Written by", class: "label mb-1" %>
