@@ -37,7 +37,7 @@
                 <span><%= finding["problem"] %></span>
               <% else %>
                 <span class="font-semibold"><%= credits(finding["amount"]) %></span>
-                <span class="text-sm text-base-content/70"><%= finding["calculation"] %></span>
+                <span class="text-sm text-base-content/70"><%= with_credit_symbols(finding["calculation"]) %></span>
               <% end %>
             </div>
             <blockquote class="mt-3 border-l-2 border-base-content/30 pl-3 italic"><%= finding["quote"] %></blockquote>

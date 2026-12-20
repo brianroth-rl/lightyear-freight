@@ -4,6 +4,7 @@ require_relative "../config/environment"
 abort("The Rails environment is running in production mode!") if Rails.env.production?
 require "rspec/rails"
 require_relative "support/claude_helpers"
+require_relative "support/money_helpers"
 
 # Never the real key, even when the container has one.
 ENV["ANTHROPIC_API_KEY"] = "test-key"

@@ -13,7 +13,8 @@ Guiding rule: **Ruby handles what can be computed. Claude handles what must be r
 
 Lightyear Freight hauls cargo between star systems: 10 pilots, each with a ship, and 40
 customers across about a dozen systems. Warp drive makes trips take days. All dates use one
-"Galactic Standard" calendar, which is the normal Rails calendar. Money is in credits.
+"Galactic Standard" calendar, which is the normal Rails calendar. Money is in credits, shown
+with the Star Wars credit symbol.
 
 Star systems and pilots come from Star Wars. The pilots are lesser-known characters, so nobody
 expects Han Solo to turn up with their moss. The seeds read every name from `db/seeds`.

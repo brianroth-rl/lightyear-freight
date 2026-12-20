@@ -20,7 +20,7 @@ RSpec.describe "Pricing" do
 
       get pricing_path
 
-      expect(response.body).to include("Space Goat Dairy", "Stands out", "1,900 cr", "9.5%", customer_pricing_path(goats))
+      expect(response.body).to include("Space Goat Dairy", "Stands out", money("1,900"), "9.5%", customer_pricing_path(goats))
       expect(response.body).not_to include("Moon Cheese Wholesale")
     end
 
@@ -36,7 +36,7 @@ RSpec.describe "Pricing" do
 
       get pricing_path
 
-      expect(response.body).to include("Mostly one customer", "2,000 cr")
+      expect(response.body).to include("Mostly one customer", money("2,000"))
     end
   end
 
@@ -47,7 +47,7 @@ RSpec.describe "Pricing" do
 
       get customer_pricing_path(goats)
 
-      expect(response.body).to include("Stands out", "An increase of <strong>9.5%</strong>", "1,900 cr (9.5%)", "0 cr (No jobs)", "Waiting (1.9 hours, caused by the customer)")
+      expect(response.body).to include("Stands out", "An increase of <strong>9.5%</strong>", "#{money('1,900')} (9.5%)", "#{money('0')} (No jobs)", "Waiting (1.9 hours, caused by the customer)")
       expect(response.body).to include(*jobs.map(&:reference))
       expect(response.body).not_to include("Too few other customers")
     end
@@ -58,7 +58,7 @@ RSpec.describe "Pricing" do
 
       get customer_pricing_path(goats)
 
-      expect(response.body).to include("Fix our billing", "Bill them properly first", "4,500 cr")
+      expect(response.body).to include("Fix our billing", "Bill them properly first", money("4,500"))
     end
 
     it "works for a customer with no jobs", :aggregate_failures do

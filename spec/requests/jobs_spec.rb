@@ -43,7 +43,7 @@ RSpec.describe "Jobs" do
 
       get job_path(job)
 
-      expect(response.body).to include("The goat is fine.", "Arrived at Sirius B", "1,234 cr")
+      expect(response.body).to include("The goat is fine.", "Arrived at Sirius B", money("1,234"))
     end
 
     it "shows a job that has nothing on it yet" do

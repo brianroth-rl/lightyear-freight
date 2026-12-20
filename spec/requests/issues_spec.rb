@@ -13,7 +13,7 @@ RSpec.describe "Issues" do
       get root_path
 
       expect(assigns(:issues).map(&:amount)).to eq([9_000, 3_210, nil])
-      expect(response.body).to include("12,210 cr", "Never invoiced.", "Still in transit.")
+      expect(response.body).to include(money("12,210"), "Never invoiced.", "Still in transit.")
     end
 
     it "doesn't run the rules by itself" do
@@ -59,7 +59,7 @@ RSpec.describe "Issues" do
     it "shows the evidence and amount" do
       get issue_path(issue)
 
-      expect(response.body).to include("Never invoiced.", "3,210 cr", job.reference)
+      expect(response.body).to include("Never invoiced.", money("3,210"), job.reference)
     end
   end
 

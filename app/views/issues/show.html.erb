@@ -23,7 +23,7 @@
     <% if @issue.amount %>
       <p>
         Amount: <span class="font-semibold"><%= credits(@issue.amount) %></span>
-        <% if @issue.calculation %><span class="text-sm text-base-content/70">(<%= @issue.calculation %>)</span><% end %>
+        <% if @issue.calculation %><span class="text-sm text-base-content/70">(<%= with_credit_symbols(@issue.calculation) %>)</span><% end %>
       </p>
     <% end %>
     <p><%= link_to "See the whole job", job_path(job), class: "link link-primary" %></p>

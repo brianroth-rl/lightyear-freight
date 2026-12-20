@@ -12,8 +12,8 @@ RSpec.describe "Customers" do
 
     get customers_path
 
-    expect(response.body).to include("Space Goat Dairy", "1,575 cr")
-    expect(response.body).not_to include("11,574 cr")
+    expect(response.body).to include("Space Goat Dairy", money("1,575"))
+    expect(response.body).not_to include(money("11,574"))
   end
 
   it "shows 10 customers to a page" do
@@ -68,7 +68,7 @@ RSpec.describe "Customers" do
 
       expect(customer).to have_attributes(amount_billed: 1_230, amount_owed: 1_200, amount_overdue: 1_000, on_time_percent: 67)
       get customer_path(customer)
-      expect(response.body).to include("1,230 cr", "1,200 cr", "1,000 cr overdue", "67%")
+      expect(response.body).to include(money("1,230"), money("1,200"), "#{money('1,000')} overdue", "67%")
     end
 
     it "shows the customer's details and a robot that isn't told who they are", :aggregate_failures do

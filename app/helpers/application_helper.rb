@@ -18,8 +18,23 @@ module ApplicationHelper
     tag.span(label, class: "badge badge-soft whitespace-nowrap #{colour}")
   end
 
+  # Money, with the Star Wars credit symbol in front. Screen readers hear "1,200 credits".
   def credits(amount)
-    "#{number_with_delimiter(amount)} cr"
+    number = safe_join([("-" if amount.negative?), credit_symbol, number_with_delimiter(amount.abs)].compact)
+    tag.span(safe_join([number, tag.span(" credits", class: "sr-only")]), class: "relative whitespace-nowrap")
+  end
+
+  # Saved text such as "7 × 150 cr", with its amounts shown the same way.
+  def with_credit_symbols(text)
+    parts = text.to_s.split(/(\d+ cr\b)/)
+    safe_join(parts.map { |part| part.match?(/\A\d+ cr\z/) ? credits(part.to_i) : part })
+  end
+
+  # The symbol isn't in Unicode, so it's drawn here. It takes the size and colour of the text around it.
+  def credit_symbol
+    tag.svg(tag.path(d: "M0 3H7.4L2 10.4M1.8 0V5.2M4 0V5.2"),
+            viewBox: "0 0 8.4 10.8", class: "mr-[0.15em] inline-block h-[0.8em] w-auto align-[-0.04em]",
+            fill: "none", stroke: "currentColor", "stroke-width": 1.2, aria: { hidden: true })
   end
 
   def job_status_badge(job)
