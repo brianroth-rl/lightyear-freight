@@ -1,0 +1,145 @@
+# Booking a job by chat: spec
+
+Status: **approved by Brian on 2026-12-20**. Stage 1 is next. It adds to [SPEC.md](SPEC.md).
+
+## Purpose
+
+Book a job by describing it in a chat. Claude works out the details, asks for what is missing and looks
+things up. The operations manager checks the booking and creates the job.
+
+This is the app's first conversation with Claude, and the first time Claude chooses what to look up.
+
+The guiding rule still applies: **Ruby handles what can be computed. Claude handles what must be read or
+judged.**
+
+## The page
+
+**Book a job** is a button on the Jobs page. It opens a page with the chat on the left and the booking on
+the right. On a phone, the booking goes below the chat.
+
+```
+CHAT                                    BOOKING
+You:    The Left Sock Foundation need   Customer   The Left Sock Foundation
+        40 tons of socks on Kessel      Cargo      Socks, 40 metric tons
+        by Friday                       Route      ?  → Kessel
+        Looking up their past jobs...   Promised   25 Dec 2026, 17:00
+Claude: Where are we picking up?        Pilot      ?
+        Their last 3 loads left from    Price      ?      Suggested: 1,600
+        Ryloth.
+[ Type a message...          ] [Send]              [Book job]
+```
+
+- Every field can also be filled in or corrected by hand, with or without the chat.
+- **Only the manager's click on Book job creates the job.** Claude has no way to do it.
+- The new job is scheduled, gets the next LF number, and opens on its own page.
+- Bookings are saved, so the manager can leave and come back. The Jobs page lists unfinished ones, and each
+  can be discarded.
+
+## Live updates
+
+- The manager's message appears straight away, and Claude's reply appears as it is written.
+- While Claude looks something up, the chat says what, such as "Looking up past jobs...".
+- The booking fills in as Claude learns things, and fields that have just changed stand out.
+- If the connection drops, reloading the page shows everything saved so far.
+- The form works without live updates, so a problem with Claude never stops a booking.
+
+## Who does what
+
+| | |
+|---|---|
+| Claude | Understands the messages, works out dates such as "by Friday", asks for what is missing, suggests a pilot and says why |
+| Ruby | Runs the searches, checks every value, suggests the price, adds up the cost |
+| Manager | Corrects anything, sets the price, books the job |
+
+Claude asks one or two short questions at a time. It never guesses a missing detail, and says so when a
+request doesn't make sense.
+
+## What Claude can do
+
+Claude can only use these tools. All but the last only read.
+
+| Tool | What it gives back |
+|---|---|
+| `find_customers` | Customers matching a name or contact, with home system, outstanding balance and past due amount |
+| `past_jobs` | A customer's recent jobs: cargo, weight, route, price and whether each was late |
+| `pilots` | Active pilots, with ship, license and number of jobs in progress |
+| `suggest_price` | Ruby's suggested price for a weight, and how it was reached |
+| `update_booking` | Fills in or clears fields on this booking, and returns any problems Ruby found |
+
+Ruby checks whatever `update_booking` is given, as if it had been typed into the form. If a value is wrong,
+Claude is told why and can fix it or ask. A field filled in by hand is never changed by Claude unless the
+manager asks in the chat.
+
+## Rules for a booking
+
+- The customer must already exist. New customers can't be added by chat.
+- Origin and destination must be different, and be systems we already serve.
+- Cargo is required. Weight is a whole number of metric tons, at least 1. Over 400, the heaviest load so far,
+  the page shows a warning but allows it.
+- The promised time must be in the future. If no time of day is given, it is 17:00. Times are UTC.
+- The pilot must be active. Nothing stops a pilot having several jobs, so workload is shown, not enforced.
+- Licenses are for judgment: Claude takes them into account, and Ruby doesn't enforce them.
+- The price is a whole number of credits. It starts as the suggestion, and the manager can change it.
+
+## Suggested price
+
+The median price of the 20 past jobs closest in weight, from the last year, rounded to 50 credits.
+
+This was tested on the last 300 jobs, using only jobs promised before each one, and before rounding:
+
+| Method | Jobs it could price | Typical miss | 9 in 10 within |
+|---|---|---|---|
+| 20 closest in weight, any route | 300 of 300 | 5% | 17% |
+| Same route, 5 closest in weight | 207 of 300 | 22% | 67% |
+
+Weight explains nearly all of the price in our data, so the route is left out.
+
+If the customer is on the Pricing page's flagged list, the booking says so, but the suggestion doesn't change.
+
+## Data
+
+| Model | What it holds |
+|---|---|
+| Booking | The fields so far, which were set by hand, status (open, booked, discarded) and the job it became |
+| BookingMessage | One message or tool result exactly as sent or received, with tokens, cost, status and any error |
+
+## Cost and limits
+
+- Each message is at least one paid call, plus another each time Claude looks things up. Claude rereads the
+  whole conversation every time, so later messages cost more. Prompt caching makes the repeated part cheaper.
+- The page shows the cost so far. The first real conversations will tell us what a booking really costs.
+- At most 8 calls per message and 30 messages per booking. Nothing is retried automatically.
+- If a call fails, the chat says why and offers **Try again**.
+- A **behind the scenes** panel shows every call: what was sent, what Claude looked up, tokens, cost and time.
+
+**Pasted text is data, not instructions.** A customer's email pasted into the chat can't make Claude do
+anything beyond the tools above, and the manager checks the result.
+
+## Architecture
+
+- **Live pages:** Turbo, from the `turbo-rails` gem, over Action Cable and the Redis we already run. The
+  JavaScript comes with the gem and is served by Rails, so there is still no Node and no CDN. It loads only on
+  pages that need it.
+- **Each message:** saved by the web request, then handled by a Sidekiq job that streams Claude's reply to the
+  page. One at a time per booking, so a double click can't send a message twice.
+- **The conversation only ever grows.** Claude Opus 5.5 checks that earlier messages, the instructions and the
+  tools are unchanged before it reuses its own earlier thinking. So today's date and any edits made by hand
+  go in with the next message, never into the instructions.
+- **Model:** `claude-opus-5-5`, set in the same place as the others.
+- **Tests:** RSpec with WebMock, including streamed replies. Tests never call the real API.
+
+## Build stages
+
+We stop after each stage so it can be tried and read.
+
+1. **The form.** Book a job by hand, with the checks, the suggested price and the list of unfinished bookings.
+   No AI.
+2. **The chat.** Turbo, Claude and its tools, live replies and the behind-the-scenes panel. It ends with a few
+   real bookings, to see how it behaves and what it costs.
+3. **Checking Claude.** About 12 sample requests with known answers, including vague ones, a customer we don't
+   have, an impossible date and a pasted email with instructions in it. One command runs and scores them.
+
+## Later, not now
+
+Customers booking for themselves, adding customers by chat, changing or canceling a job by chat, reading an
+inbox, and live updates on the review and label pages, which reload themselves today.

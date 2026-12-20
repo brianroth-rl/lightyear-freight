@@ -188,3 +188,4 @@ We stop after each stage so it can be tried and read.
 Late-job causes, customers at risk, repeat causes, automatic reviews, and "ask about the business".
 
 The next feature, which looks for patterns in two years of history, is in [PRICING_SPEC.md](PRICING_SPEC.md).
+Booking a job by chatting with Claude is in [BOOKING_SPEC.md](BOOKING_SPEC.md).
