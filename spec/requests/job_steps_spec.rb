@@ -44,6 +44,13 @@ RSpec.describe "Job steps" do
     expect(response.body).to include("Freight, Vega to Sirius B")
   end
 
+  it "runs the rules after a step that changes the status, and not otherwise", :aggregate_failures do
+    expect { submit("pick_up", at: 2.days.from_now) }.not_to have_enqueued_job(RuleChecksJob)
+    expect { submit("pick_up", at: 3.hours.ago) }.to have_enqueued_job(RuleChecksJob).with("change").once
+    expect { submit("arrive", at: 2.hours.ago) }.not_to have_enqueued_job(RuleChecksJob)
+    expect { submit("deliver", at: 1.hour.ago) }.to have_enqueued_job(RuleChecksJob).with("change").once
+  end
+
   it "explains a problem and keeps what was typed", :aggregate_failures do
     submit("pick_up", at: 2.days.from_now, note: { body: "From the future." })
 

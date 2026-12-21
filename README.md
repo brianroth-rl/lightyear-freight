@@ -126,4 +126,7 @@ does the same as `rake claude:label`, in the background.
 - **Table filters and sorting** use Ransack. A model's `ransackable_attributes` lists what it allows.
 - **Styling** is Tailwind CSS with daisyUI. The app container rebuilds the CSS when a view changes.
   `app/assets/tailwind/daisyui.mjs` is daisyUI 5.8.3, copied from its GitHub release.
+- **Scheduled jobs** are in `config/schedule.yml` and run only while `sidekiq-worker` is running. They can be switched
+  off in the Cron tab of the Sidekiq admin. After changing the file: `docker compose restart sidekiq-worker`.
+  A job taken out of the file has to be deleted in the Cron tab too.
 - **Sidekiq is the free edition**, so a job can be lost if the worker crashes while running it.

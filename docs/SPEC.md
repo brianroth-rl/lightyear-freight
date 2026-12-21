@@ -42,7 +42,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | BookingMessage | One message in a booking's chat with Claude: what was sent or came back, tokens and cost |
 | JobCharge | Something we paid while a job was in progress, such as a bribe or a docking fee |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
-| RuleRun | One click of Run rules: when, how many issues opened and how many resolved |
+| RuleRun | One run of the rules: when, what started it, how many issues opened and how many resolved |
 | Review | One run of Claude on one job: prompt version, model, request, response, tokens, cost, status, error |
 
 ## Fee rules
@@ -98,8 +98,10 @@ job's page while it is scheduled or in transit, including when docked. Each one 
 which reviews read. On delivery they go on the invoice, which lists everything except freight in its own
 section with a subtotal. A cancelled job has no invoice, so its charges aren't billed.
 
-The rules run when the manager clicks **Run rules** on the home page, which shows when they last
-ran. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
+The rules run by themselves in the background: every hour, after a pickup, delivery, cancellation, payment or
+new invoice charge, and when the Sidekiq worker starts if they haven't run in the last hour. **Run rules** on the
+home page runs them straight away. The page shows when they last ran and why, and warns if that was over 2 hours
+ago. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
 an issue that was accepted or dismissed, and either decision can be undone by reopening the issue.
 
 Accepting an issue only marks it accepted. It does not change the invoice.
@@ -179,6 +181,7 @@ Modelled on lead-ingestion-publication-service.
 - **Claude:** the official `anthropic` gem, called from small classes in `app/services`:
   one builds the prompt, one makes the call, one checks the answer. The prompt has its own file.
 - **Jobs:** Active Job on Sidekiq. The Claude job does not retry itself; the manager clicks Review again.
+- **Schedule:** `sidekiq-cron`, with the times in `config/schedule.yml`. Nothing on it calls Claude.
 - **Sidekiq admin:** `Sidekiq::Web` mounted in the Rails app at `/sidekiq`. It has no login, like the
   rest of the app, which is safe only because the ports are bound to this machine.
 - **Tests:** RSpec, FactoryBot and WebMock. Tests never call the real API.

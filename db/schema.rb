@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_20_000016) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_000001) do
   create_table "booking_messages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "booking_id", null: false
     t.integer "role", null: false
@@ -268,6 +268,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_20_000016) do
     t.integer "resolved_count", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "started_by", default: 0, null: false
   end
 
   create_table "score_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

@@ -33,7 +33,12 @@ RSpec.describe "Issues" do
 
       get root_path
 
-      expect(response.body).to include("Nothing needs your attention", "Rules last run about 3 hours ago")
+      expect(response.body).to include("Nothing needs your attention", "Rules last run about 3 hours ago", "Is the sidekiq-worker container running?")
+
+      RuleRun.create!(opened_count: 0, resolved_count: 0, started_by: :schedule, created_at: 5.minutes.ago)
+      get root_path
+      expect(response.body).to include("Rules last run 5 minutes ago, on schedule", "They run every hour")
+      expect(response.body).not_to include("container running?")
     end
 
     it "keeps decided issues off the list, but lets you look them up", :aggregate_failures do

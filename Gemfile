@@ -15,6 +15,7 @@ gem "anthropic", "~> 2.23"
 gem "connection_pool", "~> 2.4"
 gem "redis", "~> 5.3.0"
 gem "sidekiq", "~> 6.5.2"
+gem "sidekiq-cron", "~> 1.9.1" # Runs jobs on a schedule
 
 # Styling, served by Rails with no CDN and no Node
 gem "propshaft"

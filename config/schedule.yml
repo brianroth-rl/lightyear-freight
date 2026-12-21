@@ -1,0 +1,7 @@
+# Jobs that run on a schedule, using sidekiq-cron. They only run while the sidekiq-worker container
+# is running. The Cron tab of the Sidekiq admin shows them, and can switch them off.
+rule_checks:
+  cron: "0 * * * * Etc/UTC"
+  class: RuleChecksJob
+  args: ["schedule"]
+  description: Every hour, find late jobs, overdue invoices and missing invoices

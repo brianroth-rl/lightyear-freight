@@ -5,6 +5,7 @@
 class RuleChecks
   # The home page is about today, so a job delivered late long ago is history, not an issue.
   LATE_JOBS_SINCE = 4.months
+  LOCK_WAIT_SECONDS = 10
 
   Finding = Data.define(:job_id, :kind, :evidence, :amount, :arose_at) do
     def key
@@ -12,17 +13,40 @@ class RuleChecks
     end
   end
 
-  def call
+  # Runs one at a time. Otherwise a slow run could undo a newer one, such as by reopening an issue
+  # about an invoice that has just been paid.
+  def call(started_by: :button)
+    one_at_a_time { check(started_by) }
+  end
+
+  private
+
+  def one_at_a_time
+    connection = Issue.connection
+    lock = "rule_checks_#{connection.current_database}"
+    raise "The rules are already running" unless connection.get_advisory_lock(lock, LOCK_WAIT_SECONDS)
+
+    begin
+      yield
+    ensure
+      connection.release_advisory_lock(lock)
+    end
+  end
+
+  def check(started_by)
     findings = (late_jobs + overdue_invoices + missing_invoices).index_by(&:key)
     existing = Issue.where(kind: Issue::RULE_KINDS).index_by { |issue| [issue.job_id, issue.kind] }
 
     opened_count = findings.count { |key, finding| record(finding, existing[key]) }
-    gone = existing.except(*findings.keys).values.select(&:open?).each(&:resolved!)
+    resolved_count = existing.except(*findings.keys).values.count { |issue| resolve(issue) }
 
-    RuleRun.create!(opened_count:, resolved_count: gone.size)
+    RuleRun.create!(opened_count:, resolved_count:, started_by:)
   end
 
-  private
+  # Checks again under a lock, in case the manager has just accepted or dismissed it.
+  def resolve(issue)
+    issue.open? && issue.with_lock { issue.open? && issue.resolved! }
+  end
 
   def late_jobs
     Job.late.where("jobs.delivered_at IS NULL OR jobs.promised_at >= ?", LATE_JOBS_SINCE.ago).map do |job|

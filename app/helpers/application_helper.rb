@@ -1,4 +1,12 @@
 module ApplicationHelper
+  RULE_RUN_REASONS = { "change" => ", after a change", "schedule" => ", on schedule", "startup" => ", when the app started" }.freeze
+
+  def last_rule_run(run)
+    return "Rules not run yet" if run.nil?
+
+    "Rules last run #{time_ago_in_words(run.created_at)} ago#{RULE_RUN_REASONS[run.started_by]}"
+  end
+
   JOB_STATUS_BADGES = {
     "scheduled" => "badge-secondary",
     "in_transit" => "badge-info",

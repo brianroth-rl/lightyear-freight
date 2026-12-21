@@ -11,6 +11,7 @@ class InvoicesController < ApplicationController
 
     @invoice.paid_on = params.dig(:invoice, :paid_on)
     if @invoice.save(context: :payment)
+      RuleChecksJob.perform_later("change")
       redirect_to invoice_path(@invoice), notice: "#{@invoice.number} marked as paid."
     else
       @invoice.restore_attributes
@@ -27,6 +28,7 @@ class InvoicesController < ApplicationController
 
   def mark_unpaid
     @invoice.update!(paid_on: nil)
+    RuleChecksJob.perform_later("change")
     redirect_to invoice_path(@invoice), notice: "#{@invoice.number} marked as unpaid."
   end
 end

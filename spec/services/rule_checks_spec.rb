@@ -134,4 +134,18 @@ RSpec.describe RuleChecks do
 
     expect(Issue.sole).to have_attributes(kind: "late_job", job: missing)
   end
+
+  it "runs one at a time, and lets go of the lock even after an error", :aggregate_failures do
+    stub_const("RuleChecks::LOCK_WAIT_SECONDS", 0)
+    lock = "rule_checks_#{Issue.connection.current_database}"
+    other = Mysql2::Client.new(Issue.connection_db_config.configuration_hash.slice(:host, :username, :password))
+    other.query("SELECT GET_LOCK('#{lock}', 0)")
+    expect { described_class.new.call }.to raise_error("The rules are already running")
+    other.query("SELECT RELEASE_LOCK('#{lock}')")
+
+    allow(RuleRun).to receive(:create!).and_raise("Broken")
+    expect { described_class.new.call }.to raise_error("Broken")
+    expect(other.query("SELECT GET_LOCK('#{lock}', 0) AS free").first["free"]).to eq(1)
+    other.close
+  end
 end

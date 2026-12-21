@@ -6,7 +6,10 @@ class InvoiceLinesController < ApplicationController
 
     @line.description = @line.charge_type.to_s.humanize if @line.description.blank?
     case @invoice.add_charge(@line)
-    when :added then redirect_to invoice_path(@invoice), notice: "Charge added, with a note on job #{@invoice.job.reference}."
+    when :added
+      # The issue for an overdue invoice shows its total.
+      RuleChecksJob.perform_later("change")
+      redirect_to invoice_path(@invoice), notice: "Charge added, with a note on job #{@invoice.job.reference}."
     when :paid then refuse_paid
     else render "invoices/show", status: :unprocessable_entity
     end
