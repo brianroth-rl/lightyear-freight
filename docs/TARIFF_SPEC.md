@@ -1,6 +1,6 @@
 # Tariffs: spec
 
-Status: **approved by Brian on 2026-12-20**. Stages 1 and 2 are built; stage 3 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-20**. Stages 1 and 2 are built. Stage 3 is shelved: Brian decided on 2026-12-20 not to build it for now. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 
