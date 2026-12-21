@@ -99,6 +99,15 @@ FactoryBot.define do
     amount { 1_000 }
   end
 
+  factory :payment_reminder do
+    invoice
+    stage { :first }
+    subject { "Past due" }
+    body { "Please pay." }
+    amount { 0 }
+    prepared_on { Date.current }
+  end
+
   factory :issue do
     job
     kind { :late_job }

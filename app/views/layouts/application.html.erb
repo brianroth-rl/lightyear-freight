@@ -19,7 +19,7 @@
         <ul class="menu menu-horizontal gap-1 rounded-box bg-base-300/80">
           <li><%= nav_link "Home", root_path, active: controller_name == "issues" %></li>
           <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs bookings booking_chats job_steps notes reviews]) %></li>
-          <li><%= nav_link "Customers", customers_path, active: controller_name.in?(%w[customers invoices invoice_lines]) %></li>
+          <li><%= nav_link "Customers", customers_path, active: controller_name.in?(%w[customers invoices invoice_lines payment_reminders]) %></li>
           <li><%= nav_link "Pilots", pilots_path, active: controller_name == "pilots" %></li>
           <li><%= nav_link "Destinations", destinations_path, active: controller_name.in?(%w[destinations tariffs]) %></li>
           <li><%= nav_link "Pricing", pricing_path, active: controller_name == "pricing" %></li>

@@ -7,7 +7,8 @@ class InvoiceLinesController < ApplicationController
     @line.description = @line.charge_type.to_s.humanize if @line.description.blank?
     case @invoice.add_charge(@line)
     when :added
-      # The issue for an overdue invoice shows its total.
+      # The issue and the payment reminder for an overdue invoice both show its total.
+      PaymentRemindersJob.perform_later
       RuleChecksJob.perform_later("change")
       redirect_to invoice_path(@invoice), notice: "Charge added, with a note on job #{@invoice.job.reference}."
     when :paid then refuse_paid

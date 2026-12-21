@@ -1,0 +1,66 @@
+<% invoice = @reminder.invoice %>
+<% customer = invoice.job.customer %>
+<% content_for :title, "Reminder for #{invoice.number}" %>
+<div>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-semibold">Payment reminder for <%= invoice.number %></h1>
+    <%= reminder_badge(@reminder) %>
+  </div>
+  <p class="mt-1 text-base-content/70"><%= link_to "Back to payment reminders", payment_reminders_path, class: "link" %></p>
+</div>
+
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+  <section class="card border border-base-300 bg-base-100 lg:col-span-2">
+    <div class="card-body">
+      <% if @reminder.waiting? %>
+        <%= form_with model: @reminder, class: "space-y-4" do |form| %>
+          <% if @amount_changed %>
+            <div role="alert" class="alert alert-warning alert-soft"><p>Nothing was saved, because the invoice total is now <%= credits(invoice.total) %>. Check the amount in the message, then try again.</p></div>
+          <% elsif @reminder.errors.any? %>
+            <div role="alert" class="alert alert-error alert-soft"><%= @reminder.errors.full_messages.to_sentence %></div>
+          <% end %>
+          <%= form.hidden_field :amount %>
+          <div>
+            <%= form.label :subject, class: "label mb-1" %>
+            <%= form.text_field :subject, class: "input w-full", maxlength: 150, required: true %>
+          </div>
+          <div>
+            <%= form.label :body, "Message", class: "label mb-1" %>
+            <%= form.text_area :body, rows: 14, class: "textarea w-full", maxlength: 5_000, required: true %>
+          </div>
+          <p class="text-sm text-base-content/70">Nothing is emailed. Approving records this as sent, and it can't be changed after that.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn">Save changes</button>
+            <button type="submit" name="decision" value="send" class="btn btn-primary">Approve and record as sent</button>
+            <button type="submit" name="decision" value="dismiss" class="btn btn-ghost" formnovalidate>Dismiss</button>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-base-content/70"><%= reminder_outcome(@reminder) %></p>
+        <h2 class="card-title"><%= @reminder.subject %></h2>
+        <p class="whitespace-pre-wrap break-words"><%= @reminder.body %></p>
+        <% if @reminder.dismissed? && PaymentReminder.stage_for(invoice) == @reminder.stage %>
+          <%= button_to "Restore", payment_reminder_path(@reminder), method: :patch, params: { decision: "restore" }, class: "btn" %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="card border border-base-300 bg-base-100">
+    <div class="card-body">
+      <h2 class="card-title">Details</h2>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        <dt class="text-base-content/70">Invoice</dt>
+        <dd class="flex flex-wrap items-center gap-2"><%= link_to invoice.number, invoice_path(invoice), class: "link" %> <%= invoice_badge(invoice) %></dd>
+        <dt class="text-base-content/70">Total</dt><dd><%= credits(invoice.total) %></dd>
+        <dt class="text-base-content/70">Due</dt>
+        <dd><%= short_date(invoice.due_on) %><%= ", #{pluralize(invoice.days_overdue, 'day')} ago" if invoice.overdue? %></dd>
+        <dt class="text-base-content/70">Job</dt><dd><%= link_to invoice.job.reference, job_path(invoice.job), class: "link" %></dd>
+        <dt class="text-base-content/70">Customer</dt><dd><%= link_to customer.name, customer_path(customer), class: "link" %></dd>
+        <dt class="text-base-content/70">Contact</dt><dd class="break-words"><%= customer.contact_name %><br><%= customer.contact_email %></dd>
+        <dt class="text-base-content/70">Reminder</dt><dd><%= reminder_stage(@reminder.stage) %> past due</dd>
+        <dt class="text-base-content/70">Prepared</dt><dd><%= short_date(@reminder.prepared_on) %></dd>
+      </dl>
+    </div>
+  </section>
+</div>

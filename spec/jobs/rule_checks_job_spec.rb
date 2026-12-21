@@ -40,7 +40,7 @@ RSpec.describe RuleChecksJob do
     YAML.load_file(Rails.root.join("config/schedule.yml")).each_value do |entry|
       expect(entry.fetch("class").constantize).to be < ApplicationJob
       expect(Fugit::Cron.parse(entry.fetch("cron"))).to be_present
-      expect(RuleRun.started_bies).to include(*entry.fetch("args"))
+      expect(entry.fetch("args", []) - RuleRun.started_bies.keys).to be_empty
     end
   end
 end

@@ -30,6 +30,7 @@ Rails.application.routes.draw do
   resources :invoices, only: %i[show update] do
     resources :lines, only: :create, controller: "invoice_lines"
   end
+  resources :payment_reminders, only: %i[index show update]
 
   mount Sidekiq::Web => "/sidekiq"
 end

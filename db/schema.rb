@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_000002) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_000003) do
   create_table "auto_review_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.boolean "enabled", default: false, null: false
     t.decimal "daily_limit_usd", precision: 6, scale: 2, default: "0.25", null: false
@@ -243,6 +243,22 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_000002) do
     t.index ["job_id"], name: "index_notes_on_job_id"
   end
 
+  create_table "payment_reminders", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "invoice_id", null: false
+    t.integer "stage", null: false
+    t.integer "status", default: 0, null: false
+    t.string "subject", null: false
+    t.text "body", null: false
+    t.integer "amount", null: false
+    t.boolean "edited", default: false, null: false
+    t.date "prepared_on", null: false
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id", "stage"], name: "index_payment_reminders_on_invoice_id_and_stage", unique: true
+    t.index ["status"], name: "index_payment_reminders_on_status"
+  end
+
   create_table "pilots", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "ship_name", null: false
@@ -324,6 +340,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_000002) do
   add_foreign_key "jobs", "customers"
   add_foreign_key "jobs", "pilots"
   add_foreign_key "notes", "jobs"
+  add_foreign_key "payment_reminders", "invoices"
   add_foreign_key "reviews", "jobs"
   add_foreign_key "tariffs", "destinations"
 end

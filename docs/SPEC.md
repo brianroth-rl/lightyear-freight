@@ -44,6 +44,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
 | AutoReview | The review a job gets by itself after delivery: when it is due, and what came of it |
 | AutoReviewSetting | Whether automatic reviews are on, and the daily limit. Only one |
+| PaymentReminder | A reminder about an overdue invoice, and whether it was sent, dismissed or withdrawn |
 | RuleRun | One run of the rules: when, what started it, how many issues opened and how many resolved |
 | Review | One run of Claude on one job: prompt version, model, request, response, tokens, cost, status, error |
 
@@ -105,6 +106,13 @@ new invoice charge, and when the Sidekiq worker starts if they haven't run in th
 home page runs them straight away. The page shows when they last ran and why, and warns if that was over 2 hours
 ago. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
 an issue that was accepted or dismissed, and either decision can be undone by reopening the issue.
+
+**Payment reminders** are prepared every day at 06:00 UTC, and when the Sidekiq worker starts, for invoices that are 1, 14 or 30
+days past due. Ruby writes them from templates, firmer each time. An invoice gets only the reminder that fits how late it is, so one that is
+already 40 days late gets just the 30-day one, and it is not called a second or final reminder unless an earlier one was sent.
+The manager can edit, approve or dismiss each one. Nothing is emailed: approving records it as sent. A waiting reminder
+is withdrawn when the invoice is paid or a later one takes its place. If the invoice total changes, an unedited reminder is rewritten, and
+an edited one can't be saved or approved until the manager has seen the new total.
 
 Accepting an issue only marks it accepted. It does not change the invoice.
 

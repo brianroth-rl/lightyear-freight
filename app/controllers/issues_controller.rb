@@ -7,6 +7,7 @@ class IssuesController < ApplicationController
     @status = params[:status].presence_in(DECISIONS) || "open"
     @issues = Issue.where(status: @status).includes(job: %i[customer invoice]).ranked.page(params[:page])
     @open_counts = Issue.open.group(:kind).count
+    @reminders_waiting = PaymentReminder.waiting.count
     @recoverable_revenue = Issue.open.sum(:amount)
   end
 

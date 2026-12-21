@@ -66,6 +66,23 @@
       </div>
     </section>
 
+    <% if (reminders = @invoice.payment_reminders.order(:stage)).any? %>
+      <section id="payment-reminders" class="card border border-base-300 bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title">Payment reminders</h2>
+          <ul class="space-y-2 text-sm">
+            <% reminders.each do |reminder| %>
+              <li class="flex flex-wrap items-center gap-2">
+                <%= link_to "#{reminder_stage(reminder.stage)} past due", payment_reminder_path(reminder), class: "link" %>
+                <%= reminder_badge(reminder) %>
+                <% if reminder.sent? %><span class="text-base-content/70"><%= short_date(reminder.decided_at) %></span><% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </section>
+    <% end %>
+
     <section class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <h2 class="card-title">Details</h2>

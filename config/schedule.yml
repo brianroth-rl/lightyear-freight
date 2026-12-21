@@ -5,3 +5,8 @@ rule_checks:
   class: RuleChecksJob
   args: ["schedule"]
   description: Every hour, find late jobs, overdue invoices and missing invoices
+
+payment_reminders:
+  cron: "0 6 * * * Etc/UTC"
+  class: PaymentRemindersJob
+  description: Every morning, prepare payment reminders for approval

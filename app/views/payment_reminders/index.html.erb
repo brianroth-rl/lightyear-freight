@@ -1,0 +1,65 @@
+<% content_for :title, "Payment reminders" %>
+<div>
+  <h1 class="text-2xl font-semibold">Payment reminders</h1>
+  <p class="mt-1 max-w-prose text-base-content/70">
+    Prepared every day at 06:00 UTC for invoices that are 1, 14 or 30 days past due. Nothing is emailed: approving a reminder records it as sent.
+  </p>
+</div>
+
+<nav class="tabs tabs-box w-fit" aria-label="Filter reminders by status">
+  <% PaymentRemindersController::STATUSES.each do |status| %>
+    <%= link_to "#{status.humanize} (#{@counts.fetch(status, 0)})", payment_reminders_path(status: (status unless status == "waiting")),
+                class: class_names("tab", "tab-active": @status == status), aria: { current: ("page" if @status == status) } %>
+  <% end %>
+</nav>
+
+<%= render layout: "shared/filters", locals: { search: @search, url: payment_reminders_path, keep: { status: params[:status] } } do |f| %>
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :invoice_number_or_invoice_job_customer_name_cont, class: "input w-full min-w-44", placeholder: "Invoice or customer" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Reminder</span>
+    <%= f.select :stage_eq, PaymentReminder.stages.map { |stage, number| [reminder_stage(stage), number] }, { include_blank: "Any" }, class: "select w-36" %>
+  </label>
+<% end %>
+
+<% if @reminders.any? %>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr>
+          <%= sortable_heading @search, "Invoice", :invoice_number %>
+          <%= sortable_heading @search, "Customer", :invoice_job_customer_name %>
+          <%= sortable_heading @search, "Reminder", :stage %>
+          <%= sortable_heading @search, "Due", :invoice_due_on %>
+          <%= sortable_heading @search, "Prepared", :prepared_on %>
+          <%= sortable_heading @search, "Amount", :amount, class: "text-right" %>
+          <th><span class="sr-only">Action</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @reminders.each do |reminder| %>
+          <% invoice = reminder.invoice %>
+          <tr class="hover:bg-base-200">
+            <td class="whitespace-nowrap"><%= link_to invoice.number, invoice_path(invoice), class: "link link-primary link-hover" %></td>
+            <td><%= link_to invoice.job.customer.name, customer_path(invoice.job.customer), class: "link link-hover" %></td>
+            <td class="whitespace-nowrap"><%= reminder_stage(reminder.stage) %></td>
+            <td class="whitespace-nowrap">
+              <%= short_date(invoice.due_on) %>
+              <% if invoice.overdue? %><span class="block text-sm text-base-content/70"><%= pluralize(invoice.days_overdue, "day") %> ago</span><% end %>
+            </td>
+            <td class="whitespace-nowrap"><%= short_date(reminder.prepared_on) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= credits(reminder.amount) %></td>
+            <td class="text-right"><%= link_to reminder.waiting? ? "Review" : "View", payment_reminder_path(reminder), class: "btn btn-sm", aria: { label: "Open the reminder for #{invoice.number}" } %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pager", records: @reminders, noun: "reminder" %>
+<% else %>
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+    <%= filtered?(@search) ? "No reminders match these filters." : "No #{@status} reminders." %>
+  </p>
+<% end %>

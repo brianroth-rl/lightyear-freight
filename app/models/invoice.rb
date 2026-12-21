@@ -1,11 +1,15 @@
 class Invoice < ApplicationRecord
   belongs_to :job
   has_many :lines, class_name: "InvoiceLine", dependent: :destroy
+  has_many :payment_reminders, dependent: :destroy
 
   validates :number, presence: true, uniqueness: true
   validates :issued_on, :due_on, presence: true
   validates :paid_on, presence: true, on: :payment
   validate :paid_at_a_possible_time, if: :paid_on_changed?
+
+  # In the same transaction, so a reminder can't be sent for an invoice that has just been paid.
+  after_save :withdraw_reminders, if: -> { saved_change_to_paid_on? && paid? }
 
   scope :unpaid, -> { where(paid_on: nil) }
   scope :overdue, -> { unpaid.where(due_on: ...Date.current) }
@@ -63,7 +67,15 @@ class Invoice < ApplicationRecord
     !paid? && due_on < Date.current
   end
 
+  def days_overdue
+    overdue? ? (Date.current - due_on).to_i : 0
+  end
+
   private
+
+  def withdraw_reminders
+    payment_reminders.waiting.find_each(&:withdrawn!)
+  end
 
   def charge_note(line)
     type = line.charge_type.humanize
