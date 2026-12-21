@@ -12,6 +12,27 @@ class Tariff < ApplicationRecord
   validate :not_started_yet, on: :update
   before_destroy { throw :abort if locked? }
 
+  # The rate a system charges on a day, or nil if it charges none.
+  def self.rate_for(system, on: Date.current)
+    rate = Destination.find_by(name: system)&.tariff_on(on)&.rate
+    rate if rate&.positive?
+  end
+
+  # On the freight price only, rounded to the nearest credit, with halves rounded up.
+  def self.amount(price, rate)
+    (price * rate.to_d / 100).round
+  end
+
+  # The first rate that starts after today, up to the promised day, or nil.
+  def self.change_before(system, promised_at)
+    joins(:destination).where(destinations: { name: system }, starts_on: Date.tomorrow..promised_at.to_date).order(:starts_on).first
+  end
+
+  # 7.5% rather than 7.50%.
+  def self.format_rate(rate)
+    "#{rate.to_d.to_s('F').delete_suffix('.0')}%"
+  end
+
   def self.human_attribute_name(attribute, options = {})
     { "rate" => "Rate", "starts_on" => "Start date" }.fetch(attribute.to_s) { super }
   end

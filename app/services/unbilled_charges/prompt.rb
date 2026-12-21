@@ -45,9 +45,11 @@ module UnbilledCharges
 
     def invoice_details
       return charge_facts(job.invoice.lines) if job.invoice
-      return "Not invoiced yet" unless job.in_progress? && job.charges.any?
 
-      { status: "Not invoiced yet", added_on_delivery: charge_facts(job.charges) }
+      added = job.delivery_lines.reject(&:freight?)
+      return "Not invoiced yet" unless job.in_progress? && added.any?
+
+      { status: "Not invoiced yet", added_on_delivery: charge_facts(added) }
     end
 
     def charge_facts(charges)

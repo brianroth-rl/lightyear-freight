@@ -28,7 +28,7 @@
       <% end %>
       <% if @step.name == "deliver" && @job.invoice.nil? %>
         <% additional = @job.charges.sum(:amount) %>
-        <p>This also creates the invoice: <%= credits(@job.quoted_price) %> for freight<% if additional.positive? %> and <%= credits(additional) %> in additional charges<% end %>, due in <%= pluralize(@job.customer.payment_terms_days, "day") %>.</p>
+        <p>This also creates the invoice: <%= credits(@job.quoted_price) %> for freight<% if @job.tariff_amount.to_i.positive? %>, <%= credits(@job.tariff_amount) %> tariff<% end %><% if additional.positive? %> and <%= credits(additional) %> in additional charges<% end %>, due in <%= pluralize(@job.customer.payment_terms_days, "day") %>.</p>
       <% end %>
       <%= render "notes/buttons", save: @step.label %>
     <% end %>

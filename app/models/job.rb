@@ -17,6 +17,8 @@ class Job < ApplicationRecord
   validates :mass_tonnes, :quoted_price, numericality: { only_integer: true, greater_than: 0 }
   validates :picked_up_at, presence: true, if: -> { in_transit? || delivered? }
   validates :delivered_at, presence: true, if: :delivered?
+  validates :tariff_rate, numericality: { in: 0..100 }, allow_nil: true
+  validates :tariff_amount, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, presence: { if: :tariff_rate }, allow_nil: true
   validate :delivered_after_pickup
 
   # By date, not id, because older jobs can be added later.
@@ -50,11 +52,16 @@ class Job < ApplicationRecord
     scheduled? || in_transit?
   end
 
-  # What the invoice will list on delivery: the quoted price and the charges added along the way.
+  # The price and the tariff together, which is what the customer agreed to pay.
+  def total_price
+    quoted_price + tariff_amount.to_i
+  end
+
+  # What the invoice will list on delivery: the quoted price, the tariff and the charges added along the way.
   # Anything else, such as a docking wait, is left for a review to find.
   def delivery_lines
     freight = InvoiceLine.new(charge_type: :freight, description: "Freight, #{origin} to #{destination}", amount: quoted_price)
-    [freight, *charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }]
+    [freight, tariff_line, *charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }].compact
   end
 
   def create_delivery_invoice!
@@ -88,6 +95,12 @@ class Job < ApplicationRecord
   end
 
   private
+
+  def tariff_line
+    return unless tariff_amount.to_i.positive?
+
+    InvoiceLine.new(charge_type: :tariff, description: "Tariff, #{destination}, #{Tariff.format_rate(tariff_rate)}", amount: tariff_amount)
+  end
 
   def delivered_after_pickup
     return if delivered_at.blank? || picked_up_at.blank? || delivered_at >= picked_up_at

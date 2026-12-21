@@ -56,19 +56,44 @@ class Booking < ApplicationRecord
     quoted_price.present? && quoted_price != before
   end
 
-  # Creates the job. Returns :booked, :invalid or :closed.
-  # The lock stops a double click from booking two jobs.
-  def book
+  # Creates the job, with the tariff fixed at today's rate. Returns :booked, :invalid, :closed or
+  # :tariff_changed. seen_tariff is the tariff_key the manager saw, so a rate that changed in the
+  # meantime is never booked unseen. The lock stops a double click from booking two jobs.
+  def book(seen_tariff: tariff_key)
     transaction do
       next :closed unless self.class.lock.find(id).open?
       next :invalid unless valid?(:book)
+      next :tariff_changed if seen_tariff != tariff_key
 
+      rate = tariff_rate
       job = Job.create!(
-        reference: Job.next_reference, customer:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:
+        reference: Job.next_reference, customer:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
+        tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate)
       )
       update!(job:, status: :booked)
       :booked
     end
+  end
+
+  # The rate the destination charges today, or nil.
+  def tariff_rate
+    Tariff.rate_for(destination) if destination
+  end
+
+  def tariff_amount
+    rate = tariff_rate
+    Tariff.amount(quoted_price, rate) if rate && quoted_price
+  end
+
+  # A different rate coming in after today but before the promised time. The job won't pay it.
+  def tariff_change
+    change = Tariff.change_before(destination, promised_at) if destination && promised_at
+    change if change && (change.rate.positive? ? change.rate : nil) != tariff_rate
+  end
+
+  # What the form tells the manager about the tariff, to compare when they book.
+  def tariff_key
+    tariff_rate&.to_s("F") || "none"
   end
 
   def suggested_price

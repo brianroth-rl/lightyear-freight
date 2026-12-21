@@ -46,7 +46,7 @@ class RuleChecks
   def missing_invoices
     Job.delivered.where.missing(:invoice).map do |job|
       Finding.new(
-        job_id: job.id, kind: "missing_invoice", amount: job.quoted_price, arose_at: job.delivered_at,
+        job_id: job.id, kind: "missing_invoice", amount: job.total_price, arose_at: job.delivered_at,
         evidence: "Delivered on #{date(job.delivered_at)}, but never invoiced. The amount is the quoted price."
       )
     end

@@ -2,7 +2,7 @@
 <%# The invoice, or what will be on it so far. %>
 <% invoice = job.invoice %>
 <% lines = invoice ? invoice.lines.sort_by(&:id) : job.delivery_lines %>
-<% freight, additional = lines.partition(&:freight?) %>
+<% freight, additional = lines.partition { |line| line.freight? || line.tariff? } %>
 <% shown = invoice || job.in_progress? ? freight + additional : additional %>
 <section id="invoice" class="card border border-base-300 bg-base-100">
   <div class="card-body">

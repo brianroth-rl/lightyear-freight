@@ -39,7 +39,7 @@ class Invoice < ApplicationRecord
   def add_charge(line)
     with_lock do
       next :paid if paid?
-      next :invalid unless line.save
+      next :invalid unless line.save(context: :by_hand)
 
       job.notes.create!(source: :system_note, author_name: "System", body: charge_note(line))
       :added

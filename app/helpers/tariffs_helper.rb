@@ -1,7 +1,12 @@
 module TariffsHelper
   # Up to 2 decimal places, such as 7.25%.
   def tariff_rate(tariff)
-    "#{number_with_precision(tariff.rate, precision: 2, strip_insignificant_zeros: true)}%"
+    Tariff.format_rate(tariff.rate)
+  end
+
+  # What a job's tariff was fixed at when it was booked.
+  def job_tariff(job)
+    job.tariff_rate ? safe_join([credits(job.tariff_amount), " at ", Tariff.format_rate(job.tariff_rate)]) : "None"
   end
 
   def current_tariff(destination)

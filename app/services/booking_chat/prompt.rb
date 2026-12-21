@@ -14,9 +14,24 @@ module BookingChat
       {
         customer: customer && { id: customer.id, name: customer.name }, cargo: booking.cargo, weight_metric_tons: booking.mass_tonnes,
         origin: booking.origin, destination: booking.destination, promised_at: booking.promised_at&.strftime("%Y-%m-%d %H:%M"),
-        pilot: pilot && { id: pilot.id, name: pilot.name }, price_credits: booking.quoted_price,
+        pilot: pilot && { id: pilot.id, name: pilot.name }, price_credits: booking.quoted_price, tariff: tariff_facts(booking),
         set_by_hand: booking.hand_set.to_a.map { |field| UpdateBooking::NAMES.fetch(field) }
       }
+    end
+
+    # Worked out here, so Claude never has to.
+    def self.tariff_facts(booking)
+      return if booking.destination.nil?
+
+      rate = booking.tariff_rate
+      return "none" if rate.nil?
+
+      amount = booking.tariff_amount
+      change = booking.tariff_change
+      {
+        rate_percent: rate.to_f, tariff_credits: amount, price_with_tariff_credits: amount && (booking.quoted_price + amount),
+        changes_before_promised_time: change && { rate_percent: change.rate.to_f, starts_on: change.starts_on.iso8601 }
+      }.compact
     end
 
     def initialize(booking)

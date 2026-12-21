@@ -34,7 +34,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
 | Destination | A system we deliver to: name, region, and details such as terrain and main port. Jobs match it by name |
 | Tariff | What a destination charges on deliveries: a rate and the day it starts. See [TARIFF_SPEC.md](TARIFF_SPEC.md) |
-| Job | Customer, pilot, origin, destination, cargo, mass, quoted price, promised and actual times, status |
+| Job | Customer, pilot, origin, destination, cargo, mass, quoted price, tariff rate and amount fixed at booking, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |

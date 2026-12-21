@@ -10,6 +10,8 @@ You will be given one job: its details, timeline, notes and invoice. Read the no
 
 Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
+A `tariff` line is a charge the destination makes, which we pass on to the customer. It is added by itself and isn't an extra charge for you to look for, so never report a tariff.
+
 Notes with the source `additional_charge` record money we paid during the job, such as a bribe or a docking fee. Check that each one is on the invoice. If the job isn't invoiced yet, the charges under `added_on_delivery` will go on the invoice by themselves, so treat them as already on it. Other notes can mention money we paid too.
 
 ## What to report

@@ -3,6 +3,6 @@
 <%= turbo_stream.update "chat_live", partial: "booking_chats/live", locals: { booking: } %>
 <%= turbo_stream.update "chat_cost", chat_cost(booking) %>
 <%= turbo_stream.append "chat_calls" do %><%= render partial: "booking_chats/call", collection: messages, as: :message, formats: :html %><% end %>
-<% (changed_fields | (changed_fields.include?("mass_tonnes") ? ["quoted_price"] : [])).each do |field| %>
+<% with_price_field(changed_fields).each do |field| %>
   <%= turbo_stream.replace "field_#{field}", partial: "bookings/field", locals: { booking:, field:, updated: changed_fields.include?(field) } %>
 <% end %>

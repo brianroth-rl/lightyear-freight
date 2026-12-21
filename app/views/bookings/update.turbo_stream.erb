@@ -1,7 +1,7 @@
 <%# The reply when one field was changed by hand: that field's own notes, and anything else it changed. %>
 <%= turbo_stream.update "booking_errors", partial: "bookings/errors", locals: { booking: @booking } %>
 <% if @booking.errors.none? %>
-  <% ((@sent | @changed_fields) | (@sent.include?("mass_tonnes") ? ["quoted_price"] : [])).each do |field| %>
+  <% with_price_field(@sent | @changed_fields).each do |field| %>
     <%= turbo_stream.replace "field_#{field}", partial: "bookings/field",
                              locals: { booking: @booking, field:, updated: @sent.exclude?(field) && @changed_fields.include?(field) } %>
   <% end %>

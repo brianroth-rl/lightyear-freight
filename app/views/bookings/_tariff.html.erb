@@ -1,0 +1,27 @@
+<%# locals: (booking:) %>
+<%# What the customer pays on top of the price. Shown with the price, and updated with it. %>
+<%= hidden_field_tag :seen_tariff, booking.tariff_key, id: nil %>
+<% if booking.destination %>
+  <% rate = booking.tariff_rate %>
+  <% change = booking.tariff_change %>
+  <div id="booking_tariff" class="mt-3 space-y-2 rounded-box bg-base-200 p-3 text-sm">
+    <% if rate.nil? %>
+      <p>No tariff to <%= booking.destination %>.</p>
+    <% elsif booking.quoted_price %>
+      <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+        <dt>Freight price</dt><dd class="text-right"><%= credits(booking.quoted_price) %></dd>
+        <dt>Tariff to <%= booking.destination %>, <%= Tariff.format_rate(rate) %></dt><dd class="text-right"><%= credits(booking.tariff_amount) %></dd>
+        <dt class="border-t border-base-300 pt-1 font-semibold">The customer pays</dt>
+        <dd class="border-t border-base-300 pt-1 text-right font-semibold"><%= credits(booking.quoted_price + booking.tariff_amount) %></dd>
+      </dl>
+    <% else %>
+      <p><%= booking.destination %> charges a <%= Tariff.format_rate(rate) %> tariff on the price.</p>
+    <% end %>
+    <% if change %>
+      <p class="text-warning">
+        <%= change.rate.zero? ? "The tariff ends" : "A rate of #{Tariff.format_rate(change.rate)} starts" %> on <%= short_date(change.starts_on) %>,
+        before the promised time. This job keeps today's rate, because rates are fixed when a job is booked.
+      </p>
+    <% end %>
+  </div>
+<% end %>

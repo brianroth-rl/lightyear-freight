@@ -1,4 +1,11 @@
 module BookingsHelper
+  # What the price field says about the price and tariff depends on these too.
+  PRICE_DEPENDS_ON = %w[mass_tonnes destination promised_at].freeze
+
+  def with_price_field(fields)
+    fields.intersect?(PRICE_DEPENDS_ON) ? fields | ["quoted_price"] : fields
+  end
+
   # Such as "Socks for The Left Sock Foundation, Ryloth → ?"
   def booking_summary(booking)
     "#{booking.cargo || 'Cargo to be decided'} for #{booking.customer&.name || 'a customer to be decided'}, " \
