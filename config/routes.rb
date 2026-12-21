@@ -26,6 +26,7 @@ Rails.application.routes.draw do
     resources :reviews, only: :create
   end
   resources :reviews, only: :show
+  resource :automatic_reviews, only: %i[show update]
   resources :invoices, only: %i[show update] do
     resources :lines, only: :create, controller: "invoice_lines"
   end

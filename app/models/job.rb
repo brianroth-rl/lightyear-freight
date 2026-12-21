@@ -5,6 +5,7 @@ class Job < ApplicationRecord
   has_many :notes, dependent: :destroy
   has_many :charges, class_name: "JobCharge", dependent: :destroy
   has_many :issues, dependent: :destroy
+  has_one :auto_review, dependent: :destroy
   has_many :reviews, dependent: :destroy
   has_one :invoice, dependent: :destroy
   has_one :booking, dependent: :destroy

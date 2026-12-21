@@ -42,6 +42,8 @@ The only user is the operations manager, who starts the day asking "What needs m
 | BookingMessage | One message in a booking's chat with Claude: what was sent or came back, tokens and cost |
 | JobCharge | Something we paid while a job was in progress, such as a bribe or a docking fee |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
+| AutoReview | The review a job gets by itself after delivery: when it is due, and what came of it |
+| AutoReviewSetting | Whether automatic reviews are on, and the daily limit. Only one |
 | RuleRun | One run of the rules: when, what started it, how many issues opened and how many resolved |
 | Review | One run of Claude on one job: prompt version, model, request, response, tokens, cost, status, error |
 
@@ -130,6 +132,12 @@ most one issue per charge type, so a second missed docking wait on the same job 
 
 The prompt version is worked out from the prompt and fee rules, so it changes by itself when they do.
 
+**Automatic reviews** do the same an hour after a job is delivered, which leaves time for late notes. They are
+off until the manager switches them on, and only cover jobs delivered while they are on. When the hour is up,
+Ruby skips the review if they have been switched off, the job has already been reviewed since it was delivered, there are no notes, or
+the day's limit has been reached. The page says which. The limit counts automatic reviews started since midnight
+UTC, allowing 2 cents for one whose cost isn't known. One unusually long review could still go slightly over it.
+
 **Behind-the-scenes panel:** exact prompt, a summary of Claude's reasoning, raw response, model, tokens, cost and time taken.
 
 **Limits:** Claude only reads what we send it. It cannot change records or contact anyone.
@@ -197,7 +205,7 @@ We stop after each stage so it can be tried and read.
 
 ## Later, not now
 
-Late-job causes, customers at risk, repeat causes, automatic reviews, and "ask about the business".
+Late-job causes, customers at risk, repeat causes, and "ask about the business".
 
 The next feature, which looks for patterns in two years of history, is in [PRICING_SPEC.md](PRICING_SPEC.md).
 Booking a job by chatting with Claude is in [BOOKING_SPEC.md](BOOKING_SPEC.md).

@@ -14,6 +14,7 @@ class JobStepsController < ApplicationController
     if @step.save
       # Picking up, delivering and cancelling can all change what the rules find.
       RuleChecksJob.perform_later("change") if @job.saved_change_to_status?
+      AutoReview.schedule(@job) if @step.name == "deliver"
       flash[:invoice_number] = @job.invoice&.number
       redirect_to job_path(@job), notice: notice_for(@step)
     else

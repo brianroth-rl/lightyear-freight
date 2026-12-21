@@ -17,6 +17,11 @@ FactoryBot.define do
     region { "Outer Rim" }
   end
 
+  factory :auto_review do
+    job factory: %i[job delivered]
+    due_at { Time.current }
+  end
+
   factory :tariff do
     destination
     rate { 5 }

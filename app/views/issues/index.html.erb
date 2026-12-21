@@ -9,6 +9,7 @@
       <% else %>
         <p>They run every hour, and after a pickup, delivery, cancellation or payment.</p>
       <% end %>
+      <p><%= link_to "Automatic reviews", automatic_reviews_path, class: "link" %> by Claude are <%= AutoReviewSetting.current.enabled? ? "on" : "off" %>.</p>
     </div>
     <%= button_to "Run rules", rule_runs_path, class: "btn btn-primary" %>
   </div>

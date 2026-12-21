@@ -30,6 +30,9 @@ The instructions Claude gets are in `app/prompts/find_unbilled_charges.md.erb`, 
 `app/services/fee_schedule.rb`, and the model is set in `config/initializers/claude.rb`. Restart the
 containers after changing the rules or the model: `docker compose restart app sidekiq-worker`.
 
+Claude can also review each job an hour after it is delivered. This is off until you switch it on, with a daily
+spending limit, at http://localhost:3001/automatic_reviews. It needs the `sidekiq-worker` container to be running.
+
 ### Scoring Claude
 
 ```

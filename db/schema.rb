@@ -10,7 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_000001) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_000002) do
+  create_table "auto_review_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.boolean "enabled", default: false, null: false
+    t.decimal "daily_limit_usd", precision: 6, scale: 2, default: "0.25", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "auto_reviews", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "review_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "due_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_id"], name: "index_auto_reviews_on_job_id", unique: true
+    t.index ["review_id"], name: "index_auto_reviews_on_review_id"
+  end
+
   create_table "booking_messages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "booking_id", null: false
     t.integer "role", null: false
@@ -290,6 +308,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_000001) do
     t.index ["destination_id", "starts_on"], name: "index_tariffs_on_destination_id_and_starts_on", unique: true
   end
 
+  add_foreign_key "auto_reviews", "jobs"
+  add_foreign_key "auto_reviews", "reviews"
   add_foreign_key "booking_messages", "bookings"
   add_foreign_key "bookings", "customers"
   add_foreign_key "bookings", "jobs"
