@@ -19,6 +19,7 @@ Rails.application.routes.draw do
   end
   resources :jobs, only: %i[index show] do
     resources :notes, only: :create
+    resource :pilot, only: %i[edit update], controller: "job_pilots"
     resources :charges, only: :create, controller: "job_charges"
     resources :steps, only: %i[new create], controller: "job_steps"
     resources :reviews, only: :create

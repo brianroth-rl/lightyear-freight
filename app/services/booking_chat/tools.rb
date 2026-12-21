@@ -22,7 +22,8 @@ module BookingChat
            { search: { type: "string" } }),
       tool("past_jobs", "A customer's latest jobs: cargo, weight, route, price, and whether each was late.",
            { customer_id: { type: "integer" } }),
-      tool("pilots", "The pilots who can fly now, the most available first, with ship, license and how many jobs each has in progress."),
+      tool("pilots", "Our active pilots, the most available first, with ship, license, how many jobs each has in progress, " \
+                     "and whether they are flying one of them now."),
       tool("suggest_price", "Our suggested price for a weight, based on past jobs.", { weight_metric_tons: { type: "integer" } }),
       tool("update_booking",
            "Fills in the booking form, except the price. Send everything you know in one call, and leave out fields you aren't changing. " \
@@ -100,10 +101,14 @@ module BookingChat
     # The fewest jobs in progress first, then whoever's last job is due soonest. Claude tends to pick from the top.
     def pilots
       in_progress = Job.where(status: %i[scheduled in_transit]).group(:pilot_id).count
+      flying = Job.in_transit.distinct.pluck(:pilot_id)
       last_due = Job.where.not(status: :cancelled).group(:pilot_id).maximum(:promised_at)
       available = Pilot.active.sort_by { |pilot| [in_progress.fetch(pilot.id, 0), last_due[pilot.id].to_i, pilot.name] }
       available.map do |pilot|
-        { id: pilot.id, name: pilot.name, ship: pilot.ship_name, license: pilot.licence, jobs_in_progress: in_progress.fetch(pilot.id, 0) }
+        {
+          id: pilot.id, name: pilot.name, ship: pilot.ship_name, license: pilot.licence,
+          jobs_in_progress: in_progress.fetch(pilot.id, 0), flying_now: flying.include?(pilot.id)
+        }
       end
     end
 

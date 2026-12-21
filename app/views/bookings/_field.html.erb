@@ -28,7 +28,7 @@
       <%= form.datetime_local_field field, include_seconds: false, class: "input w-full" %>
     <% when "pilot_id" %>
       <%= form.label field, "Pilot", class: "label mb-1" %>
-      <%= form.select field, pilot_choices(booking), { include_blank: "Choose a pilot" }, class: "select w-full" %>
+      <%= form.select field, pilot_choices(Pilot.active.or(Pilot.where(id: booking.pilot_id))), { include_blank: "Choose a pilot" }, class: "select w-full" %>
     <% when "quoted_price" %>
       <%= form.label field, "Price, in credits", class: "label mb-1" %>
       <%= form.number_field field, min: 1, max: 10_000_000, step: 1, class: "input w-full" %>

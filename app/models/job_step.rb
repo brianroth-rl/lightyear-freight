@@ -20,6 +20,7 @@ class JobStep
 
   validates :occurred_at, presence: true
   validate :step_still_applies, :time_makes_sense, :note_is_usable
+  validate :pilot_is_free, if: -> { name == "pick_up" }
 
   # Error messages start with this instead of "Occurred at".
   def self.human_attribute_name(attribute, options = {})
@@ -55,9 +56,11 @@ class JobStep
     self.class.available_for(job).include?(name)
   end
 
-  # Locks the job, so a double click can't record the same step twice.
+  # Locks the job, so a double click can't record the same step twice. A pickup locks the pilot too,
+  # so two of their jobs can't be picked up at the same moment.
   def save
     job.with_lock do
+      Pilot.lock.find(job.pilot_id) if name == "pick_up"
       next false unless valid?
 
       job.update!(job_changes)
@@ -103,6 +106,22 @@ class JobStep
     return if previous.nil? || occurred_at >= previous.change(sec: 0)
 
     errors.add(:occurred_at, "can't be before the last thing on the timeline (#{previous.strftime('%-d %b %Y, %H:%M')})")
+  end
+
+  # A pilot has one ship, so they carry one job at a time. That includes the past: a pickup can't be
+  # recorded for a time when they were still delivering something else.
+  def pilot_is_free
+    carrying = job.pilot_carrying
+    if carrying.any?
+      errors.add(:base, "#{job.pilot.name} is already carrying #{carrying.map(&:reference).to_sentence}")
+    elsif occurred_at && (previous = last_delivery) && previous.delivered_at.change(sec: 0) > occurred_at
+      errors.add(:occurred_at, "can't be before #{job.pilot.name} delivered #{previous.reference} " \
+                               "(#{previous.delivered_at.strftime('%-d %b %Y, %H:%M')})")
+    end
+  end
+
+  def last_delivery
+    Job.delivered.where(pilot_id: job.pilot_id).where.not(id: job.id).order(:delivered_at).last
   end
 
   def note_is_usable

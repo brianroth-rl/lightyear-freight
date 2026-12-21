@@ -63,7 +63,7 @@ Claude can only use these tools. All but the last only read.
 |---|---|
 | `find_customers` | Customers matching a name or contact, with home system, outstanding balance and past due amount |
 | `past_jobs` | A customer's recent jobs: cargo, weight, route, price and whether each was late |
-| `pilots` | Active pilots, with ship, license and number of jobs in progress. Fewest jobs first, then whoever's last job is due soonest |
+| `pilots` | Active pilots, with ship, license, number of jobs in progress and whether they are flying now. Fewest jobs first, then whoever's last job is due soonest |
 | `suggest_price` | Ruby's suggested price for a weight, and how it was reached |
 | `update_booking` | Fills in or clears fields on this booking, and returns any problems Ruby found |
 | `set_price` | Sets the price to an amount the manager gave in the chat |
@@ -79,7 +79,8 @@ manager asks in the chat.
 - Cargo is required. Weight is a whole number of metric tons, at least 1. Over 400, the heaviest load so far,
   the page shows a warning but allows it.
 - The promised time must be in the future. If no time of day is given, it is 17:00. Times are UTC.
-- The pilot must be active. Nothing stops a pilot having several jobs, so workload is shown, not enforced.
+- The pilot must be active. They can have several jobs scheduled but carry one at a time, which is
+  checked at pickup, not when booking. Workload is shown, not enforced.
 - Licenses are for judgment: Claude takes them into account, and Ruby doesn't enforce them. Licenses and ships
   have no weight limits, so Claude goes by workload and the kind of cargo.
 - The price is a whole number of credits. It starts as the suggestion, and the manager can change it.

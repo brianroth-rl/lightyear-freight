@@ -78,6 +78,28 @@ RSpec.describe JobStep do
     expect(job.events.count).to eq(1)
   end
 
+  it "lets a pilot carry one job at a time", :aggregate_failures do
+    other = create(:job, :in_transit, reference: "LF-90", pilot: job.pilot)
+    create(:job, pilot: job.pilot)
+    expect(take("pick_up").errors.full_messages).to eq(["#{job.pilot.name} is already carrying LF-90"])
+    expect(job.reload).to be_scheduled
+    expect(job.events).to be_empty
+
+    other.update!(status: :delivered, picked_up_at: Time.utc(2026, 11, 30), delivered_at: Time.utc(2026, 12, 1, 10, 30, 40))
+    expect(take("pick_up", at: Time.utc(2026, 12, 1, 10, 29)).errors.full_messages)
+      .to eq(["The time can't be before #{job.pilot.name} delivered LF-90 (1 Dec 2026, 10:30)"])
+    expect(take("pick_up", at: Time.utc(2026, 12, 1, 10, 30)).errors).to be_empty
+    expect(job.reload).to be_in_transit
+  end
+
+  it "doesn't hold up other pilots, or jobs already on their way", :aggregate_failures do
+    create(:job, :in_transit)
+    expect(take("pick_up", at: 3.hours.ago).errors).to be_empty
+    create(:job, :in_transit, pilot: job.pilot)
+    expect(take("arrive", at: 2.hours.ago).errors).to be_empty
+    expect(take("deliver", at: 1.hour.ago).errors).to be_empty
+  end
+
   it "won't take the same step twice from two open pages", :aggregate_failures do
     first, second = Array.new(2) { described_class.new(Job.find(job.id), "pick_up") }
 

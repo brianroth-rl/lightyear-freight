@@ -6,7 +6,7 @@ module Seeds
     JOB_COUNT = 185
 
     DELIVERED_THROUGH = 157
-    IN_TRANSIT_THROUGH = 172
+    IN_TRANSIT_THROUGH = 165
     FIRST_PICKUP_DAYS_AGO = 125
     LAST_DELIVERED_PICKUP_DAYS_AGO = 14
 
@@ -113,7 +113,10 @@ module Seeds
       job.promised_at = at(pickup_on + random.rand(4..7), 18)
     end
 
+    # A pilot carries one job at a time, so each of these goes to somebody who isn't flying yet.
     def send_off(job, overdue:)
+      job.pilot = pick(@pilots - flying)
+      flying << job.pilot
       picked_up_at = at(today - random.rand(3..4), random.rand(6..16))
       job.update!(
         status: :in_transit,
@@ -121,6 +124,10 @@ module Seeds
         promised_at: at(overdue ? today - 1 : today + random.rand(1..4), 18)
       )
       add_event(job, :picked_up, "Loaded at #{job.origin}", picked_up_at)
+    end
+
+    def flying
+      @flying ||= []
     end
 
     def deliver(job, pickup_on, scenario, invoiced:)

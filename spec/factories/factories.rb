@@ -26,7 +26,8 @@ FactoryBot.define do
   factory :job do
     customer
     pilot
-    sequence(:reference) { |n| "LF-#{n}" }
+    # Starts at 200 to stay clear of the low numbers that tests choose themselves.
+    sequence(:reference, 200) { |n| "LF-#{n}" }
     origin { "Vega" }
     destination { "Sirius B" }
     cargo { "Moon cheese" }
@@ -81,7 +82,7 @@ FactoryBot.define do
 
   factory :invoice do
     job factory: %i[job delivered]
-    sequence(:number) { |n| "INV-#{n}" }
+    sequence(:number, 200) { |n| "INV-#{n}" }
     issued_on { Date.current }
     due_on { 30.days.from_now.to_date }
   end

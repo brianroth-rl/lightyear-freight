@@ -15,7 +15,7 @@ RSpec.describe "Job steps" do
       Nokogiri::HTML(response.body).css("nav[aria-label='Next steps'] a").map(&:text)
     end
 
-    expect(buttons.call(job)).to eq(["Pick up", "Cancel job"])
+    expect(buttons.call(job)).to eq(["Pick up", "Cancel job", "Change pilot"])
     expect(buttons.call(create(:job, :in_transit))).to eq(["Arrive", "Report a delay"])
     expect(buttons.call(create(:job, :delivered))).to be_empty
     expect(buttons.call(create(:job, status: :cancelled))).to be_empty

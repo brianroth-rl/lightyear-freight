@@ -43,6 +43,12 @@ RSpec.describe Seeds::Generator do
       expect(Job.distinct.count(:origin)).to be <= 12
     end
 
+    it "gives each pilot one job in transit at most, and leaves somebody free", :aggregate_failures do
+      expect(Job.in_transit.group(:pilot_id).count.values).to all(eq(1))
+      expect(Job.in_transit.count).to eq(8)
+      expect(Job.scheduled.count).to be > 10
+    end
+
     it "gives every customer details of their own, from before their first job", :aggregate_failures do
       details = %w[industry about contact_role phone address employees customer_since]
       Customer.includes(:jobs).find_each do |customer|

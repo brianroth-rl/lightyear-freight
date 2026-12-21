@@ -9,10 +9,22 @@
     <%= @job.cargo %> for <%= link_to @job.customer.name, customer_path(@job.customer), class: "link" %>
   </p>
   <% steps = JobStep.available_for(@job) %>
+  <% carrying = @job.scheduled? ? @job.pilot_carrying : [] %>
+  <% if carrying.any? %>
+    <% steps -= ["pick_up"] %>
+    <p id="pilot-busy" class="alert alert-warning alert-soft mt-4 block">
+      <%= @job.pilot.name %> can't pick this up yet, because they're already carrying
+      <%= to_sentence(carrying.map { |job| link_to(job.reference, job_path(job), class: "link") }) %>.
+      Wait until <%= carrying.one? ? "that's" : "those are" %> delivered, or change the pilot.
+    </p>
+  <% end %>
   <% if steps.any? %>
     <nav class="mt-4 flex flex-wrap gap-3" aria-label="Next steps">
       <% steps.each_with_index do |name, index| %>
-        <%= link_to JobStep::STEPS.fetch(name).label, new_job_step_path(@job, name:), class: "btn #{index.zero? ? "btn-primary" : "btn-outline"}" %>
+        <%= link_to JobStep::STEPS.fetch(name).label, new_job_step_path(@job, name:), class: "btn #{index.zero? && carrying.none? ? "btn-primary" : "btn-outline"}" %>
+      <% end %>
+      <% if @job.scheduled? %>
+        <%= link_to "Change pilot", edit_job_pilot_path(@job), class: "btn #{carrying.any? ? "btn-primary order-first" : "btn-outline"}" %>
       <% end %>
     </nav>
   <% end %>

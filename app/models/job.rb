@@ -52,6 +52,26 @@ class Job < ApplicationRecord
     scheduled? || in_transit?
   end
 
+  # The other jobs this job's pilot has in transit. A pilot carries one at a time, but jobs picked
+  # up before that rule can overlap.
+  def pilot_carrying
+    Job.in_transit.where(pilot_id:).where.not(id:).order(:picked_up_at, :id).to_a
+  end
+
+  # Gives a scheduled job to another pilot, with a note saying so. Returns :changed, :invalid or :started.
+  # The lock stops the pilot being changed while the job is being picked up.
+  def change_pilot(new_pilot)
+    with_lock do
+      next :started unless scheduled?
+      next :invalid if new_pilot.nil? || !new_pilot.active? || new_pilot == pilot
+
+      body = "Pilot changed from #{pilot.name} to #{new_pilot.name}"
+      update!(pilot: new_pilot)
+      notes.create!(source: :system_note, author_name: "System", body:)
+      :changed
+    end
+  end
+
   # The price and the tariff together, which is what the customer agreed to pay.
   def total_price
     quoted_price + tariff_amount.to_i

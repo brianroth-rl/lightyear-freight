@@ -18,7 +18,9 @@ RSpec.describe BookingChat::Tools do
     expect(run("find_customers", search: "100%")).to eq("matches" => [], "every_customer" => [{ "id" => customer.id, "name" => customer.name }])
     expect(run("past_jobs", customer_id: customer.id).sole).to include("origin" => "Naboo", "price_credits" => 1_400, "late" => true)
     create(:pilot, status: :grounded)
-    expect(run("pilots").sole).to include("name" => "Ric Olie", "license" => "Light freight", "jobs_in_progress" => 1)
+    expect(run("pilots").sole).to include("name" => "Ric Olie", "license" => "Light freight", "jobs_in_progress" => 1, "flying_now" => false)
+    create(:job, :in_transit, pilot:)
+    expect(run("pilots").sole).to include("jobs_in_progress" => 2, "flying_now" => true)
     expect(run("suggest_price", weight_metric_tons: 40)).to include("suggested_credits" => 1_400)
   end
 

@@ -85,6 +85,10 @@ can't be in the future or before the last thing on the timeline, and can save a 
 | Dock | After arriving | Adds to the timeline; can be skipped | Optional |
 | Deliver | After arriving | Marks the job delivered and creates its invoice | Optional |
 
+A pilot carries one job at a time, so a job can't be picked up while its pilot has another in transit, or at a
+time when they were still delivering one. They can have any number scheduled. While a job is scheduled its
+pilot can be changed, which puts a note on the job.
+
 Steps can't be undone. The invoice is issued the day the step is saved, and is due after the
 customer's payment terms. It covers the quoted price and any additional charges; finding anything else is
 what Review is for.

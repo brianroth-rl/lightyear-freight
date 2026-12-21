@@ -3,8 +3,8 @@ class Note < ApplicationRecord
 
   enum :source, { pilot: 0, dispatcher: 1, customer_call: 2, system_note: 3, additional_charge: 4 }, validate: true
 
-  # Notes that Claude may read. A system note says what we did to an invoice, not what happened on
-  # the job, so it is left out. An additional charge did happen on the job, so it stays in.
+  # Notes that Claude may read. A system note says what we changed, such as an invoice or the pilot,
+  # not what happened on the job, so it is left out. An additional charge did happen on the job, so it stays in.
   scope :written, -> { where.not(source: :system_note) }
 
   # The kinds that people write. The app writes the others itself.

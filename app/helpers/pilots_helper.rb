@@ -1,4 +1,16 @@
 module PilotsHelper
+  # Pilots for a dropdown, with what helps to choose between them.
+  # Such as "Ric Olie: Light freight, flying now, 2 scheduled".
+  def pilot_choices(pilots)
+    flying = Job.in_transit.group(:pilot_id).count
+    scheduled = Job.scheduled.group(:pilot_id).count
+    pilots.order(:name).map do |pilot|
+      waiting = scheduled[pilot.id]
+      facts = [pilot.licence, flying[pilot.id] ? "flying now" : "not flying", ("#{waiting} scheduled" if waiting)]
+      ["#{pilot.name}: #{facts.compact_blank.join(', ')}", pilot.id]
+    end
+  end
+
   PILOT_STATUS_BADGES = { "active" => "badge-success", "on_leave" => "badge-info", "grounded" => "badge-error" }.freeze
 
   def pilot_status_badge(pilot)

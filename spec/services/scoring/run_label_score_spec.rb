@@ -1,4 +1,5 @@
 require "rails_helper"
+require Rails.root.join("db/seeds/history")
 
 RSpec.describe Scoring::RunLabelScore do
   before do
