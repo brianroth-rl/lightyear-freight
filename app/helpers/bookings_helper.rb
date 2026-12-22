@@ -2,11 +2,11 @@ module BookingsHelper
   # What the price field says about the price and tariff depends on these too.
   PRICE_DEPENDS_ON = %w[mass_tonnes destination promised_at].freeze
 
+  TRIP_DEPENDS_ON = %w[origin destination promised_at].freeze
+
   # Adds the fields whose notes have to be shown again when these change.
   def with_dependent_fields(fields)
-    fields |= ["destination"] if fields.include?("origin")
-    fields |= ["quoted_price"] if fields.intersect?(PRICE_DEPENDS_ON)
-    fields
+    fields.intersect?(PRICE_DEPENDS_ON) ? fields | ["quoted_price"] : fields
   end
 
   # Such as "Socks for The Left Sock Foundation, Ryloth → ?"

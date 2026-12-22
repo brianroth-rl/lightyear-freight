@@ -1,10 +1,13 @@
 # Finds jobs that aren't late yet but probably will be, while there is still time to do something.
 #
-# The cutoffs come from replaying 1,157 past deliveries in December 2026. All 21 jobs picked up with less than
-# 3 days to go were late, and so were all 36 that hadn't arrived with 12 hours to go. Trip times barely depend on the
-# route, and jobs that were merely taking longer than usual weren't late, so neither is used.
+# A job needs the travel time that was fixed when it was booked. Jobs booked before we kept that need 3 days.
+#
+# The 3 days and the 12 hours come from replaying 1,157 past deliveries in December 2026. All 21 jobs picked up with
+# less than 3 days to go were late, and so were all 36 that hadn't arrived with 12 hours to go. Jobs that were merely
+# taking longer than usual weren't late, so that isn't used.
 class AtRiskJobs
-  TRIP_NEEDS = 3.days
+  OLDER_TRIPS_NEED = 72
+  TRIP = "INTERVAL COALESCE(jobs.travel_hours, #{OLDER_TRIPS_NEED}) HOUR".freeze
   ARRIVE_BEFORE = 12.hours
 
   # Returns each job with the reason it is at risk.
@@ -15,24 +18,28 @@ class AtRiskJobs
   private
 
   def not_picked_up
-    Job.scheduled.where(promised_at: Time.current...TRIP_NEEDS.from_now).includes(:pilot)
+    Job.scheduled.where(promised_at: Time.current..).where("jobs.promised_at < ? + #{TRIP}", Time.current).includes(:pilot)
   end
 
   def not_arrived
     due = Job.in_transit.where(promised_at: Time.current..).where.not(id: JobEvent.arrived.select(:job_id))
-    due.where(promised_at: ...ARRIVE_BEFORE.from_now).or(due.where("jobs.promised_at < jobs.picked_up_at + INTERVAL ? SECOND", TRIP_NEEDS.to_i))
+    due.where(promised_at: ...ARRIVE_BEFORE.from_now).or(due.where("jobs.promised_at < jobs.picked_up_at + #{TRIP}"))
   end
 
   def not_picked_up_reason(job)
     carrying = job.pilot_carrying.map(&:reference)
     busy = " #{job.pilot.name} is still flying #{carrying.to_sentence}." if carrying.any?
-    "#{promised(job)}, less than 3 days away, and not picked up yet.#{busy}"
+    return "#{promised(job)}, less than 3 days away, and not picked up yet.#{busy}" if job.travel_hours.nil?
+
+    "#{promised(job)}, but the trip takes about #{StarMap.days(job.travel_hours)}, and it hasn't been picked up yet.#{busy}"
   end
 
   def not_arrived_reason(job)
     return "#{promised(job)}, less than 12 hours away, and hasn't arrived." if job.promised_at < ARRIVE_BEFORE.from_now
 
-    "#{promised(job)}, but picked up less than 3 days before that, and hasn't arrived."
+    return "#{promised(job)}, but picked up less than 3 days before that, and hasn't arrived." if job.travel_hours.nil?
+
+    "#{promised(job)}, but picked up too late for a trip of about #{StarMap.days(job.travel_hours)}, and hasn't arrived."
   end
 
   def promised(job)

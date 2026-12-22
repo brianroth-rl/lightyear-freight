@@ -56,7 +56,7 @@ class Booking < ApplicationRecord
     quoted_price.present? && quoted_price != before
   end
 
-  # Creates the job, with the tariff fixed at today's rate, and the distance and route by today's lanes. Returns :booked, :invalid, :closed or
+  # Creates the job, with the tariff fixed at today's rate, and the trip by today's lanes. Returns :booked, :invalid, :closed or
   # :tariff_changed. seen_tariff is the tariff_key the manager saw, so a rate that changed in the
   # meantime is never booked unseen. The lock stops a double click from booking two jobs.
   def book(seen_tariff: tariff_key)
@@ -70,7 +70,7 @@ class Booking < ApplicationRecord
       job = Job.create!(
         reference: Job.next_reference, customer:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
         tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate),
-        distance_light_years: way&.distance, route_stops: way&.stops
+        distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours
       )
       update!(job:, status: :booked)
       :booked
@@ -80,6 +80,16 @@ class Booking < ApplicationRecord
   # The shortest way there by lane, or nil.
   def route(star_map = StarMap.new)
     star_map.route(origin, destination) if origin && destination
+  end
+
+  # When it could be delivered if it were picked up now, or nil. It doesn't allow for a pilot who is still flying.
+  def earliest_delivery(way = route)
+    way.travel_hours.hours.from_now if way
+  end
+
+  def promised_too_soon?(way = route)
+    earliest = earliest_delivery(way)
+    earliest.present? && promised_at.present? && promised_at < earliest
   end
 
   # The rate the destination charges today, or nil.

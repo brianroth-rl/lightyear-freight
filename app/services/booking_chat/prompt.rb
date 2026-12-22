@@ -15,6 +15,7 @@ module BookingChat
         customer: customer && { id: customer.id, name: customer.name }, cargo: booking.cargo, weight_metric_tons: booking.mass_tonnes,
         origin: booking.origin, destination: booking.destination, promised_at: booking.promised_at&.strftime("%Y-%m-%d %H:%M"),
         pilot: pilot && { id: pilot.id, name: pilot.name }, price_credits: booking.quoted_price, tariff: tariff_facts(booking),
+        trip: trip_facts(booking),
         set_by_hand: booking.hand_set.to_a.map { |field| UpdateBooking::NAMES.fetch(field) }
       }
     end
@@ -32,6 +33,16 @@ module BookingChat
         rate_percent: rate.to_f, tariff_credits: amount, price_with_tariff_credits: amount && (booking.quoted_price + amount),
         changes_before_promised_time: change && { rate_percent: change.rate.to_f, starts_on: change.starts_on.iso8601 }
       }.compact
+    end
+
+    def self.trip_facts(booking)
+      route = booking.route or return
+
+      {
+        distance_light_years: route.distance.round(-2), stops: route.stops, travel_days: (route.travel_hours / 24.0).round(1),
+        earliest_delivery_if_picked_up_now: booking.earliest_delivery(route).strftime("%Y-%m-%d %H:%M"),
+        promised_too_soon: booking.promised_too_soon?(route)
+      }
     end
 
     def initialize(booking)

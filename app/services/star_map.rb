@@ -4,7 +4,21 @@ class StarMap
   # The map has no scale of its own. We say the galaxy, 1,480 pixels wide on it, is 100,000 light-years across.
   LIGHT_YEARS_PER_PIXEL = 100_000 / 1_480.0
 
+  # From pickup to delivery: 2 days for loading and unloading, and the flight on top. Every ship flies at the same speed.
+  FIXED_HOURS = 48
+  LIGHT_YEARS_PER_DAY = 25_000
+
+  # Such as "3.6 days"
+  def self.days(hours)
+    number = format("%.1f", hours / 24.0).delete_suffix(".0")
+    "#{number} days"
+  end
+
   Route = Data.define(:stops, :distance) do
+    def travel_hours
+      (FIXED_HOURS + (distance * 24.0 / LIGHT_YEARS_PER_DAY)).round
+    end
+
     # The places on the way, without the two ends.
     def between
       stops[1..-2]

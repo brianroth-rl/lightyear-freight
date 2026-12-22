@@ -5,6 +5,7 @@
   <div class="grid gap-4 sm:grid-cols-2">
     <% Booking::FIELDS.each do |field| %>
       <%= render "bookings/field", booking:, field: %>
+      <% if field == "destination" %><div id="booking_trip" class="empty:hidden sm:col-span-2"><%= render "bookings/trip", booking: %></div><% end %>
     <% end %>
   </div>
   <%# Saving comes first, because pressing Enter in a field clicks the first button. %>

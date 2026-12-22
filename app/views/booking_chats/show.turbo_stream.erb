@@ -6,3 +6,4 @@
 <% Booking::FIELDS.each do |field| %>
   <%= turbo_stream.replace "field_#{field}", partial: "bookings/field", locals: { booking: @booking, field: } %>
 <% end %>
+<%= turbo_stream.update "booking_trip", partial: "bookings/trip", locals: { booking: @booking }, formats: :html %>

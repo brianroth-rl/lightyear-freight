@@ -6,3 +6,4 @@
 <% with_dependent_fields(changed_fields).each do |field| %>
   <%= turbo_stream.replace "field_#{field}", partial: "bookings/field", locals: { booking:, field:, updated: changed_fields.include?(field) } %>
 <% end %>
+<%= turbo_stream.update "booking_trip", partial: "bookings/trip", locals: { booking: }, formats: :html %>

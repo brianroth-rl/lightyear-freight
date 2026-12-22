@@ -41,6 +41,17 @@ RSpec.describe AtRiskJobs do
     expect(reasons).to eq("LF-2" => "Promised for 13 Dec 2026, 10:00, but picked up less than 3 days before that, and hasn't arrived.")
   end
 
+  it "uses a job's own travel time if it has one", :aggregate_failures do
+    create(:job, reference: "LF-1", travel_hours: 60, promised_at: now + 60.hours)
+    create(:job, reference: "LF-2", travel_hours: 152, promised_at: now + 151.hours)
+    create(:job, :in_transit, reference: "LF-3", travel_hours: 60, picked_up_at: now - 1.hour, promised_at: now + 59.hours)
+    create(:job, :in_transit, reference: "LF-4", travel_hours: 60, picked_up_at: now - 1.hour, promised_at: now + 58.hours)
+    expect(reasons).to eq(
+      "LF-2" => "Promised for 16 Dec 2026, 19:00, but the trip takes about 6.3 days, and it hasn't been picked up yet.",
+      "LF-4" => "Promised for 12 Dec 2026, 22:00, but picked up too late for a trip of about 2.5 days, and hasn't arrived."
+    )
+  end
+
   it "becomes a late delivery if nothing changes", :aggregate_failures do
     job = create(:job, promised_at: now + 1.day)
     RuleChecks.new.call

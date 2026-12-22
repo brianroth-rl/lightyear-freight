@@ -52,6 +52,13 @@ RSpec.describe StarMap do
       names.each { |name| expect(map.nearest(name, 100).size).to eq(27), name }
     end
 
+    it "gives the travel times in the spec", :aggregate_failures do
+      { %w[Corellia Coruscant] => "2.5 days", %w[Corellia Naboo] => "3.1 days", %w[Tatooine Kashyyyk] => "3.6 days", %w[Coruscant Lothal] => "4.6 days",
+        %w[Coruscant Exegol] => "4.8 days", %w[Exegol Scarif] => "6.3 days", %w[Exegol Endor] => "7.5 days" }.each do |ends, days|
+        expect(described_class.days(map.route(*ends).travel_hours)).to eq(days), ends.join(" to ")
+      end
+    end
+
     it "gives the distances in the spec", :aggregate_failures do
       expect(map.route("Exegol", "Scarif").stops)
         .to eq(["Exegol", "Ilum", "Jedha", "Jakku", "Corellia", "Naboo", "Christophsis", "Tatooine", "Scarif"])

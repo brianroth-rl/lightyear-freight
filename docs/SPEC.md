@@ -122,7 +122,8 @@ The navigation bar also links to the Sidekiq admin interface.
 
 - Job delivered late, if it was promised in the last 4 months, or undelivered past its promised time
 - Job at risk: not picked up with less than 3 days until its promised time, picked up with less than 3 days to go
-  and not arrived, or not arrived with less than 12 hours to go. The cutoffs come from replaying past deliveries. The
+  and not arrived, or not arrived with less than 12 hours to go. Jobs booked since travel times were added use their
+  own travel time instead of the 3 days, as described in [DISTANCE_SPEC.md](DISTANCE_SPEC.md). The cutoffs come from replaying past deliveries. The
   warning is resolved when the job is picked up in time or arrives, or once it is late, which is its own issue
 - Invoice past its payment terms
 - Delivered job with no invoice

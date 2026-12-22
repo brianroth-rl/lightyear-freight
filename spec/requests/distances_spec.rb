@@ -20,7 +20,7 @@ RSpec.describe "Distances" do
 
   it "fixes the distance and route when a job is booked", :aggregate_failures do
     job = book("Naboo", "Kessel")
-    expect(job.reload).to have_attributes(distance_light_years: 30_000, route_stops: %w[Naboo Scarif Kessel])
+    expect(job.reload).to have_attributes(distance_light_years: 30_000, route_stops: %w[Naboo Scarif Kessel], travel_hours: 77)
     older = create(:job, origin: "Naboo", destination: "Kessel")
 
     Lane.create!(from: Destination.find_by!(name: "Naboo"), to: Destination.find_by!(name: "Kessel"))
@@ -64,10 +64,33 @@ RSpec.describe "Distances" do
   it "shows the distance on the booking form, and updates it when either end changes", :aggregate_failures do
     booking = create(:booking, origin: "Naboo", destination: "Kessel")
     get booking_path(booking)
-    expect(page.at_css("#booking_distance").text).to eq("30,000 light-years, by way of Scarif.")
+    expect(page.at_css("#booking_trip").text).to include("30,000 light-years, by way of Scarif.")
 
     patch booking_path(booking), params: { booking: { origin: "Scarif" } }, as: :turbo_stream
     expect(response.body).to include("20,000 light-years, direct.")
+  end
+
+  it "warns when the promised time is too soon, but still books", :aggregate_failures do
+    travel_to(Time.utc(2026, 12, 10, 12))
+    booking = create(:booking, origin: "Naboo", destination: "Kessel", promised_at: Time.utc(2026, 12, 13, 17))
+    get booking_path(booking)
+    text = page.at_css("#booking_trip").text.squish
+    expect(text).to include("The trip takes about 3.2 days. If it's picked up now, the earliest delivery is 13 Dec 2026, 17:00.")
+    expect(text).not_to include("too soon")
+
+    patch booking_path(booking), params: { booking: { promised_at: "2026-12-13T16:59" } }, as: :turbo_stream
+    expect(response.body).to include("The promised time is too soon for this trip.")
+    expect(BookingChat::Prompt.facts(booking.reload)[:trip]).to eq(
+      distance_light_years: 30_000, stops: %w[Naboo Scarif Kessel], travel_days: 3.2,
+      earliest_delivery_if_picked_up_now: "2026-12-13 17:00", promised_too_soon: true
+    )
+    expect(booking.book).to eq(:booked)
+    get job_path(booking.job)
+    expect(page.text.squish).to include("Travel timeAbout 3.2 days")
+  end
+
+  it "tells Claude nothing about the trip until both ends are known" do
+    expect(BookingChat::Prompt.facts(create(:booking, origin: "Naboo", destination: nil))[:trip]).to be_nil
   end
 
   it "draws the star map, open until the table is used", :aggregate_failures do
@@ -85,6 +108,6 @@ RSpec.describe "Distances" do
   it "lists the nearest places on a destination's page" do
     get "/destinations/naboo"
     rows = page.css("#nearest tbody tr").map { |row| row.css("td").map { |cell| cell.text.strip } }
-    expect(rows).to eq([["Scarif", "10,000", "Direct"], ["Kessel", "30,000", "Scarif"]])
+    expect(rows).to eq([["Scarif", "10,000", "2.4 days", "Direct"], ["Kessel", "30,000", "3.2 days", "Scarif"]])
   end
 end
