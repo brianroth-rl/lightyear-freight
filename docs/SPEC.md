@@ -35,13 +35,13 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
 | Destination | A system we deliver to: name, region, and details such as terrain, main port, and pictures and facts from Wookieepedia. Jobs match it by name |
 | SystemCharge | What a star system charges: a tariff, a docking fee or a transit fee, with its amount and the day it starts. See [SYSTEM_CHARGES_SPEC.md](SYSTEM_CHARGES_SPEC.md) |
-| Job | Customer, seller, pilot, origin, destination, cargo, mass, quoted price, tariff rate and amount fixed at booking, promised and actual times, status |
+| Job | Customer, seller, pilot, origin, destination, cargo, mass, quoted price, tariff, docking fee and transit fees fixed at booking, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
 | Booking | A job being put together: the details so far, and the job it became |
 | BookingMessage | One message in a booking's chat with Claude: what was sent or came back, tokens and cost |
-| JobCharge | Something we paid while a job was in progress, such as a bribe or a docking fee |
+| JobCharge | Something we paid while a job was in progress, such as a bribe or an extra docking fee |
 | Issue | A problem found by a rule or by Claude: evidence, amount, status, dismissal reason |
 | AutoReview | The review a job gets by itself after delivery: when it is due, and what came of it |
 | AutoReviewSetting | Whether automatic reviews are on, and the daily limit. Only one |
@@ -60,7 +60,7 @@ These are invented, so Claude can only know them because we tell it.
 | Special handling | 250 credits when cargo needs unplanned containment, cooling or making safe |
 | Storage | 75 credits per day after the first day, when the customer asks us to hold cargo |
 | Bribe | What we paid someone to let the job go ahead, billed at cost |
-| Docking fee | What a station or port charged us for using a dock, billed at cost |
+| Extra docking fee | What a station or port charged us for a dock on top of the system's own docking fee, billed at cost |
 | Other fee | Any other fee we had to pay to do the job, such as a toll, billed at cost |
 
 Nothing is billable if Lightyear Freight or its pilot caused the problem.
@@ -98,12 +98,12 @@ freight, and 100 for passenger. This is checked when a job is booked and when it
 rule, in December 2026, go ahead as they are.
 
 Steps can't be undone. The invoice is issued the day the step is saved, and is due after the
-customer's payment terms. It covers the quoted price and any additional charges; finding anything else is
+customer's payment terms. It covers the quoted price, the system charges and any additional charges; finding anything else is
 what Review is for.
 
-**Additional charges** are bribes, docking fees and other fees we pay on the way. They can be added to a
+**Additional charges** are bribes, extra docking fees and other fees we pay on the way. They can be added to a
 job's page while it is scheduled or in transit, including when docked. Each one also puts a note on the job,
-which reviews read. On delivery they go on the invoice, which lists everything except freight in its own
+which reviews read. On delivery they go on the invoice, which lists them in their own
 section with a subtotal. A cancelled job has no invoice, so its charges aren't billed.
 
 The rules run by themselves in the background: every hour, after a pickup, arrival, delivery, cancellation, payment,

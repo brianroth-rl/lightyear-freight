@@ -78,7 +78,7 @@ class Invoice < ApplicationRecord
   end
 
   def charge_note(line)
-    type = line.charge_type.humanize
+    type = FeeSchedule.label(line.charge_type)
     description = line.description == type ? "" : ": #{line.description}"
     "#{type} charge of #{line.amount} cr added to #{number}#{description}"
   end

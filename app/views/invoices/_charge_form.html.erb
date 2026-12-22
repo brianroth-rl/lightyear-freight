@@ -18,7 +18,7 @@
   <summary class="cursor-pointer text-base-content/70">What do we normally charge?</summary>
   <dl class="mt-2 space-y-2">
     <% FeeSchedule.rules.each do |type, rule| %>
-      <div><dt class="font-medium"><%= type.humanize %></dt><dd class="text-base-content/70"><%= rule %></dd></div>
+      <div><dt class="font-medium"><%= FeeSchedule.label(type) %></dt><dd class="text-base-content/70"><%= rule %></dd></div>
     <% end %>
   </dl>
 </details>

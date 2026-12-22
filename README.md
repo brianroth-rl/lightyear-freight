@@ -82,7 +82,8 @@ After changing the Gemfile, run `docker compose up --build -d`.
 To add the sellers and their items to a database from before they existed, run
 `docker compose exec app rake db:migrate accounts:load`. To add the destinations and the lanes between them, run
 `docker compose exec app rake db:migrate destinations:load`. To fill in pictures and planet facts for destinations
-from before those existed, run `docker compose exec app rake db:migrate destinations:profiles`.
+from before those existed, run `docker compose exec app rake db:migrate destinations:profiles`. To give the systems their
+suggested charges, starting today, run `docker compose exec app rake db:migrate system_charges:load`.
 
 ## Replacing the history
 

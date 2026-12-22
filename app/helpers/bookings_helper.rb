@@ -1,5 +1,5 @@
 module BookingsHelper
-  # What the price field says about the price and tariff depends on these too.
+  # What the price field says about the price and the system charges depends on these too.
   PRICE_DEPENDS_ON = %w[mass_tonnes origin destination promised_at].freeze
 
   TRIP_DEPENDS_ON = %w[origin destination promised_at pilot_id].freeze

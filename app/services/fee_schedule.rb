@@ -14,7 +14,15 @@ class FeeSchedule
   AT_COST = %w[bribe docking_fee other_fee].freeze
   CHARGE_TYPES = (%w[docking_wait redelivery special_handling storage] + AT_COST).freeze
 
+  # Docks charge a fee of their own, which is one of the system charges. Ours is for anything they cost on top of it.
+  LABELS = { "docking_fee" => "Extra docking fee", "system_docking_fee" => "Docking fee" }.freeze
+
   class << self
+    # What a type of charge is called on the pages.
+    def label(charge_type)
+      LABELS.fetch(charge_type.to_s) { charge_type.to_s.humanize }
+    end
+
     def rules
       {
         "docking_wait" => "The first #{DOCKING_FREE_HOURS} hours are free, then #{DOCKING_RATE} credits per hour, rounded up to a full hour.",
@@ -22,7 +30,7 @@ class FeeSchedule
         "special_handling" => "#{SPECIAL_HANDLING_FEE} credits when cargo needs unplanned containment, cooling or making safe.",
         "storage" => "#{STORAGE_RATE} credits per day after the first day, when the customer asks us to hold cargo.",
         "bribe" => "The exact credits we had to pay someone to let the job go ahead.",
-        "docking_fee" => "The exact credits a station or port charged us for using a dock. Time spent waiting for a dock is docking_wait instead.",
+        "docking_fee" => "The exact credits a station or port charged us for a dock, on top of the system's own docking fee. Time spent waiting for a dock is docking_wait instead.",
         "other_fee" => "The exact credits of any other fee we had to pay to do the job, such as a toll or a permit."
       }
     end

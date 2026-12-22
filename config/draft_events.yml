@@ -14,10 +14,10 @@ billable:
   - { at: [pick_up], from: [pilot, dispatcher], credits: [80, 300], fact: "%{origin} wanted an export permit nobody had mentioned. The pilot paid %{credits} credits for it." }
   - { at: [pick_up, flying, delay, arrive], from: [pilot, dispatcher], fact: "One crate started overheating, and the pilot had to rig up cooling to make it safe." }
   - { at: [flying, delay, arrive], from: [pilot, dispatcher], fact: "One crate started leaking something, and the pilot had to seal it in a containment box." }
-  - { at: [flying, delay, arrive], from: [pilot, dispatcher], credits: [50, 250], fact: "A lane on the way had a new toll. The pilot paid %{credits} credits to get through." }
+  - { at: [flying, delay, arrive], from: [pilot, dispatcher], credits: [50, 250], fact: "A lane on the way had a new toll that nobody had told us about. The pilot paid %{credits} credits to get through." }
   - { at: [flying, delay, arrive], from: [pilot, dispatcher], credits: [100, 500], fact: "A patrol stopped the ship and lost interest in the cargo once the pilot gave them %{credits} credits." }
   - { at: [dock, deliver, delivered], hours: [3, 10], fact: "The pilot was kept waiting %{hours} hours at %{destination} for a free dock." }
-  - { at: [dock, deliver, delivered], from: [pilot, dispatcher], credits: [80, 400], fact: "The port at %{destination} charged the pilot %{credits} credits for using the dock." }
+  - { at: [dock, deliver, delivered], from: [pilot, dispatcher], credits: [80, 400], fact: "The port at %{destination} charged the pilot an extra %{credits} credits for the dock, on top of its normal docking fee." }
   - { at: [dock, deliver, delivered], from: [pilot, dispatcher], credits: [60, 400], fact: "The dock master at %{destination} only found the paperwork in order after the pilot slipped them %{credits} credits." }
   - { at: [deliver, delivered], needs_hours: 4, fact: "Nobody was there to receive the cargo. The pilot had to leave and make a second trip to deliver it." }
   - { at: [deliver, delivered], needs_hours: 4, fact: "The receiving crew turned a correct delivery away. The pilot came back later and they accepted it." }

@@ -100,7 +100,7 @@ The notes are templates, like those in the sample data. None come from the scori
 - Eight random orders are drawn, and those that start near where the pilot will be are favored: every 10,000 light-years of empty
   flight makes one half as likely. New jobs average about 25,000, compared with 51,000 in the older history.
 - Customers, items, weights, prices and who may carry what follow the same rules as the sample data. Jobs are booked by
-  quantity, with today's lanes and the tariff of the day they were booked.
+  quantity, with today's lanes and the system charges of the day they were booked.
 - The promised time is the evening of the day after the job should arrive.
 - Pilots who are grounded or on leave get no new jobs.
 

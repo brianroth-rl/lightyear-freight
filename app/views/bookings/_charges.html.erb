@@ -1,0 +1,43 @@
+<%# locals: (booking:) %>
+<%# What the customer pays on top of the price. Shown with the price, and updated with it. %>
+<% charges = booking.system_charges %>
+<%= hidden_field_tag :seen_charges, charges&.key || "none", id: nil %>
+<% if charges %>
+  <% changes = booking.promised_at ? charges.changes(booking.promised_at) : [] %>
+  <div id="booking_charges" class="mt-3 space-y-2 rounded-box bg-base-200 p-3 text-sm">
+    <% if charges.none? %>
+      <p>No system charges <%= booking.origin ? "on this trip" : "at #{booking.destination}" %>.</p>
+    <% else %>
+      <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+        <% if booking.quoted_price %>
+          <dt>Freight price</dt><dd class="text-right"><%= credits(booking.quoted_price) %></dd>
+        <% end %>
+        <% if charges.tariff_rate %>
+          <dt>Tariff to <%= booking.destination %>, <%= SystemCharge.tariff_text(charges.tariff_rate) %></dt>
+          <dd class="text-right"><%= charges.tariff ? credits(charges.tariff) : "Needs a weight" %></dd>
+        <% end %>
+        <% if charges.docking_fee %>
+          <dt>Docking fee at <%= booking.destination %></dt><dd class="text-right"><%= credits(charges.docking_fee) %></dd>
+        <% end %>
+        <% if charges.transit_fees.any? %>
+          <dt>Transit fees: <%= transit_text(charges.transit_fees) %></dt><dd class="text-right"><%= credits(charges.transit_total) %></dd>
+        <% end %>
+        <% if booking.quoted_price && charges.total %>
+          <dt class="border-t border-base-300 pt-1 font-semibold">The customer pays</dt>
+          <dd class="border-t border-base-300 pt-1 text-right font-semibold"><%= credits(booking.quoted_price + charges.total) %></dd>
+        <% end %>
+      </dl>
+    <% end %>
+    <% if booking.origin.nil? %>
+      <p class="text-base-content/70">Transit fees appear here once there is an origin.</p>
+    <% end %>
+    <% if changes.any? %>
+      <div class="text-warning">
+        <% changes.each do |change| %>
+          <p><%= charge_change(change) %></p>
+        <% end %>
+        <p>That is before the promised time, but this job keeps today's charges, because they are fixed when a job is booked.</p>
+      </div>
+    <% end %>
+  </div>
+<% end %>

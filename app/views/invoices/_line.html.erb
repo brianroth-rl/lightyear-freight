@@ -1,6 +1,6 @@
 <%# locals: (line:, line_counter: nil, line_iteration: nil) %>
 <tr>
-  <td><%= line.charge_type.humanize %></td>
+  <td><%= FeeSchedule.label(line.charge_type) %></td>
   <td class="break-words"><%= line.description %></td>
   <td class="whitespace-nowrap text-right tabular-nums"><%= credits(line.amount) %></td>
 </tr>

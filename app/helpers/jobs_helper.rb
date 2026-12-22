@@ -15,8 +15,8 @@ module JobsHelper
   # What is on the invoice, or will be so far. A job that was cancelled only has the charges nobody has billed.
   def job_invoice_lines(job)
     lines = job.invoice ? job.invoice.lines.sort_by(&:id) : job.delivery_lines
-    basic, additional = lines.partition { |line| line.freight? || line.tariff? }
-    job.invoice || job.in_progress? ? basic + additional : additional
+    agreed, additional = lines.partition(&:agreed?)
+    job.invoice || job.in_progress? ? agreed + additional : additional
   end
 
   # The facts in the summary, in groups. Those without a value are left out.
@@ -51,7 +51,7 @@ module JobsHelper
   def cargo_facts(job)
     [
       ["Item", job.cargo], ["Quantity", job.quantity && number_with_delimiter(job.quantity)],
-      ["Mass", pluralize(job.mass_tonnes, "metric ton")], ["Quoted", credits(job.quoted_price)], ["Tariff", job_tariff(job)]
+      ["Mass", pluralize(job.mass_tonnes, "metric ton")], ["Quoted", credits(job.quoted_price)], *job_system_charges(job)
     ]
   end
 

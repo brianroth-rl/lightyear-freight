@@ -51,9 +51,8 @@ RSpec.describe SystemCharge do
     create(:system_charge, destination:, amount: 8, starts_on: today + 20)
 
     expect(destination.reload.charge_on(:tariff, today + 9)).to be_nil
+    expect(destination.charge_on(:transit_fee, today + 20).amount).to eq(40)
     expect([10, 19, 20, 99].map { |days| destination.charge_on(:tariff, today + days).amount }).to eq([5, 5, 8, 8])
-    expect(described_class.amount_for(destination.name, :transit_fee, on: today + 20)).to eq(40)
-    expect(described_class.amount_for(destination.name, :docking_fee, on: today + 20)).to be_nil
   end
 
   it "writes amounts plainly" do

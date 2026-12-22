@@ -115,7 +115,7 @@ class Simulator
 
     def charge
       charge_type = @template.fetch("charge_type")
-      { charge_type:, description: charge_type.humanize, amount: FeeSchedule.price(charge_type, @template.fetch("quantity")).amount }
+      { charge_type:, description: FeeSchedule.label(charge_type), amount: FeeSchedule.price(charge_type, @template.fetch("quantity")).amount }
     end
 
     def names

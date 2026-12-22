@@ -5,11 +5,30 @@ module SystemChargesHelper
     charge.tariff? ? safe_join([amount, " per metric ton"]) : amount
   end
 
-  # What a job's tariff was fixed at when it was booked.
-  def job_tariff(job)
-    return "None" if job.tariff_rate.nil?
+  # What was fixed when a job was booked, as names and amounts. Those that don't apply are nil.
+  def job_system_charges(job)
+    transit = job.transit_fees.to_a
+    [
+      ["Tariff", job.tariff_rate && safe_join([credits(job.tariff_amount), " at ", credits(SystemCharge.plain(job.tariff_rate)), " per metric ton"])],
+      ["Docking fee", job.docking_fee && credits(job.docking_fee)],
+      ["Transit fees", (safe_join([credits(transit.sum(&:last)), ": ", transit_text(transit)]) if transit.any?)],
+      ["Price with charges", (credits(job.total_price) if job.system_charges_total.positive?)]
+    ]
+  end
 
-    safe_join([credits(job.tariff_amount), " at ", credits(SystemCharge.plain(job.tariff_rate)), " per metric ton"])
+  # Such as "Scarif 40, Tatooine 25"
+  def transit_text(fees)
+    fees.map { |system, amount| "#{system} #{number_with_delimiter(amount)}" }.join(", ")
+  end
+
+  # Such as "The docking fee at Naboo changes to 90 credits on 3 Jan 2027."
+  def charge_change(change)
+    what = "The #{change.kind.humanize(capitalize: false)} at #{change.system}"
+    day = short_date(change.starts_on)
+    return "#{what} ends on #{day}." if change.amount.zero?
+
+    amount = credits(SystemCharge.plain(change.amount))
+    safe_join([what, " changes to ", amount, (" per metric ton" if change.kind == "tariff"), " on #{day}."])
   end
 
   # Only the amount, for places that say what it is.

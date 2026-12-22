@@ -5,7 +5,7 @@
   <% end %>
   <div>
     <%= form.label :charge_type, "Type", class: "label mb-1" %>
-    <%= form.select :charge_type, JobCharge.charge_types.keys.map { |type| [type.humanize, type] }, {}, class: "select w-full" %>
+    <%= form.select :charge_type, JobCharge.charge_types.keys.map { |type| [FeeSchedule.label(type), type] }, {}, class: "select w-full" %>
   </div>
   <div>
     <%= form.label :amount, "Amount, in credits", class: "label mb-1" %>

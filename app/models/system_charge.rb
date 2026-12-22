@@ -18,20 +18,9 @@ class SystemCharge < ApplicationRecord
   validate :not_started_yet, on: :update
   before_destroy { throw :abort if locked? }
 
-  # What a system charges on a day, or nil if it charges nothing.
-  def self.amount_for(system, kind, on: Date.current)
-    amount = Destination.find_by(name: system)&.charge_on(kind, on)&.amount
-    amount if amount&.positive?
-  end
-
   # For the whole load, rounded to the nearest credit, with halves rounded up.
   def self.tariff_for(mass, rate)
     (mass * rate.to_d).round
-  end
-
-  # The first amount that starts after today, up to the promised day, or nil.
-  def self.change_before(system, kind, promised_at)
-    where(kind:).joins(:destination).where(destinations: { name: system }, starts_on: Date.tomorrow..promised_at.to_date).order(:starts_on).first
   end
 
   # 7.5 rather than 7.50, and 3 rather than 3.0.

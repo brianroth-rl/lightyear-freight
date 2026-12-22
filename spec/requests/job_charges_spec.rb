@@ -68,7 +68,7 @@ RSpec.describe "Job charges" do
 
     get invoice_path(job.invoice)
     section = page.at_css("tbody#additional-charges").text.squish
-    expect(section).to eq("Additional charges Bribe Harbor master 200 credits Docking fee Bay 12 at Kessel 150 credits Additional charges subtotal 350 credits")
+    expect(section).to eq("Additional charges Bribe Harbor master 200 credits Extra docking fee Bay 12 at Kessel 150 credits Additional charges subtotal 350 credits")
     expect(page.at_css("tfoot").text.squish).to eq("Total 1,350 credits")
     get job_path(job, tab: "invoice")
     expect(page.at_css("#invoice").text).to include("INV-20", "Bribe: Harbor master")

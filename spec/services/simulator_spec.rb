@@ -104,16 +104,20 @@ RSpec.describe Simulator do
       end
     end
 
-    it "books two weeks ahead at today's tariff, and gives nothing to pilots who are away", :aggregate_failures do
+    it "books two weeks ahead at today's system charges, and gives nothing to pilots who are away", :aggregate_failures do
       before = Job.maximum(:id)
       away = Pilot.first
       away.update!(status: :on_leave)
-      Destination.find_each { |place| place.system_charges.create!(kind: :tariff, amount: 2.5, starts_on: start.to_date) }
+      Destination.find_each do |place|
+        { tariff: 2.5, docking_fee: 80, transit_fee: 20 }.each { |kind, amount| place.system_charges.create!(kind:, amount:, starts_on: start.to_date) }
+      end
       travel_to(start + 1.month)
       simulation.run
       booked = Job.where("id > ?", before)
       expect(booked.where(pilot: away)).to be_empty
       expect(booked.map { |job| job.tariff_amount - (job.mass_tonnes * 2.5).round }).to all(eq(0))
+      expect(booked.map(&:docking_fee)).to all(eq(80))
+      expect(booked.map { |job| job.transit_fees.to_a }).to eq(booked.map { |job| job.route_stops[1..-2].map { |stop| [stop, 20] } })
       ends = Job.in_progress.where.not(pilot: away).group_by(&:pilot_id).transform_values { |jobs| jobs.map { |job| (job.picked_up_at || job.planned_pickup_at) + job.travel_hours.hours }.max }
       expect(ends.size).to eq(Pilot.active.count)
       expect(ends.values).to all(be > 2.weeks.from_now)

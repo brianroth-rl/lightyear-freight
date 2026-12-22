@@ -115,25 +115,26 @@ class Booking < ApplicationRecord
     quoted_price.present? && quoted_price != before
   end
 
-  # Creates the job, with the tariff fixed at today's rate, and the trip by today's lanes. Returns :booked, :invalid, :closed or
-  # :tariff_changed. seen_tariff is the tariff_key the manager saw, so a rate that changed in the
-  # meantime is never booked unseen. The lock stops a double click from booking two jobs.
-  def book(seen_tariff: tariff_key)
+  # Creates the job, with the system charges fixed at today's amounts, and the trip by today's lanes. Returns :booked, :invalid,
+  # :closed or :charges_changed. seen_charges is the key of the charges the manager saw, so one that changed in the meantime is
+  # never booked unseen. The lock stops a double click from booking two jobs.
+  def book(seen_charges: system_charges&.key)
     transaction do
       next :closed unless self.class.lock.find(id).open?
 
       # So two bookings can't take the same place in the pilot's plan.
       Pilot.lock.find_by(id: pilot_id)
       next :invalid unless valid?(:book)
-      next :tariff_changed if seen_tariff != tariff_key
 
-      rate = tariff_rate
       way = route
+      charges = system_charges(way)
+      next :charges_changed if seen_charges != charges.key
+
       spot = PilotPlan.new(pilot).place_job(origin, destination, way&.travel_hours)
       spot.save_following
       job = Job.create!(
         reference: Job.next_reference, customer:, seller:, pilot:, cargo:, quantity:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
-        tariff_rate: rate, tariff_amount: rate && SystemCharge.tariff_for(mass_tonnes, rate),
+        **charges.job_attributes,
         distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours,
         planned_pickup_at: spot.pickup_at, pilot_assigned_at: Time.current, distance_price: way && SuggestedPrice.distance_part(way.distance)
       )
@@ -170,25 +171,9 @@ class Booking < ApplicationRecord
     pilot.present? && mass_tonnes.present? && !pilot.can_carry?(mass_tonnes)
   end
 
-  # What the destination charges for each metric ton today, or nil.
-  def tariff_rate
-    SystemCharge.amount_for(destination, :tariff) if destination
-  end
-
-  def tariff_amount
-    rate = tariff_rate
-    SystemCharge.tariff_for(mass_tonnes, rate) if rate && mass_tonnes
-  end
-
-  # A different rate coming in after today but before the promised time. The job won't pay it.
-  def tariff_change
-    change = SystemCharge.change_before(destination, :tariff, promised_at) if destination && promised_at
-    change if change && (change.amount.positive? ? change.amount : nil) != tariff_rate
-  end
-
-  # What the form tells the manager about the tariff, to compare when they book.
-  def tariff_key
-    tariff_rate&.to_s("F") || "none"
+  # What the systems on the way charge today, or nil until there is a destination.
+  def system_charges(way = route)
+    TripCharges.new(destination:, stops: way&.stops, mass: mass_tonnes) if destination
   end
 
   def suggested_price

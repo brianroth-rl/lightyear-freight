@@ -1,6 +1,6 @@
 # System charges: spec
 
-Status: **approved by Brian on 2026-12-22**. Stage 1 is built; stage 2 is next. It adds to [SPEC.md](SPEC.md), and replaces the rates in
+Status: **approved by Brian on 2026-12-22**. Both stages are built. It adds to [SPEC.md](SPEC.md), and replaces the rates in
 [TARIFF_SPEC.md](TARIFF_SPEC.md).
 
 ## Purpose

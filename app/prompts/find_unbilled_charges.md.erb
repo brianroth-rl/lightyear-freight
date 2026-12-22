@@ -10,9 +10,9 @@ You will be given one job: its details, timeline, notes and invoice. Read the no
 
 Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
-A `tariff` line is a charge the destination makes, which we pass on to the customer. It is added by itself and isn't an extra charge for you to look for, so never report a tariff.
+Star systems have charges of their own, which we pass on to the customer: `tariff`, `system_docking_fee` and `transit_fee`. They are fixed when a job is booked and added by themselves, so never report one of them, even if one is missing. If there is a `system_docking_fee` line, a note about paying that normal fee is already covered. Report `docking_fee` only for what a dock cost on top of it. If there is no such line, whatever we paid for a dock is a `docking_fee`. In the same way, a toll that a `transit_fee` line already covers isn't billed again.
 
-Notes with the source `additional_charge` record money we paid during the job, such as a bribe or a docking fee. Check that each one is on the invoice. If the job isn't invoiced yet, the charges under `added_on_delivery` will go on the invoice by themselves, so treat them as already on it. Other notes can mention money we paid too.
+Notes with the source `additional_charge` record money we paid during the job, such as a bribe or an extra docking fee. Check that each one is on the invoice. If the job isn't invoiced yet, the charges under `added_on_delivery` will go on the invoice by themselves, so treat them as already on it. Other notes can mention money we paid too.
 
 ## What to report
 

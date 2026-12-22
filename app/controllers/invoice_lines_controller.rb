@@ -6,7 +6,7 @@ class InvoiceLinesController < ApplicationController
   def create
     return suggest_description if params[:draft]
 
-    @line.description = @line.charge_type.to_s.humanize if @line.description.blank?
+    @line.description = FeeSchedule.label(@line.charge_type) if @line.description.blank?
     case @invoice.add_charge(@line)
     when :added
       # The issue and the payment reminder for an overdue invoice both show its total.

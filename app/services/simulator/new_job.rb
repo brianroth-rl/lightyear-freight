@@ -38,8 +38,8 @@ class Simulator
 
         pickup_at = (ready_at + StarMap.flight_time(empty)).change(sec: 0)
         Job.create!(
-          **order, **tariff(order, at), reference:, pilot:, planned_pickup_at: pickup_at, pilot_assigned_at: at, created_at: at,
-                                        promised_at: ((pickup_at + order[:travel_hours].hours).to_date + 1).in_time_zone.change(hour: 18)
+          **order, **system_charges(order, at), reference:, pilot:, planned_pickup_at: pickup_at, pilot_assigned_at: at, created_at: at,
+                                                promised_at: ((pickup_at + order[:travel_hours].hours).to_date + 1).in_time_zone.change(hour: 18)
         )
       end
     end
@@ -101,9 +101,8 @@ class Simulator
       order.merge(quantity:, mass_tonnes: item.tons_for(quantity))
     end
 
-    def tariff(order, at)
-      rate = SystemCharge.amount_for(order[:destination], :tariff, on: at.to_date)
-      { tariff_rate: rate, tariff_amount: rate && SystemCharge.tariff_for(order[:mass_tonnes], rate) }
+    def system_charges(order, at)
+      TripCharges.new(destination: order[:destination], stops: order[:route_stops], mass: order[:mass_tonnes], on: at.to_date).job_attributes
     end
   end
 end

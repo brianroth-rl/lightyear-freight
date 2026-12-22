@@ -1,0 +1,28 @@
+# What each star system charges to begin with, from docs/SYSTEM_CHARGES_SPEC.md. The tariff is in credits per metric ton, and the
+# fees are in credits. Those that aren't listed charge nothing.
+Alderaan: { tariff: 3, docking_fee: 100, transit_fee: 30 }
+Christophsis: { tariff: 2, docking_fee: 60, transit_fee: 20 }
+Corellia: { tariff: 4, docking_fee: 120, transit_fee: 50 }
+Coruscant: { tariff: 5, docking_fee: 150, transit_fee: 60 }
+Dathomir: { docking_fee: 40 }
+Endor: { docking_fee: 30 }
+Exegol: { tariff: 5, docking_fee: 150 }
+Felucia: { tariff: 1, docking_fee: 40 }
+Hoth: { docking_fee: 30 }
+Ilum: { docking_fee: 40 }
+Jakku: { tariff: 1, docking_fee: 30, transit_fee: 10 }
+Jedha: { tariff: 2, docking_fee: 50, transit_fee: 20 }
+Kamino: { tariff: 3, docking_fee: 90, transit_fee: 20 }
+Kashyyyk: { tariff: 2, docking_fee: 60, transit_fee: 20 }
+Kessel: { tariff: 3, docking_fee: 80, transit_fee: 40 }
+Lothal: { tariff: 2, docking_fee: 60, transit_fee: 20 }
+Mandalore: { tariff: 4, docking_fee: 100, transit_fee: 50 }
+Mustafar: { tariff: 2, docking_fee: 60, transit_fee: 30 }
+Naboo: { tariff: 3, docking_fee: 80, transit_fee: 25 }
+Nal Hutta: { tariff: 4, docking_fee: 100, transit_fee: 75 }
+Nevarro: { tariff: 1, docking_fee: 50, transit_fee: 15 }
+Ryloth: { tariff: 2, docking_fee: 50, transit_fee: 20 }
+Scarif: { tariff: 3, docking_fee: 120, transit_fee: 40 }
+Tatooine: { tariff: 2, docking_fee: 50, transit_fee: 25 }
+Utapau: { tariff: 2, docking_fee: 60, transit_fee: 20 }
+Yavin 4: { docking_fee: 30 }

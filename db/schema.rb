@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000014) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000015) do
   create_table "accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -225,6 +225,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000014) do
     t.integer "quantity"
     t.datetime "planned_pickup_at"
     t.datetime "pilot_assigned_at"
+    t.integer "docking_fee"
+    t.json "transit_fees"
     t.index ["customer_id"], name: "index_jobs_on_customer_id"
     t.index ["destination"], name: "index_jobs_on_destination"
     t.index ["pilot_id"], name: "index_jobs_on_pilot_id"

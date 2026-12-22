@@ -14,7 +14,7 @@ module BookingChat
         customer: account_facts(booking.customer), seller: account_facts(booking.seller), item: booking.cargo, quantity: booking.quantity,
         weight_metric_tons: booking.mass_tonnes,
         origin: booking.origin, destination: booking.destination, promised_at: booking.promised_at&.strftime("%Y-%m-%d %H:%M"),
-        pilot: pilot && pilot_facts(booking), price_credits: booking.quoted_price, tariff: tariff_facts(booking),
+        pilot: pilot && pilot_facts(booking), price_credits: booking.quoted_price, system_charges: charge_facts(booking),
         suggested_price: price_facts(booking), trip: trip_facts(booking),
         set_by_hand: booking.hand_set.to_a.map { |field| UpdateBooking::NAMES.fetch(field) }
       }
@@ -30,17 +30,16 @@ module BookingChat
     end
 
     # Worked out here, so Claude never has to.
-    def self.tariff_facts(booking)
-      return if booking.destination.nil?
+    def self.charge_facts(booking)
+      charges = booking.system_charges or return
+      changes = booking.promised_at ? charges.changes(booking.promised_at) : []
+      return "none" if charges.none? && changes.none?
 
-      rate = booking.tariff_rate
-      return "none" if rate.nil?
-
-      amount = booking.tariff_amount
-      change = booking.tariff_change
       {
-        credits_per_metric_ton: rate.to_f, tariff_credits: amount, price_with_tariff_credits: amount && booking.quoted_price && (booking.quoted_price + amount),
-        changes_before_promised_time: change && { credits_per_metric_ton: change.amount.to_f, starts_on: change.starts_on.iso8601 }
+        tariff_credits_per_metric_ton: charges.tariff_rate&.to_f, tariff_credits: charges.tariff, docking_fee_credits: charges.docking_fee,
+        transit_fees: charges.transit_fees.map { |system, credits| { system:, credits: } }.presence, total_charges_credits: charges.total,
+        price_with_charges_credits: charges.total && booking.quoted_price && (booking.quoted_price + charges.total),
+        changes_before_promised_time: changes.map { |change| change.to_h.merge(amount: change.amount.to_f, starts_on: change.starts_on.iso8601) }.presence
       }.compact
     end
 

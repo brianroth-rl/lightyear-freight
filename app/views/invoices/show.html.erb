@@ -1,7 +1,7 @@
 <% job = @invoice.job %>
 <% customer = job.customer %>
 <% content_for :title, @invoice.number %>
-<% freight, additional = @invoice.lines.sort_by(&:id).partition { |line| line.freight? || line.tariff? } %>
+<% agreed, additional = @invoice.lines.sort_by(&:id).partition(&:agreed?) %>
 <div>
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-2xl font-semibold"><%= @invoice.number %></h1>
@@ -23,7 +23,7 @@
               <tr><th>Type</th><th>Description</th><th class="text-right">Amount</th></tr>
             </thead>
             <tbody>
-              <%= render partial: "invoices/line", collection: freight %>
+              <%= render partial: "invoices/line", collection: agreed %>
             </tbody>
             <% if additional.any? %>
               <tbody id="additional-charges">

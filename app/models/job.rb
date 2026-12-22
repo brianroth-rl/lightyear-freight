@@ -23,6 +23,7 @@ class Job < ApplicationRecord
   validates :delivered_at, presence: true, if: :delivered?
   validates :tariff_rate, numericality: { in: 0..100 }, allow_nil: true
   validates :tariff_amount, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, presence: { if: :tariff_rate }, allow_nil: true
+  validates :docking_fee, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :seller_id, comparison: { other_than: :customer_id }, allow_nil: true
   validate :delivered_after_pickup
 
@@ -118,16 +119,21 @@ class Job < ApplicationRecord
     star_map.route(origin, destination)
   end
 
-  # The price and the tariff together, which is what the customer agreed to pay.
-  def total_price
-    quoted_price + tariff_amount.to_i
+  # What the star systems charge, fixed when the job was booked.
+  def system_charges_total
+    tariff_amount.to_i + docking_fee.to_i + transit_fees.to_a.sum(&:last)
   end
 
-  # What the invoice will list on delivery: the quoted price, the tariff and the charges added along the way.
+  # What the customer agreed to pay.
+  def total_price
+    quoted_price + system_charges_total
+  end
+
+  # What the invoice will list on delivery: the quoted price, the system charges and the charges added along the way.
   # Anything else, such as a docking wait, is left for a review to find.
   def delivery_lines
     freight = InvoiceLine.new(charge_type: :freight, description: "Freight, #{origin} to #{destination}", amount: quoted_price)
-    [freight, tariff_line, *charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }].compact
+    [freight, tariff_line, *system_fee_lines, *charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }].compact
   end
 
   def create_delivery_invoice!(issued_on: Date.current)
@@ -175,6 +181,16 @@ class Job < ApplicationRecord
     return unless tariff_amount.to_i.positive?
 
     InvoiceLine.new(charge_type: :tariff, description: "Tariff, #{destination}, #{SystemCharge.tariff_text(tariff_rate)}", amount: tariff_amount)
+  end
+
+  def system_fee_lines
+    lines = []
+    lines << InvoiceLine.new(charge_type: :system_docking_fee, description: "Docking fee, #{destination}", amount: docking_fee) if docking_fee
+    if transit_fees.present?
+      description = "Transit fees: #{transit_fees.map { |fee| fee.join(' ') }.join(', ')}".truncate(255)
+      lines << InvoiceLine.new(charge_type: :transit_fee, description:, amount: transit_fees.sum(&:last))
+    end
+    lines
   end
 
   def delivered_after_pickup

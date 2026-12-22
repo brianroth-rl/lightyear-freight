@@ -74,7 +74,7 @@ module Scoring
     def charges(list)
       return "nothing" if list.empty?
 
-      list.map { |charge| "#{charge['charge_type'].humanize(capitalize: false)}, #{charge['amount']} cr" }.join("; ")
+      list.map { |charge| "#{FeeSchedule.label(charge['charge_type']).downcase}, #{charge['amount']} cr" }.join("; ")
     end
   end
 end

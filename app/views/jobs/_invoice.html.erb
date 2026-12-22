@@ -18,7 +18,7 @@
       <tbody>
         <% shown.each do |line| %>
           <tr>
-            <td class="break-words py-1 pr-4"><%= "#{line.charge_type.humanize}: " if FeeSchedule::AT_COST.include?(line.charge_type) %><%= line.description %></td>
+            <td class="break-words py-1 pr-4"><%= "#{FeeSchedule.label(line.charge_type)}: " if FeeSchedule::AT_COST.include?(line.charge_type) %><%= line.description %></td>
             <td class="whitespace-nowrap py-1 text-right tabular-nums"><%= credits(line.amount) %></td>
           </tr>
         <% end %>

@@ -1,4 +1,4 @@
-# Something we had to pay while a job was in progress, such as a bribe or a docking fee. It goes on
+# Something we had to pay while a job was in progress, such as a bribe or an extra docking fee. It goes on
 # the invoice when the job is delivered.
 class JobCharge < ApplicationRecord
   belongs_to :job
@@ -16,7 +16,7 @@ class JobCharge < ApplicationRecord
       next :finished unless job.in_progress?
       next :invalid unless save
 
-      job.notes.create!(source: :additional_charge, author_name: "System", body: "#{charge_type.humanize} of #{amount} cr: #{description}")
+      job.notes.create!(source: :additional_charge, author_name: "System", body: "#{FeeSchedule.label(charge_type)} of #{amount} cr: #{description}")
       :added
     end
   end

@@ -14,7 +14,7 @@
   <div class="card-body">
     <h2 class="card-title">What we found</h2>
     <% if @issue.unbilled_charge? %>
-      <p class="font-medium"><%= @issue.charge_type.humanize %></p>
+      <p class="font-medium"><%= FeeSchedule.label(@issue.charge_type) %></p>
       <blockquote class="border-l-2 border-base-content/30 pl-3 italic"><%= @issue.evidence %></blockquote>
       <p><%= @issue.explanation %></p>
     <% else %>

@@ -31,7 +31,7 @@
         <% @review.findings.each do |finding| %>
           <li class="rounded-box border border-base-300 p-4">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="badge badge-soft badge-accent"><%= finding["charge_type"].humanize %></span>
+              <span class="badge badge-soft badge-accent"><%= FeeSchedule.label(finding["charge_type"]) %></span>
               <% if finding["problem"] %>
                 <span class="badge badge-soft badge-error">Rejected</span>
                 <span><%= finding["problem"] %></span>
