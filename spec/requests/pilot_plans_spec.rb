@@ -16,11 +16,25 @@ RSpec.describe "Pilots' plans on the pages" do
   it "shows the plan on the pilot's page and the job's page", :aggregate_failures do
     job = create(:job, pilot:, reference: "LF-9", origin: "Naboo", destination: "Endor", travel_hours: 96, promised_at: 9.days.from_now)
     get pilot_path(pilot)
-    expect(page.at_css("#plan").text.squish).to include("At Endor since 10 Dec 2026, 11:00.", "LF-9 50,000 light-years from Endor 12 Dec 2026, 11:00")
+    expect(page.at_css("#whereabouts").text).to eq("At Endor since 10 Dec 2026, 11:00.")
+    expect(page.text.squish).to include("Next pickup 12 Dec, Naboo", "Plan (1)")
+    expect(page.css("#plan li").map { |item| item.text.squish }).to match(
+      ["Fly empty from Endor to Naboo, 50,000 light-years", /\ALF-9 Naboo → Endor Pickup 12 Dec 2026, 11:00 Delivery expected 16 Dec 2026, 11:00 Promised 19 Dec 2026, 12:00\z/]
+    )
     get job_path(job)
     expect(page.text.squish).to include("Planned pickup12 Dec 2026, 11:00", "Empty flight first50,000 light-years from Endor")
     expect(page.at_css("#pilot-away").text.squish).to include("Ric Olie can't be at Naboo before 12 Dec 2026, 11:00")
     expect(page.css("nav[aria-label='Next steps'] a").map(&:text)).to eq(["Cancel job", "Change pilot"])
+  end
+
+  it "starts the plan with the job being flown, and marks what will be late", :aggregate_failures do
+    create(:job, pilot:, reference: "LF-8", origin: "Endor", destination: "Naboo", status: :in_transit, travel_hours: 96, picked_up_at: Time.current, promised_at: 2.days.from_now)
+    get pilot_path(pilot)
+    expect(page.at_css("#plan li").text.squish).to match(/\ALF-8 .* Flying now Picked up 10 Dec 2026, 12:00 Delivery expected 14 Dec 2026, 12:00 .* Late\z/)
+    expect(page.at_css("#whereabouts").text).to include("Flying LF-8 to Naboo")
+    get pilot_path(pilot, q: { status_eq: Job.statuses["in_transit"] })
+    expect(page.at_css("#details [aria-current=page]").text).to eq("Jobs")
+    expect(assigns(:jobs).map(&:reference)).to eq(["LF-8"])
   end
 
   it "says when a pilot could deliver a booking, and who would be first", :aggregate_failures do

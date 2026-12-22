@@ -1,4 +1,4 @@
-<%# locals: (pilot:) %>
+<%# locals: (pilot:, plan:) %>
 <section class="card border border-base-300 bg-base-100" aria-label="Summary">
   <div class="card-body gap-6">
     <div class="flex flex-col gap-5 sm:flex-row">
@@ -18,6 +18,7 @@
           <%= pilot_status_badge(pilot) %>
         </div>
         <p>Flies <%= pilot.ship_name.match?(/\A[aeiou]/i) ? "an" : "a" %> <strong><%= pilot.ship_name %></strong><%= ", call sign “#{pilot.call_sign}”" if pilot.call_sign %></p>
+        <p id="whereabouts"><%= pilot_whereabouts(plan) %></p>
         <% if pilot.about %><p class="max-w-prose text-base-content/70"><%= pilot.about %></p><% end %>
       </div>
     </div>
@@ -25,7 +26,7 @@
     <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-base-300 py-4 lg:grid-cols-4">
       <% [
            ["Jobs", number_with_delimiter(pilot.jobs.count)],
-           ["Flying now", number_with_delimiter(pilot.jobs.in_transit.count)],
+           ["Next pickup", (stop = plan.stops.first) ? "#{stop.pickup_at.strftime('%-d %b')}, #{stop.job.origin}" : "None"],
            ["Delivered on time", (share = pilot.on_time_percent) ? "#{share}%" : "None yet"],
            ["Cargo delivered", pluralize(number_with_delimiter(pilot.jobs.delivered.sum(:mass_tonnes)), "metric ton")]
          ].each do |label, value| %>

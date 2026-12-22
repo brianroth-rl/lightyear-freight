@@ -1,17 +1,16 @@
 <% content_for :title, @pilot.name %>
-<%= render "summary", pilot: @pilot %>
-<%= render "plan", plan: PilotPlan.new(@pilot, star_map:) %>
+<%= render "summary", pilot: @pilot, plan: @plan %>
 
-<section class="card border border-base-300 bg-base-100" aria-label="Jobs">
+<%# The tabs lead to #details, so choosing one doesn't go back up to the summary. %>
+<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Plan and jobs">
   <div class="card-body gap-5">
-    <h2 class="card-title">Jobs</h2>
-    <%= render "jobs/filters", search: @search, url: pilot_path(@pilot), only_for: :pilot %>
+    <nav class="tabs tabs-border" aria-label="Plan and jobs">
+      <% { "plan" => "Plan (#{@plan.stops.size})", "jobs" => "Jobs" }.each do |tab, name| %>
+        <%= link_to name, pilot_path(@pilot, tab:, anchor: "details"), class: class_names("tab", "tab-active": @tab == tab),
+                                                                       aria: { current: ("page" if @tab == tab) } %>
+      <% end %>
+    </nav>
 
-    <% if @jobs.any? %>
-      <%= render "jobs/table", jobs: @jobs, search: @search, show_pilot: false %>
-      <%= render "shared/pager", records: @jobs, noun: "job" %>
-    <% else %>
-      <p class="p-8 text-center text-base-content/70"><%= filtered?(@search) ? "No jobs match these filters." : "No jobs yet." %></p>
-    <% end %>
+    <%= render "#{@tab}_tab", pilot: @pilot, plan: @plan %>
   </div>
 </section>

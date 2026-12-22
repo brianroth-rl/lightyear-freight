@@ -1,0 +1,11 @@
+<%# locals: (job:, pickup:, done_at:) %>
+<% late = done_at > job.promised_at %>
+<dl class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+  <% [pickup, ["Delivery expected", done_at], ["Promised", job.promised_at]].each do |label, time| %>
+    <div class="flex gap-2 whitespace-nowrap">
+      <dt class="text-base-content/70"><%= label %></dt>
+      <dd class="<%= "text-warning" if late && time == done_at %>"><%= stardate(time) %></dd>
+    </div>
+  <% end %>
+  <% if late %><div><span class="badge badge-warning badge-soft">Late</span></div><% end %>
+</dl>

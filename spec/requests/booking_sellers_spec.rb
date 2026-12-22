@@ -89,7 +89,7 @@ RSpec.describe "Sellers on bookings and jobs" do
     expect(job.reload).to have_attributes(seller: arms, cargo: "Pikes")
     create(:job, reference: "LF-1")
 
-    [job_path(job), jobs_path, invoice_path(create(:invoice, job:)), account_path(job.customer), pilot_path(job.pilot)].each do |path|
+    [job_path(job), jobs_path, invoice_path(create(:invoice, job:)), account_path(job.customer), pilot_path(job.pilot, tab: "jobs")].each do |path|
       get path
       expect(page.css("a[href='#{account_path(arms)}']").map(&:text)).to eq(["Arms"]), path
     end

@@ -31,6 +31,8 @@ RSpec.describe "Pilots" do
     links = row("Han Solo").css("a").pluck("href")
     expect(links.first).to eq(pilot_path(han))
     get links.first
+    expect(assigns(:tab)).to eq("plan")
+    get pilot_path(han, tab: "jobs")
     expect(assigns(:jobs)).to include(late, flying)
     get links.last
     expect(assigns(:jobs)).to eq([flying])
@@ -84,7 +86,7 @@ RSpec.describe "Pilots" do
 
   describe "a pilot's page" do
     def jobs_found(**query)
-      get pilot_path(han, q: query)
+      get pilot_path(han, tab: "jobs", q: query)
       expect(response).to have_http_status(:ok)
       assigns(:jobs).map(&:reference)
     end
@@ -118,17 +120,19 @@ RSpec.describe "Pilots" do
       expect(jobs_found(s: "cargo desc")).to eq(%w[LF-1 LF-2])
 
       page = Nokogiri::HTML(response.body)
-      expect(page.css("[aria-label='Jobs'] thead a").pluck("href")).to all(start_with("/pilots/#{han.id}?"))
-      expect(page.css("[aria-label='Jobs'] thead th").map { |th| th.text[/\w+/] }).to eq(%w[Job Customer Cargo Route Light Promised Status])
+      expect(page.css("#details thead a").pluck("href")).to all(start_with("/pilots/#{han.id}?"))
+      expect(page.css("#details thead th").map { |th| th.text[/\w+/] }).to eq(%w[Job Customer Cargo Route Light Promised Status])
       expect(page.at_css("select[name='q[pilot_id_eq]']")).to be_nil
       expect(jobs_found(destination_eq: "Vega")).to be_empty
       expect(response.body).to include("No jobs match these filters.")
     end
 
     it "copes with a pilot who has no details or jobs", :aggregate_failures do
+      get pilot_path(rey, tab: "jobs")
+      expect(response.body).to include("No jobs yet.")
       get pilot_path(rey)
 
-      expect(response.body).to include("No jobs yet.", "None yet", "0 metric tons")
+      expect(response.body).to include("Nothing is scheduled.", "flown for us yet", "None yet", "0 metric tons")
       expect(Nokogiri::HTML(response.body).css("main img")).to be_empty
       expect(response.body).not_to include("call sign", "Homeworld")
     end

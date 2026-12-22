@@ -1,0 +1,32 @@
+<%# locals: (pilot:, plan:) %>
+<%# What the pilot is doing and will do, in order: each job, with the empty flight to it in between. %>
+<% if plan.carrying || plan.stops.any? %>
+  <ol id="plan" class="space-y-5 border-l border-base-content/20 pl-5">
+    <% if (job = plan.carrying) %>
+      <li class="space-y-1">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <%= link_to job.reference, job_path(job), class: "link link-primary font-semibold" %>
+          <span><%= route_with_link(job) %></span>
+          <span class="badge badge-info badge-soft">Flying now</span>
+        </p>
+        <%= render "plan_times", job:, pickup: ["Picked up", job.picked_up_at], done_at: plan.there_at %>
+      </li>
+    <% end %>
+    <% plan.stops.each do |stop| %>
+      <% if stop.empty.positive? %>
+        <li class="text-sm text-base-content/70">
+          Fly empty from <%= system_link(stop.from) %> to <%= system_link(stop.job.origin) %>, <%= light_years(stop.empty) %> light-years
+        </li>
+      <% end %>
+      <li class="space-y-1">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <%= link_to stop.job.reference, job_path(stop.job), class: "link link-primary font-semibold" %>
+          <span><%= route_with_link(stop.job) %></span>
+        </p>
+        <%= render "plan_times", job: stop.job, pickup: ["Pickup", stop.pickup_at], done_at: stop.done_at %>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <p class="p-8 text-center text-base-content/70">Nothing is scheduled.</p>
+<% end %>
