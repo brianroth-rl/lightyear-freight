@@ -24,7 +24,8 @@ Rails.application.routes.draw do
   end
   resources :reviews, only: :show
   resource :automatic_reviews, only: %i[show update]
-  resources :invoices, only: %i[show update] do
+  resource :search, only: :show
+  resources :invoices, only: %i[index show update] do
     resources :lines, only: :create, controller: "invoice_lines"
   end
   resources :payment_reminders, only: %i[index show update]

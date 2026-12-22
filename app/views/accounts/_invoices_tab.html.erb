@@ -18,32 +18,7 @@
 <% end %>
 
 <% if @invoices.any? %>
-  <div class="console overflow-x-auto">
-    <table class="table">
-      <thead>
-        <tr>
-          <%= sortable_heading @search, "Invoice", :number %>
-          <%= sortable_heading @search, "Job", :job_reference %>
-          <%= sortable_heading @search, "Issued", :issued_on %>
-          <%= sortable_heading @search, "Due", :due_on %>
-          <%= sortable_heading @search, "Status", :status %>
-          <%= sortable_heading @search, "Total", :total, class: "text-right" %>
-        </tr>
-      </thead>
-      <tbody>
-        <% @invoices.each do |invoice| %>
-          <tr class="hover:bg-base-200">
-            <td class="whitespace-nowrap"><%= link_to invoice.number, invoice_path(invoice), class: "link link-info link-hover" %></td>
-            <td><%= link_to invoice.job.reference, job_path(invoice.job), class: "link link-info link-hover" %></td>
-            <td class="whitespace-nowrap"><%= short_date(invoice.issued_on) %></td>
-            <td class="whitespace-nowrap"><%= short_date(invoice.due_on) %></td>
-            <td><%= invoice_badge(invoice) %></td>
-            <td class="whitespace-nowrap text-right tabular-nums"><%= credits(invoice.total) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <%= render "invoices/table", invoices: @invoices, search: @search, show_customer: false %>
   <%= render "shared/pager", records: @invoices, noun: "invoice" %>
 <% else %>
   <div class="crawl-view"><p class="crawl"><%= filtered?(@search) ? "No invoices match these filters." : "No invoices yet." %></p></div>

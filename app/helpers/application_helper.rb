@@ -12,6 +12,15 @@ module ApplicationHelper
     "Simulation: ran #{time_ago_in_words(simulation.simulated_through)} ago. #{done.any? ? done.join(', ') : 'Nothing happened'}.#{late}"
   end
 
+  # Only decoration, because the words beside it say the same.
+  def status_light(on:, stopped: false)
+    colour = if stopped then "status-warning"
+             elsif on then "status-success"
+             else "bg-base-content/40"
+             end
+    tag.span(class: "status shrink-0 #{colour}", aria: { hidden: true })
+  end
+
   def last_rule_run(run)
     return "Rules not run yet" if run.nil?
 

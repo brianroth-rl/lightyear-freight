@@ -79,7 +79,7 @@ RSpec.describe "Issues" do
 
       RuleRun.create!(opened_count: 0, resolved_count: 0, started_by: :schedule, created_at: 5.minutes.ago)
       get root_path
-      expect(response.body).to include("Rules last run 5 minutes ago, on schedule", "They run every hour")
+      expect(response.body).to include("Rules last run 5 minutes ago, on schedule")
       expect(response.body).not_to include("container running?")
     end
 

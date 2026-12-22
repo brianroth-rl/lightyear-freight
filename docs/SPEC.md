@@ -67,13 +67,16 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
 ## Pages
 
+A search box at the top of every page goes straight to a job, invoice, account, pilot or star system if only one matches or the name
+or number is exact. Otherwise it lists what it found.
+
 1. **Home:** open issues: jobs at risk first, then the largest amount; issues with no amount follow, oldest first. Clicking a figure at the top shows only those issues
 2. **Accounts:** list, and a page with a summary panel above tabs for the items it sells, its purchases (the jobs it pays for) and its invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Star systems** (destinations in the code): list, and a page with a summary panel, and tabs for the jobs delivering there, nearby systems and the system charges
 5. **Jobs:** list that opens on current jobs (scheduled or in transit), soonest promised first, with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
    invoice section shows what will be billed so far. The forms for notes and charges stay closed until needed
-6. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.
+6. **Invoices:** list that opens on outstanding invoices, first due first, with the outstanding and past due totals, and a page with the charges, dates and who it is billed to; every mention of an invoice links here.
    It can be marked as paid or unpaid, and charges can be added until it is paid
 7. **Issue:** evidence, amount, Accept and Dismiss (with a reason), and the behind-the-scenes panel
 

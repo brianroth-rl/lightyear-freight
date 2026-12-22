@@ -16,7 +16,7 @@ RSpec.describe "Automatic reviews" do
 
   it "is off until switched on, and says so everywhere", :aggregate_failures do
     get root_path
-    expect(page.text.squish).to include("Automatic reviews by Claude are off.")
+    expect(page.text.squish).to include("Automatic reviews: off")
     get automatic_reviews_path
     expect(page.at_css("input[type=checkbox]")["checked"]).to be_nil
     expect(response.body).to include("No automatic reviews yet.", "$0.00 used today")

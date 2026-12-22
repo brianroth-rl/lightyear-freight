@@ -14,6 +14,11 @@ class Invoice < ApplicationRecord
   scope :unpaid, -> { where(paid_on: nil) }
   scope :overdue, -> { unpaid.where(due_on: ...Date.current) }
 
+  # What these invoices come to.
+  def self.billed
+    InvoiceLine.where(invoice_id: select(:id)).sum(:amount)
+  end
+
   # Finds an invoice by number, with everything its page shows.
   def self.for_page(number)
     includes(:lines, job: %i[customer pilot]).find_by!(number:)

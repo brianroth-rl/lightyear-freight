@@ -1,0 +1,49 @@
+<% content_for :title, "Invoices" %>
+<div>
+  <%= page_title "Invoices" %>
+  <p class="mt-1 text-base-content/70"><%= link_to pluralize(@reminders_waiting, "payment reminder"), payment_reminders_path, class: "link" %> waiting for approval.</p>
+</div>
+
+<dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+  <% [["Outstanding balance", @outstanding], ["Past due", @overdue], ["Received in the last 30 days", @received]].each do |label, amount| %>
+    <div class="console p-4">
+      <dt class="text-sm text-base-content/70"><%= label %></dt>
+      <dd class="mt-1 text-2xl font-semibold tabular-nums"><%= credits(amount) %></dd>
+    </div>
+  <% end %>
+</dl>
+
+<nav class="tabs tabs-box w-fit" aria-label="Filter invoices by status">
+  <% InvoicesController::LISTS.each do |list, label| %>
+    <%= link_to label, invoices_path(status: (list unless list == "outstanding"), q: request.query_parameters["q"].presence),
+                class: class_names("tab", "tab-active": @list == list), aria: { current: ("page" if @list == list) } %>
+  <% end %>
+</nav>
+
+<%= render layout: "shared/filters", locals: { search: @search, url: invoices_path, keep: { status: (@list unless @list == "outstanding") } } do |f| %>
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :number_or_job_reference_or_job_customer_name_cont, class: "input w-full min-w-44", placeholder: "Invoice, job or customer" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Issued from</span>
+    <%= f.date_field :issued_on_gteq, class: "input w-38" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Issued to</span>
+    <%= f.date_field :issued_on_lteq, class: "input w-38" %>
+  </label>
+<% end %>
+
+<% if @invoices.any? %>
+  <%= render "table", invoices: @invoices, search: @search %>
+  <%= render "shared/pager", records: @invoices, noun: "invoice" %>
+<% else %>
+  <div class="console crawl-view"><p class="crawl">
+    <% if filtered?(@search) && @list != "all" %>
+      No <%= InvoicesController::LISTS[@list].downcase %> invoices match. <%= link_to "Look in every invoice", invoices_path(status: "all", q: request.query_parameters["q"].presence), class: "link" %>
+    <% else %>
+      <%= filtered?(@search) ? "No invoices match these filters." : "No invoices here." %>
+    <% end %>
+  </p></div>
+<% end %>

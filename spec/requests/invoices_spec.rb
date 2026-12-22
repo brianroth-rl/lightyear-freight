@@ -29,6 +29,43 @@ RSpec.describe "Invoices" do
     expect(response.body).not_to include("Past due")
   end
 
+  describe "the list" do
+    let!(:paid) { create(:invoice, number: "INV-11", issued_on: 20.days.ago, due_on: 5.days.from_now, paid_on: 3.days.ago).tap { |paid| create(:invoice_line, invoice: paid, amount: 700) } }
+    let!(:unpaid) { create(:invoice, number: "INV-12", issued_on: 5.days.ago, due_on: 25.days.from_now).tap { |unpaid| create(:invoice_line, invoice: unpaid, amount: 300) } }
+
+    def found(**params)
+      get invoices_path(params)
+      expect(response).to have_http_status(:ok)
+      assigns(:invoices).map(&:number)
+    end
+
+    it "opens on what is outstanding, first due first, with the totals", :aggregate_failures do
+      expect(found).to eq(%w[INV-10 INV-12])
+      figures = Nokogiri::HTML(response.body).css("dl > div").map { |figure| figure.text.squish }
+      expect(figures).to eq(["Outstanding balance 1,750 credits", "Past due 1,450 credits", "Received in the last 30 days 700 credits"])
+      expect(response.body).to include("10 days ago")
+      expect(links("Space Goat Dairy")).to eq([account_path(customer)])
+    end
+
+    it "has a tab for each status, and filters", :aggregate_failures do
+      expect(found(status: "overdue")).to eq(["INV-10"])
+      expect(found(status: "paid")).to eq(["INV-11"])
+      expect(found(status: "all")).to eq(%w[INV-12 INV-11 INV-10])
+      expect(found(status: "all", q: { number_or_job_reference_or_job_customer_name_cont: "goat" })).to eq(["INV-10"])
+      expect(found(q: { number_or_job_reference_or_job_customer_name_cont: paid.number })).to be_empty
+      expect(links("Look in every invoice").sole).to include("status=all", "INV-11")
+    end
+
+    it "sorts by every heading, both ways", :aggregate_failures do
+      [[invoice, "B"], [paid, "C"], [unpaid, "A"]].each { |one, name| one.job.customer.update!(name:) }
+      { number: %w[INV-10 INV-11 INV-12], job_customer_name: %w[INV-12 INV-10 INV-11], issued_on: %w[INV-10 INV-11 INV-12],
+        due_on: %w[INV-10 INV-11 INV-12], status: %w[INV-10 INV-11 INV-12], total: %w[INV-12 INV-11 INV-10] }.each do |column, order|
+        expect(found(status: "all", q: { s: "#{column} asc" })).to eq(order), column.to_s
+        expect(found(status: "all", q: { s: "#{column} desc" })).to eq(order.reverse), column.to_s
+      end
+    end
+  end
+
   it "is not found for an unknown number" do
     get invoice_path("INV-0")
 
@@ -40,7 +77,7 @@ RSpec.describe "Invoices" do
     issue = job.issues.overdue_invoice.sole
     review = create(:review, job:, status: :succeeded, findings: [])
 
-    [root_path, job_path(job, tab: "invoice"), issue_path(issue), account_path(customer, tab: "invoices")].each do |page|
+    [root_path, invoices_path, job_path(job, tab: "invoice"), issue_path(issue), account_path(customer, tab: "invoices")].each do |page|
       get page
       expect(links("INV-10")).to be_present.and(all(eq("/invoices/INV-10"))), page
     end

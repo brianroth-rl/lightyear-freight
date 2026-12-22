@@ -1,0 +1,36 @@
+<% content_for :title, "Search" %>
+<div>
+  <%= page_title "Search" %>
+  <% if @results.present? %>
+    <p class="mt-1 text-base-content/70">Found <%= number_with_delimiter(@results.sum(&:total)) %> for “<%= @term %>”.</p>
+  <% end %>
+</div>
+
+<% if @results.present? %>
+  <div class="space-y-6 gap-6 lg:columns-2">
+    <% @results.each do |found| %>
+      <section class="card console break-inside-avoid">
+        <div class="card-body">
+          <h2 class="card-title"><%= SearchesHelper::SEARCH_HEADINGS.fetch(found.kind) %> (<%= number_with_delimiter(found.total) %>)</h2>
+          <ul class="space-y-3">
+            <% found.records.each do |record| %>
+              <li>
+                <div class="flex flex-wrap items-center gap-2">
+                  <%= link_to search_result_name(record), record, class: "link link-info link-hover font-medium" %> <%= search_result_badge(record) %>
+                </div>
+                <p class="text-sm text-base-content/70"><%= search_result_details(record) %></p>
+              </li>
+            <% end %>
+          </ul>
+          <% if found.total > found.records.size %>
+            <p><%= link_to "See all #{number_with_delimiter(found.total)}", all_results_path(found, @term), class: "link link-info", aria: { label: "See all #{found.total} #{SearchesHelper::SEARCH_HEADINGS.fetch(found.kind).downcase}" } %></p>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+<% else %>
+  <div class="console crawl-view"><p class="crawl">
+    <%= @term.present? ? "Nothing in the galaxy matches “#{@term}”." : "Type a job, invoice, account, pilot or star system in the box above." %>
+  </p></div>
+<% end %>
