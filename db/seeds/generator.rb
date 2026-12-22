@@ -61,12 +61,13 @@ module Seeds
         end
       end
 
-      # Adds the sellers and items that are missing, and returns how many of each. Nothing here is random.
+      # Adds the sellers and items that are missing, sets every item's unit weight, and returns how many of each. Nothing here is random.
       def add_sellers(today: Date.current)
         before = [Account.count, Item.count]
+        unit_weights = items.values.reduce(:merge).transform_values { |item| item.fetch("unit_kg") }
         sellers.each do |entry|
           seller = add_account(entry, today)
-          entry.fetch("items").each { |name| seller.items.find_or_create_by!(name:) }
+          entry.fetch("items").each { |name| seller.items.find_or_initialize_by(name:).update!(unit_weight_kg: unit_weights.fetch(name)) }
         end
         [Account.count - before.first, Item.count - before.last]
       end

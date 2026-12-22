@@ -16,11 +16,24 @@ document.addEventListener("change", async (event) => {
   const form = event.target.closest("form[data-autosave]")
   if (!form) return
 
+  keepWeightInStep(form, event.target)
   const body = new FormData()
   for (const name of ["_method", "authenticity_token"]) body.append(name, form.elements[name].value)
   body.append(event.target.name, event.target.value)
   showChanges(await fetch(form.action, { method: "POST", body, headers: { Accept: "text/vnd.turbo-stream.html" } }))
 })
+
+// The weight comes from the quantity, unless it is typed. The one that no longer holds is emptied until the reply fills it in,
+// so clicking Book job straight away can't send it.
+function keepWeightInStep(form, changed) {
+  const quantity = form.elements["booking[quantity]"]
+  const weight = form.elements["booking[mass_tonnes]"]
+  const outdated = changed === weight ? quantity : weight
+  const linked = [quantity, weight, form.elements["booking[cargo]"], form.elements["booking[seller_id]"]]
+  if (!linked.includes(changed) || !quantity.value || !changed.value) return
+
+  outdated.value = outdated.defaultValue = ""
+}
 
 // While waiting for Claude, checks now and then in case a live update was missed.
 setInterval(async () => {

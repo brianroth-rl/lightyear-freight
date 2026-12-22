@@ -1,59 +1,62 @@
-# What a load of each item weighs, in metric tons, and the type of freight it is. The history uses both: a pilot is only
-# given explosives or restricted freight with the permit for it, which is in pilots.yml. The types are our own choice.
+# What a load of each item weighs in our history, in metric tons (load), what one weighs in kilograms (unit_kg), and the type
+# of freight it is. Unit weights marked wiki come from Wookieepedia, and the rest are our own estimates.
+#
+# The history uses the loads and types: a pilot is only given explosives or restricted freight with the permit for it,
+# which is in pilots.yml. The types are our own choice.
 #
 # Loads over 250 tons need a heavy freight license, so only a few items go that high.
 general:
-  DL-44 heavy blaster pistols: [2, 30]
-  E-11 blaster rifles: [5, 80]
-  A280 blaster rifles: [5, 70]
-  EE-4 carbine rifles: [5, 50]
-  JT-12 jetpacks: [5, 40]
-  Adventurer slugthrower rifles: [5, 60]
-  6-2Aug2 hunting rifles: [5, 50]
-  VT-33d blaster pistols: [2, 30]
-  ACH-14 combat helmets: [5, 45]
-  KX-series security droids: [20, 160]
-  LJ-50 concussion rifles: [5, 60]
-  Caltrop-5 chaff guns: [5, 50]
-  X-30 precision blaster pistols: [2, 25]
-  Force pikes: [5, 40]
-  Hush-98 comlinks: [2, 15]
-  GU-series police droids: [20, 150]
-  Gian heavy patrol speeders: [80, 320]
-  E-5 blaster rifles: [5, 90]
-  Electrostaffs: [5, 40]
-  Buirk'alor-class speeders: [40, 240]
-  Balutar-class swoops: [20, 120]
-  ANc 2.7 tracking computers: [5, 60]
-  ANq 3.6 sensor computers: [5, 60]
-  ANs-7e forward sensors: [5, 80]
-  Q4-E quadnoculars: [2, 20]
-  74-Z speeder bikes: [15, 140]
-  BARC speeders: [20, 180]
-  C-PH patrol speeder bikes: [15, 130]
-  57-D delivery speeders: [30, 260]
-  125-Zr repulsor units: [40, 350]
+  DL-44 heavy blaster pistols: { load: [2, 30], unit_kg: 1.3 } # wiki
+  E-11 blaster rifles: { load: [5, 80], unit_kg: 4.5 } # wiki
+  A280 blaster rifles: { load: [5, 70], unit_kg: 6.7 } # wiki
+  EE-4 carbine rifles: { load: [5, 50], unit_kg: 3.5 }
+  JT-12 jetpacks: { load: [5, 40], unit_kg: 30 }
+  Adventurer slugthrower rifles: { load: [5, 60], unit_kg: 4 } # wiki
+  6-2Aug2 hunting rifles: { load: [5, 50], unit_kg: 4.5 }
+  VT-33d blaster pistols: { load: [2, 30], unit_kg: 1.2 }
+  ACH-14 combat helmets: { load: [5, 45], unit_kg: 1.5 }
+  KX-series security droids: { load: [20, 160], unit_kg: 120 }
+  LJ-50 concussion rifles: { load: [5, 60], unit_kg: 12 }
+  Caltrop-5 chaff guns: { load: [5, 50], unit_kg: 5 }
+  X-30 precision blaster pistols: { load: [2, 25], unit_kg: 1.1 }
+  Force pikes: { load: [5, 40], unit_kg: 2.9 } # wiki
+  Hush-98 comlinks: { load: [2, 15], unit_kg: 0.05 } # wiki
+  GU-series police droids: { load: [20, 150], unit_kg: 90 }
+  Gian heavy patrol speeders: { load: [80, 320], unit_kg: 2500 }
+  E-5 blaster rifles: { load: [5, 90], unit_kg: 2.2 } # wiki
+  Electrostaffs: { load: [5, 40], unit_kg: 2 } # wiki
+  Buirk'alor-class speeders: { load: [40, 240], unit_kg: 4000 }
+  Balutar-class swoops: { load: [20, 120], unit_kg: 250 }
+  ANc 2.7 tracking computers: { load: [5, 60], unit_kg: 40 }
+  ANq 3.6 sensor computers: { load: [5, 60], unit_kg: 60 }
+  ANs-7e forward sensors: { load: [5, 80], unit_kg: 150 }
+  Q4-E quadnoculars: { load: [2, 20], unit_kg: 1 }
+  74-Z speeder bikes: { load: [15, 140], unit_kg: 200 }
+  BARC speeders: { load: [20, 180], unit_kg: 350 }
+  C-PH patrol speeder bikes: { load: [15, 130], unit_kg: 300 }
+  57-D delivery speeders: { load: [30, 260], unit_kg: 1500 }
+  125-Zr repulsor units: { load: [40, 350], unit_kg: 800 }
 explosives:
-  Class-A thermal detonators: [2, 20]
-  C-25 fragmentation grenades: [2, 30]
-  LX-4 proton mines: [10, 90]
-  ST2 concussion missiles: [20, 140]
-  MG7-A proton torpedoes: [15, 120]
-  Groundshaker 7 sonic grenades: [3, 40]
+  Class-A thermal detonators: { load: [2, 20], unit_kg: 0.5 }
+  C-25 fragmentation grenades: { load: [2, 30], unit_kg: 0.6 }
+  LX-4 proton mines: { load: [10, 90], unit_kg: 15 }
+  ST2 concussion missiles: { load: [20, 140], unit_kg: 60 }
+  MG7-A proton torpedoes: { load: [15, 120], unit_kg: 100 }
+  Groundshaker 7 sonic grenades: { load: [3, 40], unit_kg: 0.7 }
 restricted:
-  Z-6 rotary blaster cannons: [10, 90]
-  RPS-6 rocket launchers: [10, 90]
-  ZX miniature flame projectors: [2, 25]
-  DF.9 turrets: [60, 220]
-  SP.9 mobile artillery: [120, 300]
-  FC-1 flechette launchers: [10, 80]
-  Viper probe droids: [15, 110]
-  B1-series battle droids: [40, 240]
-  Armored Assault Tanks: [150, 300]
-  Multi-Troop Transports: [180, 320]
-  Fang fighters: [60, 240]
-  MG7-A torpedo launchers: [20, 140]
-  MG5 concussion missile launchers: [15, 110]
-  IX4-B laser cannons: [20, 150]
-  KX5 laser cannons: [40, 220]
-  AV-7 anti-vehicle cannons: [90, 270]
+  Z-6 rotary blaster cannons: { load: [10, 90], unit_kg: 16 } # wiki
+  RPS-6 rocket launchers: { load: [10, 90], unit_kg: 9 }
+  ZX miniature flame projectors: { load: [2, 25], unit_kg: 3 }
+  DF.9 turrets: { load: [60, 220], unit_kg: 10000 }
+  SP.9 mobile artillery: { load: [120, 300], unit_kg: 30000 }
+  FC-1 flechette launchers: { load: [10, 80], unit_kg: 20 } # wiki
+  Viper probe droids: { load: [15, 110], unit_kg: 180 }
+  B1-series battle droids: { load: [40, 240], unit_kg: 65 } # wiki
+  Armored Assault Tanks: { load: [150, 300], unit_kg: 50000 }
+  Multi-Troop Transports: { load: [180, 320], unit_kg: 90000 }
+  Fang fighters: { load: [60, 240], unit_kg: 8000 }
+  MG7-A torpedo launchers: { load: [20, 140], unit_kg: 600 }
+  MG5 concussion missile launchers: { load: [15, 110], unit_kg: 500 }
+  IX4-B laser cannons: { load: [20, 150], unit_kg: 1000 }
+  KX5 laser cannons: { load: [40, 220], unit_kg: 4000 }
+  AV-7 anti-vehicle cannons: { load: [90, 270], unit_kg: 30000 }

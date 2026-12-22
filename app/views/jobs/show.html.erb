@@ -114,6 +114,9 @@
           <% end %>
           <dt class="text-base-content/70">Pilot</dt><dd><%= link_to @job.pilot.name, pilot_path(@job.pilot), class: "link" %></dd>
           <dt class="text-base-content/70">Ship</dt><dd><%= @job.pilot.ship_name %></dd>
+          <% if @job.quantity %>
+            <dt class="text-base-content/70">Quantity</dt><dd><%= number_with_delimiter(@job.quantity) %></dd>
+          <% end %>
           <dt class="text-base-content/70">Mass</dt><dd><%= pluralize(@job.mass_tonnes, "metric ton") %></dd>
           <dt class="text-base-content/70">Quoted</dt><dd><%= credits(@job.quoted_price) %></dd>
           <dt class="text-base-content/70">Tariff</dt><dd><%= job_tariff(@job) %></dd>

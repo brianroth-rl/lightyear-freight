@@ -28,7 +28,7 @@ module Scoring
       key = @entry.fetch("expected")
       {
         "customer_id" => account(key["customer"])&.id, "seller_id" => account(key["seller"])&.id, "cargo" => key["item"],
-        "mass_tonnes" => key["weight"], "origin" => key["origin"] == "either" ? :either : key["origin"], "destination" => key["destination"],
+        "quantity" => key["quantity"], "mass_tonnes" => key["weight"], "origin" => key["origin"] == "either" ? :either : key["origin"], "destination" => key["destination"],
         "promised_at" => key["days"] && Time.zone.parse("#{@today + key['days']} #{key.fetch('time', '17:00')}"),
         "pilot_id" => pilot(key["pilot"]), "quoted_price" => key["price"] || suggested_price(key)
       }

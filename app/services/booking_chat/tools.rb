@@ -21,24 +21,28 @@ module BookingChat
       tool("find_customers", "Finds customers by part of their name or their contact's name. If nothing matches, it lists every customer.",
            { search: { type: "string" } }),
       tool("find_sellers", "Finds sellers by part of their name or of an item they sell, such as \"detonators\". Gives each seller's whole " \
-                           "list. If nothing matches, it lists every seller.",
+                           "list, with what one of each item weighs. If nothing matches, it lists every seller.",
            { search: { type: "string" } }),
-      tool("past_jobs", "A customer's latest jobs: cargo, seller, weight, route, price, and whether each was late.",
+      tool("past_jobs", "A customer's latest jobs: cargo, seller, quantity if known, weight, route, price, and whether each was late.",
            { customer_id: { type: "integer" } }),
       tool("pilots", "Our active pilots, the most available first, with ship, license, the most weight it covers, how many jobs each " \
                      "has in progress, and whether they are flying one of them now. Once the booking has a weight, pilots who can't take " \
                      "it are left out."),
-      tool("suggest_price", "Our suggested price for a weight, based on past jobs. Distance changes the price, so give the origin and " \
+      tool("suggest_price", "Our suggested price, based on past jobs. Give a weight, or an item and a quantity. Distance changes the price, so give the origin and " \
                             "destination if you know both.",
-           { weight_metric_tons: { type: "integer" }, origin: { type: "string" }, destination: { type: "string" } },
-           required: [:weight_metric_tons]),
+           {
+             weight_metric_tons: { type: "integer" }, item: { type: "string", description: "Written exactly as it is on the seller's list." },
+             quantity: { type: "integer" }, origin: { type: "string" }, destination: { type: "string" }
+           }, required: []),
       tool("update_booking",
            "Fills in the booking form, except the price. Send everything you know in one call, and leave out fields you aren't changing. " \
            "Returns the booking, and why any value was refused.",
            {
              customer_id: { type: "integer" }, seller_id: { type: "integer" },
              item: { type: "string", description: "One item from the seller's list, written exactly as it is there." },
-             weight_metric_tons: { type: "integer" }, origin: { type: "string" }, destination: { type: "string" },
+             quantity: { type: "integer", description: "How many of the item. The weight is worked out from it, so don't send both." },
+             weight_metric_tons: { type: "integer", description: "Only if the manager gave a weight. It replaces the quantity." },
+             origin: { type: "string" }, destination: { type: "string" },
              promised_at: { type: "string", description: "YYYY-MM-DD HH:MM in UTC. Use YYYY-MM-DD if no time was given, which means 17:00." },
              pilot_id: { type: "integer" },
              clear: { type: "array", items: { type: "string", enum: UpdateBooking::NAMES.values }, description: "Fields to empty." },
@@ -76,7 +80,7 @@ module BookingChat
       when "find_sellers" then find_sellers(input["search"].to_s)
       when "past_jobs" then past_jobs(input["customer_id"])
       when "pilots" then pilots
-      when "suggest_price" then suggest_price(input["weight_metric_tons"].to_i, *input.values_at("origin", "destination").compact_blank)
+      when "suggest_price" then suggest_price(weight_for(input), *input.values_at("origin", "destination").compact_blank)
       when "update_booking", "set_price" then update_booking(input)
       else raise BadInput, "There is no tool called #{name}."
       end
@@ -101,8 +105,23 @@ module BookingChat
       # Every word has to match, with or without a plural s.
       words = search.downcase.split.map { |word| word.length > 3 ? word.delete_suffix("s") : word }
       found = sellers.select { |seller| words.any? && [nil, *seller.items].any? { |item| matches?("#{seller.name} #{item&.name}", words) } }
-      facts = ->(seller) { { id: seller.id, name: seller.name, home_system: seller.home_system, items: seller.items.map(&:name) } }
+      facts = ->(seller) { { id: seller.id, name: seller.name, home_system: seller.home_system, items: seller.items.map { |item| item_facts(item) } } }
       found.any? ? { matches: found.map(&facts) } : { matches: [], every_seller: sellers.map(&facts) }
+    end
+
+    def item_facts(item)
+      { name: item.name, unit_weight_kg: item.unit_weight_kg&.to_f }.compact
+    end
+
+    # The weight Claude gave, or what the items weigh.
+    def weight_for(input)
+      return input["weight_metric_tons"].to_i if input["weight_metric_tons"]
+
+      quantity = input["quantity"].to_i
+      raise BadInput, "Give a weight, or an item and a quantity of at least 1." unless quantity.positive?
+
+      item = Item.where.not(unit_weight_kg: nil).find_by(name: input["item"]) or raise BadInput, "We don't know what that item weighs."
+      item.tons_for(quantity)
     end
 
     def matches?(text, words)
@@ -113,7 +132,7 @@ module BookingChat
       customer = Account.find_by(id: customer_id) or raise BadInput, "There is no customer with that id."
       customer.jobs.includes(:seller).newest_first.limit(MAX_PAST_JOBS).map do |job|
         {
-          reference: job.reference, status: job.status, cargo: job.cargo, seller: job.seller&.name, weight_metric_tons: job.mass_tonnes,
+          reference: job.reference, status: job.status, cargo: job.cargo, seller: job.seller&.name, quantity: job.quantity, weight_metric_tons: job.mass_tonnes,
           origin: job.origin, destination: job.destination, price_credits: job.quoted_price,
           promised_on: job.promised_at.to_date.iso8601, late: job.late?
         }
@@ -145,7 +164,7 @@ module BookingChat
       distance = StarMap.new.route(*ends)&.distance if ends.size == 2
       suggestion = SuggestedPrice.for(weight, distance:) or raise BadInput, "There are no past jobs to base a price on."
       {
-        suggested_credits: suggestion.amount, for_distance_credits: suggestion.distance_part || "not counted", based_on: "the #{suggestion.jobs_count} past jobs closest in weight",
+        weight_metric_tons: weight, suggested_credits: suggestion.amount, for_distance_credits: suggestion.distance_part || "not counted", based_on: "the #{suggestion.jobs_count} past jobs closest in weight",
         lowest_credits: suggestion.lowest, highest_credits: suggestion.highest
       }
     end

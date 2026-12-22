@@ -4,10 +4,12 @@ module BookingChat
   class UpdateBooking
     # Our field => the name Claude uses
     NAMES = {
-      "customer_id" => "customer", "seller_id" => "seller", "cargo" => "item", "mass_tonnes" => "weight_metric_tons", "origin" => "origin",
+      "customer_id" => "customer", "seller_id" => "seller", "cargo" => "item", "quantity" => "quantity", "mass_tonnes" => "weight_metric_tons", "origin" => "origin",
       "destination" => "destination", "promised_at" => "promised_at", "pilot_id" => "pilot", "quoted_price" => "price_credits"
     }.freeze
     INPUTS = NAMES.merge("customer_id" => "customer_id", "seller_id" => "seller_id", "pilot_id" => "pilot_id").invert.freeze
+    # The weight comes from the quantity, so a change to either replaces the other.
+    LINKED = { "quantity" => "mass_tonnes", "mass_tonnes" => "quantity" }.freeze
     DEFAULT_TIME = "17:00".freeze
 
     attr_reader :changed_fields
@@ -54,9 +56,14 @@ module BookingChat
     def allowed(values)
       return values if @input["replace_hand_set"]
 
-      protected_fields = values.keys & @booking.hand_set.to_a
-      protected_fields.each { |field| refuse(field, "The manager set this by hand. Change it only if they ask you to.") }
+      by_hand = @booking.hand_set.to_a
+      protected_fields = values.keys.select { |field| by_hand.include?(field) || by_hand.include?(LINKED[field]) }
+      protected_fields.each { |field| refuse(field, by_hand_reason(by_hand.include?(field) ? field : LINKED[field])) }
       values.except(*protected_fields)
+    end
+
+    def by_hand_reason(field)
+      "The manager set #{NAMES.fetch(field)} by hand. Change it only if they ask you to."
     end
 
     # Undoes the values that don't make sense, until what is left does.
@@ -76,8 +83,9 @@ module BookingChat
 
     # Starts again from what was saved, because an account that filled something in may just have been refused.
     def follow_accounts(fields)
-      @booking.restore_attributes(Booking::FOLLOWERS - fields)
+      @booking.restore_attributes(Booking::FOLLOWERS + LINKED.keys - fields)
       @booking.follow_accounts
+      @booking.follow_quantity
     end
 
     def refuse(field, reason)
@@ -89,6 +97,7 @@ module BookingChat
       changed = @booking.changed & Booking::FIELDS
       # A price only comes from Claude when the manager named it, so it counts as theirs.
       @booking.hand_set = (@booking.hand_set.to_a - changed) | (changed & ["quoted_price"]).select { @booking.quoted_price }
+      @booking.hand_set -= @booking.worked_out
       @booking.fill_in_price
       @changed_fields = @booking.changed & Booking::FIELDS
       @booking.save!

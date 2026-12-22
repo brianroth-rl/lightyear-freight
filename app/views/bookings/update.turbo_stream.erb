@@ -4,7 +4,7 @@
   <% if (@sent | @changed_fields).intersect?(BookingsHelper::TRIP_DEPENDS_ON) %>
     <%= turbo_stream.update "booking_trip", partial: "bookings/trip", locals: { booking: @booking } %>
   <% end %>
-  <% with_dependent_fields(@sent | @changed_fields).each do |field| %>
+  <% with_dependent_fields(@sent | @changed_fields, @booking).each do |field| %>
     <%= turbo_stream.replace "field_#{field}", partial: "bookings/field",
                              locals: { booking: @booking, field:, updated: @sent.exclude?(field) && @changed_fields.include?(field) } %>
   <% end %>

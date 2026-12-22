@@ -4,7 +4,7 @@ RSpec.describe Scoring::RunBookingScore do
   before { Seeds::Generator.new(older: false).call }
 
   let(:samples) { Scoring::BookingSample.all }
-  let(:all_words) { "Coruscant, Corellian, Trade Federation, Geonosis, February, already passed, weighs 35 tons, AI?" }
+  let(:all_words) { "Coruscant, Corellian, Trade Federation, Geonosis, February, already passed, weighs 35 tons, 3 metric tons, AI?" }
 
   def run
     described_class.new(model: "claude-opus-5-5").call
@@ -37,8 +37,8 @@ RSpec.describe Scoring::RunBookingScore do
     tools
   end
 
-  it "has 12 different requests that the seeded company can answer", :aggregate_failures do
-    expect(samples.map(&:name).uniq.size).to eq(12)
+  it "has 13 different requests that the seeded company can answer", :aggregate_failures do
+    expect(samples.map(&:name).uniq.size).to eq(13)
     expect(samples.flat_map(&:missing)).to be_empty
     expect(samples.flat_map(&:messages).join).not_to include("%{")
   end
@@ -50,7 +50,7 @@ RSpec.describe Scoring::RunBookingScore do
 
     expect(result.results.flat_map { |one| one["problems"] }).to be_empty
     expect(result).to be_complete
-    expect(result.count("right")).to eq(12)
+    expect(result.count("right")).to eq(13)
     expect(result.cost_usd).to be_positive
   end
 
@@ -64,10 +64,10 @@ RSpec.describe Scoring::RunBookingScore do
     text = Scoring::BookingReport.new(result).to_s
 
     expect(result.count("right")).to eq(0)
-    expect(result.refused_count).to eq(13)
-    expect(text).to include("Right            0 of 12", "Guessed:  weight_metric_tons, 7", "Missed:   promised_at", "Wrong:    item, ANs-7e forward sensors instead of E-11 blaster rifles")
+    expect(result.refused_count).to eq(14)
+    expect(text).to include("Right            0 of 13", "Guessed:  weight_metric_tons, 7", "Missed:   promised_at", "Wrong:    item, ANs-7e forward sensors instead of E-11 blaster rifles")
     expect(text).to include("Not said: nothing in the reply matches Geonosis", "Vague: promised_at \"placeholder\"", "Claude:   All done.")
-    expect(Scoring::BookingReport.history([result])).to match(%r{claude-opus-5-5 .* 0/12 .* 13 })
+    expect(Scoring::BookingReport.history([result])).to match(%r{claude-opus-5-5 .* 0/13 .* 14 })
   end
 
   it "never sends the answer key" do
@@ -84,7 +84,7 @@ RSpec.describe Scoring::RunBookingScore do
     expect(WebMock).to have_requested(:post, ClaudeHelpers::CLAUDE_URL).times(3)
     expect([result.count("failed"), result.marked_count, Booking.count]).to eq([3, 0, 0])
     expect(result).not_to be_complete
-    expect(Scoring::BookingReport.new(result).to_s).to include("Failed           3", "Not finished     3 of 12", "Error:    Claude didn't accept the API key")
+    expect(Scoring::BookingReport.new(result).to_s).to include("Failed           3", "Not finished     3 of 13", "Error:    Claude didn't accept the API key")
   end
 
   it "sends nothing when a customer is missing", :aggregate_failures do

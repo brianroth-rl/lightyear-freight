@@ -1,8 +1,8 @@
 <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
   <table class="table">
-    <thead><tr><th>Item</th></tr></thead>
+    <thead><tr><th>Item</th><th class="text-right">Unit weight</th></tr></thead>
     <tbody>
-      <% @account.items.each do |item| %><tr class="hover:bg-base-200"><td><%= item.name %></td></tr><% end %>
+      <% @account.items.each do |item| %><tr class="hover:bg-base-200"><td><%= item.name %></td><td class="text-right"><%= unit_weight(item) %></td></tr><% end %>
     </tbody>
   </table>
 </div>

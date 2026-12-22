@@ -17,6 +17,8 @@ class Job < ApplicationRecord
   validates :reference, presence: true, uniqueness: true
   validates :origin, :destination, :cargo, :promised_at, presence: true
   validates :mass_tonnes, :quoted_price, numericality: { only_integer: true, greater_than: 0 }
+  # Only known if the job was booked by the number of items.
+  validates :quantity, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :picked_up_at, presence: true, if: -> { in_transit? || delivered? }
   validates :delivered_at, presence: true, if: :delivered?
   validates :tariff_rate, numericality: { in: 0..100 }, allow_nil: true

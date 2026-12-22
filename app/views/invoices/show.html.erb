@@ -90,7 +90,7 @@
           <dt class="text-base-content/70">Issued</dt><dd><%= short_date(@invoice.issued_on) %></dd>
           <dt class="text-base-content/70">Due</dt><dd><%= short_date(@invoice.due_on) %></dd>
           <dt class="text-base-content/70">Paid</dt><dd><%= @invoice.paid? ? short_date(@invoice.paid_on) : "Not yet" %></dd>
-          <dt class="text-base-content/70">Cargo</dt><dd><%= job.cargo %>, <%= pluralize(job.mass_tonnes, "metric ton") %></dd>
+          <dt class="text-base-content/70">Cargo</dt><dd><%= cargo_text(job) %>, <%= pluralize(job.mass_tonnes, "metric ton") %></dd>
           <% if job.seller %>
             <dt class="text-base-content/70">Seller</dt><dd><%= link_to job.seller.name, account_path(job.seller), class: "link" %></dd>
           <% end %>

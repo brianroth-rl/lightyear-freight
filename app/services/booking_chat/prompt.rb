@@ -11,7 +11,7 @@ module BookingChat
     def self.facts(booking)
       pilot = booking.pilot
       {
-        customer: account_facts(booking.customer), seller: account_facts(booking.seller), item: booking.cargo,
+        customer: account_facts(booking.customer), seller: account_facts(booking.seller), item: booking.cargo, quantity: booking.quantity,
         weight_metric_tons: booking.mass_tonnes,
         origin: booking.origin, destination: booking.destination, promised_at: booking.promised_at&.strftime("%Y-%m-%d %H:%M"),
         pilot: pilot && pilot_facts(booking), price_credits: booking.quoted_price, tariff: tariff_facts(booking),

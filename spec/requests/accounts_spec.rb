@@ -62,7 +62,7 @@ RSpec.describe "Accounts" do
     get account_path(customer)
     page = Nokogiri::HTML(response.body)
     expect(page.css("nav[aria-label='Account details'] a").map(&:text)).to eq(%w[Items Sales Purchases Invoices])
-    expect(page.css("tbody td").map(&:text)).to eq(["Force pikes"])
+    expect(page.css("tbody td").map(&:text)).to eq(["Force pikes", "Not known"])
     expect(page.at_css("[aria-label=Summary]").text).to include("Seller")
 
     get account_path(customer, tab: "purchases")

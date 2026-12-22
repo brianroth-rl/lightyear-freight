@@ -5,8 +5,10 @@ module BookingsHelper
   TRIP_DEPENDS_ON = %w[origin destination promised_at].freeze
 
   # Adds the fields whose notes have to be shown again when these change.
-  def with_dependent_fields(fields)
+  def with_dependent_fields(fields, booking)
     fields |= Booking::FOLLOWERS if fields.intersect?(%w[customer_id seller_id])
+    fields |= ["quantity"] if fields.include?("cargo")
+    fields |= ["mass_tonnes"] if fields.include?("quantity") && (booking.quantity || fields.include?("mass_tonnes"))
     fields |= ["promised_at"] if fields.intersect?(%w[origin destination])
     fields |= ["quoted_price"] if fields.intersect?(PRICE_DEPENDS_ON)
     fields.include?("mass_tonnes") ? fields | ["pilot_id"] : fields
@@ -21,8 +23,23 @@ module BookingsHelper
 
   # Such as "Force pikes from SoroSuub Corporation for Echo Base, Nevarro → ?"
   def booking_summary(booking)
-    "#{booking.cargo || 'Item to be decided'} from #{booking.seller&.name || 'a seller to be decided'} for #{booking.customer&.name || 'a customer to be decided'}, " \
+    "#{booking.cargo ? cargo_text(booking) : 'Item to be decided'} from #{booking.seller&.name || 'a seller to be decided'} for #{booking.customer&.name || 'a customer to be decided'}, " \
       "#{booking.origin || '?'} → #{booking.destination || '?'}"
+  end
+
+  # Such as "500 × E-11 blaster rifles", for a booking or a job. Without a quantity it's only the item.
+  def cargo_text(record)
+    record.quantity ? "#{number_with_delimiter(record.quantity)} × #{record.cargo}" : record.cargo
+  end
+
+  # What one weighs, such as "4.5 kg" or "30 metric tons"
+  def unit_weight(item)
+    kilograms = item.unit_weight_kg or return "Not known"
+    tons = kilograms / 1_000
+    format = { precision: 3, strip_insignificant_zeros: true, delimiter: "," }
+    return "#{number_with_precision(kilograms, **format)} kg" if tons < 1
+
+    "#{number_with_precision(tons, **format)} metric #{'ton'.pluralize(tons)}"
   end
 
   def heavier_than_ever(booking)

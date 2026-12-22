@@ -62,7 +62,7 @@ far. The instructions are in `app/prompts/book_job.md.erb`, and what Claude can 
 
 | To | Run |
 |---|---|
-| Score Claude on 12 sample requests | `docker compose exec app rake claude:score_bookings` |
+| Score Claude on 13 sample requests | `docker compose exec app rake claude:score_bookings` |
 | Score another model | `docker compose exec app rake claude:score_bookings MODEL=claude-sonnet-5-5` |
 | List earlier runs (free) | `docker compose exec app rake claude:booking_scores` |
 | See one run and its instructions (free) | `docker compose exec app rake claude:booking_scores RUN=1` |

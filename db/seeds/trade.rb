@@ -16,7 +16,7 @@ module Seeds
       @permits = permits
       @accounts = Account.all.index_by(&:name)
       @pilots = Pilot.order(:id).to_a
-      @items = items.flat_map { |type, weights| weights.map { |name, range| item(name, range, type) } }.index_by(&:name)
+      @items = items.flat_map { |type, weights| weights.map { |name, details| item(name, details.fetch("load"), type) } }.index_by(&:name)
       @star_map = StarMap.new
       @free_from = Hash.new(Time.zone.at(0))
     end

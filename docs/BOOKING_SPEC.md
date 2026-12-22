@@ -62,10 +62,10 @@ Claude can only use these tools. All but the last only read.
 | Tool | What it gives back |
 |---|---|
 | `find_customers` | Customers matching a name or contact, with home system, outstanding balance and past due amount |
-| `find_sellers` | Sellers matching a name or an item, with home system and everything they sell |
-| `past_jobs` | A customer's recent jobs: cargo, seller, weight, route, price and whether each was late |
+| `find_sellers` | Sellers matching a name or an item, with home system and everything they sell, with unit weights |
+| `past_jobs` | A customer's recent jobs: cargo, seller, quantity if known, weight, route, price and whether each was late |
 | `pilots` | Active pilots, with ship, license, number of jobs in progress and whether they are flying now. Fewest jobs first, then whoever's last job is due soonest |
-| `suggest_price` | Ruby's suggested price for a weight and trip, and how it was reached |
+| `suggest_price` | Ruby's suggested price for a weight, or an item and quantity, and trip, and how it was reached |
 | `update_booking` | Fills in or clears fields on this booking, and returns any problems Ruby found |
 | `set_price` | Sets the price to an amount the manager gave in the chat |
 
@@ -79,6 +79,8 @@ manager asks in the chat.
 - The cargo is one item from the seller's list. The origin and destination fill in from the two home systems, and can be
   changed. See [ACCOUNTS_SPEC.md](ACCOUNTS_SPEC.md).
 - Origin and destination must be different, and be systems we already serve.
+- A quantity, such as 500 rifles, is enough. Ruby works out the weight from the item's unit weight and rounds it up to
+  whole metric tons. Typing a weight instead clears the quantity, so the two never disagree.
 - Weight is a whole number of metric tons, at least 1. Over 400, the heaviest load so far,
   the page shows a warning but allows it.
 - The promised time must be in the future. If no time of day is given, it is 17:00. Times are UTC.
@@ -144,7 +146,7 @@ We stop after each stage so it can be tried and read.
    No AI.
 2. **The chat.** Turbo, Claude and its tools, live replies and the behind-the-scenes panel. It ends with a few
    real bookings, to see how it behaves and what it costs.
-3. **Checking Claude.** About 12 sample requests with known answers, including vague ones, a customer we don't
+3. **Checking Claude.** About 13 sample requests with known answers, including vague ones, a customer we don't
    have, an impossible date and a pasted email with instructions in it. One command runs and scores them.
 
 `docker compose exec app rake claude:score_bookings` has the conversations with Claude and compares each form

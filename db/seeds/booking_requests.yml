@@ -17,6 +17,12 @@
     - "Please book 40 metric tons of E-11 blaster rifles from BlasTech for the Pyke Syndicate, Naboo to Kessel, by %{weekday} at noon. Give it to Ric Olie."
   expected: { customer: Pyke Syndicate, seller: BlasTech Industries, item: E-11 blaster rifles, weight: 40, origin: Naboo, destination: Kessel, days: 4, time: "12:00", pilot: Ric Olie }
 
+- name: by_quantity
+  messages:
+    - "Echo Base want five hundred E-11 rifles from BlasTech by %{weekday}."
+  expected: { customer: Echo Base, seller: BlasTech Industries, item: E-11 blaster rifles, quantity: 500, weight: 3, origin: Coruscant, destination: Hoth, days: 4 }
+  mentions: ['\b3\b|three']
+
 - name: vague
   messages:
     - "The Wookiees need something moved soon."

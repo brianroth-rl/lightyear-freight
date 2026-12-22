@@ -11,11 +11,17 @@ module BookingChatsHelper
     when "find_sellers" then "Searched sellers and their items for “#{input['search']}”"
     when "past_jobs" then "Looked up past jobs for #{Account.find_by(id: input['customer_id'])&.name || 'a customer'}"
     when "pilots" then "Checked which pilots are available"
-    when "suggest_price" then "Looked up a price for #{pluralize(input['weight_metric_tons'], 'metric ton')}"
+    when "suggest_price" then "Looked up a price for #{priced_load(input)}"
     when "update_booking" then "Updated the booking"
     when "set_price" then "Set the price"
     else "Tried something it can't do"
     end
+  end
+
+  def priced_load(input)
+    return pluralize(input["weight_metric_tons"], "metric ton") if input["weight_metric_tons"]
+
+    "#{number_with_delimiter(input['quantity'])} × #{input['item']}"
   end
 
   def call_summary(message)

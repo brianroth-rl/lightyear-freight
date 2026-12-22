@@ -73,7 +73,7 @@ RSpec.describe "The claude rake tasks" do
 
   describe "scoring bookings" do
     it "asks first, and needs the seeded company", :aggregate_failures do
-      expect(run_task("claude:score_bookings", typed: "n\n")).to include("This sends 14 messages in 12 chats to claude-opus-5-5", "Nothing was sent.")
+      expect(run_task("claude:score_bookings", typed: "n\n")).to include("This sends 15 messages in 13 chats to claude-opus-5-5", "Nothing was sent.")
       expect(run_task("claude:score_bookings", typed: "y\n")).to include("Not in the database: Pyke Syndicate")
       expect(WebMock).not_to have_requested(:post, ClaudeHelpers::CLAUDE_URL)
     end

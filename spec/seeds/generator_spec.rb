@@ -50,8 +50,10 @@ RSpec.describe Seeds::Generator do
 
     it "pairs each customer with what they buy, from the seller that has it", :aggregate_failures do
       buys = (described_class.customers + described_class.sellers).to_h { |entry| [entry["name"], entry["buys"]] }
-      weights = described_class.items.values.reduce(:merge)
+      weights = described_class.items.values.reduce(:merge).transform_values { |item| item["load"] }
       items = Item.includes(:account).to_h { |item| [item.name, item.account] }
+      expect(items.keys).to match_array(weights.keys)
+      expect(Item.where(unit_weight_kg: nil)).to be_empty
       jobs.each do |job|
         expect(buys.fetch(job.customer.name)).to include(job.cargo), job.reference
         expect(job.seller).to eq(items.fetch(job.cargo)), job.reference

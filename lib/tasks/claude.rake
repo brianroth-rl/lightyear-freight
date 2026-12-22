@@ -48,7 +48,7 @@ namespace :claude do
     end
   end
 
-  desc "Score Claude on 12 sample booking requests. Spends money, so it asks first. MODEL=... tries another model."
+  desc "Score Claude on 13 sample booking requests. Spends money, so it asks first. MODEL=... tries another model."
   task score_bookings: :environment do
     model = choose_model.call(Rails.configuration.x.claude.model)
     score = Scoring::RunBookingScore.new(model:)

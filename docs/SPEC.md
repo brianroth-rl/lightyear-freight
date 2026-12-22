@@ -31,7 +31,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Model | What it holds |
 |---|---|
 | Account | A company we deal with, which can buy, sell or both: name, home system, contact, payment terms, and details such as industry, address and size. The customer on a job is an account. See [ACCOUNTS_SPEC.md](ACCOUNTS_SPEC.md) |
-| Item | Something an account sells. For now only a name |
+| Item | Something an account sells: its name and what one weighs, in kilograms |
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
 | Destination | A system we deliver to: name, region, and details such as terrain, main port, and pictures and facts from Wookieepedia. Jobs match it by name |
 | Tariff | What a destination charges on deliveries: a rate and the day it starts. See [TARIFF_SPEC.md](TARIFF_SPEC.md) |

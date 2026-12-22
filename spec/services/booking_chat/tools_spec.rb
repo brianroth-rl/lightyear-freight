@@ -4,7 +4,7 @@ RSpec.describe BookingChat::Tools do
   let(:booking) { Booking.create! }
   let(:tools) { described_class.new(booking) }
   let!(:customer) { create(:customer, name: "The Left Sock Foundation", contact_name: "Lefty") }
-  let!(:seller) { create(:account, name: "Boot & Sock", home_system: "Naboo", items: [Item.new(name: "Wool socks"), Item.new(name: "Boots")]) }
+  let!(:seller) { create(:account, name: "Boot & Sock", home_system: "Naboo", items: [Item.new(name: "Wool socks", unit_weight_kg: 0.2), Item.new(name: "Boots")]) }
   let!(:pilot) { create(:pilot, name: "Ric Olie", licence: "Light freight") }
 
   before { create(:job, customer:, pilot:, origin: "Naboo", destination: "Kessel", mass_tonnes: 40, quoted_price: 1_400, promised_at: 1.month.ago) }
@@ -28,7 +28,7 @@ RSpec.describe BookingChat::Tools do
   it "finds who sells an item, and never takes one that isn't on the list", :aggregate_failures do
     other = create(:account, name: "Hats", items: [Item.new(name: "Top hats")])
     expect(run("find_sellers", search: "SOCKS wool")["matches"].sole)
-      .to eq("id" => seller.id, "name" => "Boot & Sock", "home_system" => "Naboo", "items" => ["Boots", "Wool socks"])
+      .to eq("id" => seller.id, "name" => "Boot & Sock", "home_system" => "Naboo", "items" => [{ "name" => "Boots" }, { "name" => "Wool socks", "unit_weight_kg" => 0.2 }])
     expect(run("find_sellers", search: "sock boots")["matches"].pluck("id")).to eq([seller.id])
     expect(run("find_sellers", search: "spoons")["every_seller"].pluck("id")).to eq([seller.id, other.id])
     expect(run("find_sellers", search: "")["matches"]).to be_empty
@@ -71,7 +71,7 @@ RSpec.describe BookingChat::Tools do
       expect(booking.reload).to have_attributes(
         customer:, seller:, pilot:, cargo: "Boots", promised_at: friday.in_time_zone.change(hour: 17), quoted_price: 1_400, hand_set: []
       )
-      expect(tools.changed_fields).to match_array(Booking::FIELDS)
+      expect(tools.changed_fields).to match_array(Booking::FIELDS - ["quantity"])
     end
 
     it "saves the good values and says why the others were refused", :aggregate_failures do
@@ -87,7 +87,7 @@ RSpec.describe BookingChat::Tools do
     it "leaves fields set by hand alone unless the manager asked", :aggregate_failures do
       booking.change_by_hand(seller_id: seller.id, cargo: "Boots")
       booking.save!
-      expect(run("update_booking", item: "Wool socks", clear: ["item"])["refused"]["item"]).to include("set this by hand")
+      expect(run("update_booking", item: "Wool socks", clear: ["item"])["refused"]["item"]).to include("by hand")
       expect(booking.reload.cargo).to eq("Boots")
 
       expect(run("update_booking", item: "Wool socks", replace_hand_set: true)["refused"]).to be_empty
@@ -104,10 +104,33 @@ RSpec.describe BookingChat::Tools do
       expect(booking.reload.mass_tonnes).to be_nil
     end
 
+    it "works out the weight from a quantity, and lets a weight replace it", :aggregate_failures do
+      result = run("update_booking", seller_id: seller.id, item: "Wool socks", quantity: 12_001)
+      expect(result["booking"]).to include("quantity" => 12_001, "weight_metric_tons" => 3, "price_credits" => 1_400)
+      expect(run("suggest_price", item: "Wool socks", quantity: 12_001)).to include("weight_metric_tons" => 3)
+      expect(run("suggest_price", item: "Boots", quantity: 1)).to include("don't know what that item weighs")
+      expect(run("update_booking", quantity: 900_000_000)["refused"].keys).to eq(["quantity"])
+      expect(booking.reload).to have_attributes(quantity: 12_001, mass_tonnes: 3, hand_set: [])
+      run("update_booking", weight_metric_tons: 7)
+      expect(booking.reload).to have_attributes(quantity: nil, mass_tonnes: 7)
+    end
+
+    it "doesn't replace a weight set by hand by sending a quantity, or the other way round", :aggregate_failures do
+      booking.change_by_hand(seller_id: seller.id, cargo: "Wool socks", mass_tonnes: 9)
+      booking.save!
+      expect(run("update_booking", quantity: 5_000)["refused"]["quantity"]).to include("set weight_metric_tons by hand")
+      expect(run("update_booking", quantity: 5_000, replace_hand_set: true)["booking"]).to include("weight_metric_tons" => 1)
+      expect(booking.reload.hand_set).to match_array(%w[seller_id cargo])
+      booking.change_by_hand(quantity: 20_000)
+      booking.save!
+      expect(run("update_booking", weight_metric_tons: 9)["refused"]["weight_metric_tons"]).to include("set quantity by hand")
+      expect(booking.reload).to have_attributes(quantity: 20_000, mass_tonnes: 4)
+    end
+
     it "leaves a price set by hand alone unless the manager asked", :aggregate_failures do
       booking.change_by_hand(quoted_price: 2_500)
       booking.save!
-      expect(run("set_price", price_credits: 1)["refused"]["price_credits"]).to include("set this by hand")
+      expect(run("set_price", price_credits: 1)["refused"]["price_credits"]).to include("by hand")
       expect(booking.reload.quoted_price).to eq(2_500)
       run("set_price", price_credits: 1_750, replace_hand_set: true)
       expect(booking.reload.quoted_price).to eq(1_750)

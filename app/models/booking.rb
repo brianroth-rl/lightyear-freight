@@ -2,13 +2,15 @@
 class Booking < ApplicationRecord
   include HasChat
 
-  FIELDS = %w[customer_id seller_id cargo mass_tonnes origin destination promised_at pilot_id quoted_price].freeze
+  FIELDS = %w[customer_id seller_id cargo quantity mass_tonnes origin destination promised_at pilot_id quoted_price].freeze
   NAMES = { "cargo" => "Item", "mass_tonnes" => "Weight", "quoted_price" => "Price", "promised_at" => "Promised time" }.freeze
 
   # Where a job starts and ends, until somebody chooses otherwise.
   HOMES = { "origin" => "seller", "destination" => "customer" }.freeze
   # What an account can fill in or clear.
   FOLLOWERS = [*HOMES.keys, "cargo"].freeze
+
+  MAX_TONS = 100_000
 
   belongs_to :customer, class_name: "Account", optional: true
   belongs_to :seller, class_name: "Account", optional: true
@@ -27,7 +29,10 @@ class Booking < ApplicationRecord
 
   # Whatever is filled in has to make sense, even in a booking saved for later.
   validates :cargo, length: { maximum: 255 }
-  validates :mass_tonnes, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 100_000 }, allow_nil: true
+  validates :quantity, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 100_000_000 }, allow_nil: true
+  # A weight worked out from the quantity can only be wrong because the quantity is.
+  validates :mass_tonnes, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_TONS }, allow_nil: true, unless: :quantity
+  validate :quantity_can_be_shipped
   validates :quoted_price, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 10_000_000 }, allow_nil: true
   validates :customer, presence: true, unless: -> { customer_id.nil? }
   validates :seller, presence: true, unless: -> { seller_id.nil? }
@@ -55,7 +60,8 @@ class Booking < ApplicationRecord
     assign_attributes(values)
     edited = changed & FIELDS
     follow_accounts
-    self.hand_set = (hand_set.to_a | edited).select { |field| self[field].present? }
+    follow_quantity
+    self.hand_set = ((hand_set.to_a | edited) - worked_out).select { |field| self[field].present? }
     fill_in_price
   end
 
@@ -69,6 +75,29 @@ class Booking < ApplicationRecord
     places.each_key { |place| self[place] = nil }
     places.each { |place, role| self[place] = home_of(role, place == "origin" ? destination : origin) }
     self.cargo = nil if seller_id_changed? && !cargo_changed? && !on_sellers_list?
+  end
+
+  # Works out the weight from the quantity. A weight that somebody gives instead replaces the quantity, so the two always agree.
+  def follow_quantity
+    return unless quantity_changed? || mass_tonnes_changed? || cargo_changed?
+
+    if mass_tonnes_changed? && mass_tonnes && !quantity_changed?
+      self.quantity = nil
+    elsif quantity
+      self.mass_tonnes = item&.tons_for(quantity)
+    elsif quantity_changed? && !mass_tonnes_changed?
+      self.mass_tonnes = nil
+    end
+  end
+
+  # The fields that nobody set, because they come from another one.
+  def worked_out
+    quantity ? ["mass_tonnes"] : []
+  end
+
+  # The item on the seller's list, which knows what one weighs.
+  def item
+    seller.items.find_by(name: cargo) if seller && cargo
   end
 
   # The system both accounts are in, if they share one. Then one end has to be chosen.
@@ -98,7 +127,7 @@ class Booking < ApplicationRecord
       rate = tariff_rate
       way = route
       job = Job.create!(
-        reference: Job.next_reference, customer:, seller:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
+        reference: Job.next_reference, customer:, seller:, pilot:, cargo:, quantity:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
         tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate),
         distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours,
         distance_price: way && SuggestedPrice.distance_part(way.distance)
@@ -188,6 +217,12 @@ class Booking < ApplicationRecord
     return errors.add(:cargo, "can't be chosen before the seller") if seller.nil?
 
     errors.add(:cargo, "isn't on #{seller.name}'s list, which has #{seller.items.map(&:name).to_sentence}")
+  end
+
+  def quantity_can_be_shipped
+    return unless quantity && mass_tonnes && mass_tonnes > MAX_TONS
+
+    errors.add(:quantity, "is too many. Together they weigh more than #{MAX_TONS.to_fs(:delimited)} metric tons")
   end
 
   def goes_somewhere

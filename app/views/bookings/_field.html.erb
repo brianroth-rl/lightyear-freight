@@ -1,6 +1,6 @@
 <%# locals: (booking:, field:, updated: false) %>
 <%# One field of the booking form, so that each can be updated by itself. %>
-<div id="field_<%= field %>" class="<%= class_names("rounded-field", "outline-2 outline-offset-4 outline-primary/60": updated) %>">
+<div id="field_<%= field %>" class="<%= class_names("rounded-field", "sm:col-span-2": field == "cargo", "outline-2 outline-offset-4 outline-primary/60": updated) %>">
   <%= fields :booking, model: booking do |form| %>
     <% case field %>
     <% when "customer_id" %>
@@ -13,6 +13,12 @@
       <%= form.label field, "Item", class: "label mb-1" %>
       <%= form.select field, booking.seller ? booking.seller.items.map(&:name) : [],
                       { include_blank: booking.seller ? "Choose an item" : "Choose a seller first" }, class: "select w-full", disabled: booking.seller.nil? %>
+    <% when "quantity" %>
+      <%= form.label field, "Quantity", class: "label mb-1" %>
+      <%= form.number_field field, min: 1, step: 1, class: "input w-full" %>
+      <% if (item = booking.item)&.unit_weight_kg %>
+        <p class="mt-1 text-sm text-base-content/70"><%= unit_weight(item) %> each. Fills in the weight, rounded up.</p>
+      <% end %>
     <% when "mass_tonnes" %>
       <%= form.label field, "Weight, in metric tons", class: "label mb-1" %>
       <%= form.number_field field, min: 1, max: 100_000, step: 1, class: "input w-full" %>
