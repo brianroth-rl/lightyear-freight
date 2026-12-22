@@ -1,18 +1,16 @@
 <% content_for :title, @destination.name %>
 <%= render "summary", destination: @destination %>
-<%= render "nearest", destination: @destination %>
-<%= render "tariffs", destination: @destination %>
 
-<section class="card border border-base-300 bg-base-100" aria-label="Jobs">
+<%# The tabs lead to #details, so choosing one doesn't go back up to the pictures. %>
+<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Jobs, nearest places and tariff">
   <div class="card-body gap-5">
-    <h2 class="card-title">Jobs delivering here</h2>
-    <%= render "jobs/filters", search: @search, url: destination_path(@destination), only_for: :destination %>
+    <nav class="tabs tabs-border" aria-label="Jobs, nearest places and tariff">
+      <% DestinationsController::TABS.each do |tab, name| %>
+        <%= link_to name, destination_path(@destination, tab:, anchor: "details"), class: class_names("tab", "tab-active": @tab == tab),
+                                                                                    aria: { current: ("page" if @tab == tab) } %>
+      <% end %>
+    </nav>
 
-    <% if @jobs.any? %>
-      <%= render "jobs/table", jobs: @jobs, search: @search %>
-      <%= render "shared/pager", records: @jobs, noun: "job" %>
-    <% else %>
-      <p class="p-8 text-center text-base-content/70"><%= filtered?(@search) ? "No jobs match these filters." : "No jobs yet." %></p>
-    <% end %>
+    <%= render "#{@tab}_tab", destination: @destination %>
   </div>
 </section>

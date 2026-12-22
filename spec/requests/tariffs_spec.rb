@@ -4,7 +4,7 @@ RSpec.describe "Tariffs" do
   let(:destination) { create(:destination, name: "Ord Mantell") }
 
   def section
-    get destination_path(destination)
+    get destination_path(destination, tab: "tariff")
     Nokogiri::HTML(response.body).at_css("#tariffs")
   end
 
@@ -16,7 +16,7 @@ RSpec.describe "Tariffs" do
     expect(section.text).to include("No tariff here.")
     post destination_tariffs_path(destination), params: { tariff: { rate: "7.5", starts_on: Date.current } }
 
-    expect(response).to redirect_to("/destinations/ord-mantell#tariffs")
+    expect(response).to redirect_to("/destinations/ord-mantell?tab=tariff#details")
     expect(rows).to eq([["7.5%", Date.current.strftime("%-d %b %Y"), "Further notice", "Current"]])
     expect(Nokogiri::HTML(response.body).at_css("[aria-label=Summary]").text.squish).to include("Tariff 7.5%")
   end

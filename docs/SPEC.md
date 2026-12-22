@@ -69,7 +69,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 1. **Home:** open issues: jobs at risk first, then the largest amount; issues with no amount follow, oldest first
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
-4. **Destinations:** list, and a page with a summary panel, the tariff rates and the jobs delivering there
+4. **Destinations:** list, and a page with a summary panel, and tabs for the jobs delivering there, the nearest places and the tariff rates
 5. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
    invoice section shows what will be billed so far. The forms for notes and charges stay closed until needed
 6. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.

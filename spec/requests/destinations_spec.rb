@@ -161,6 +161,18 @@ RSpec.describe "Destinations" do
       expect(page.at_css("select[name='q[pilot_id_eq]']")).to be_present
     end
 
+    it "has a tab for each section, and starts with the jobs", :aggregate_failures do
+      { nil => "Jobs", "nonsense" => "Jobs", "nearest" => "Nearest places", "tariff" => "Tariff" }.each do |tab, name|
+        get destination_path(mantell, tab:)
+        details = Nokogiri::HTML(response.body).at_css("#details")
+        expect(details.css("nav a").map(&:text)).to eq(["Jobs", "Nearest places", "Tariff"])
+        expect(details.css("nav a[aria-current=page]").map(&:text)).to eq([name])
+        expect([details.text.include?("No jobs yet."), details.text.include?("No lanes lead here yet."), details.text.include?("No tariff here.")])
+          .to eq(["Jobs", "Nearest places", "Tariff"].map { |each| each == name })
+      end
+      expect(Nokogiri::HTML(response.body).css("#details nav a").pluck("href")).to include("/destinations/ord-mantell?tab=nearest#details")
+    end
+
     it "copes with no jobs or details, and an unknown place", :aggregate_failures do
       get destination_path(kessel)
       expect(response.body).to include("No jobs yet.", "None yet")

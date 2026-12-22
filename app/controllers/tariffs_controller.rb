@@ -6,7 +6,7 @@ class TariffsController < ApplicationController
     @tariff = Tariff.new(tariff_params.merge(destination: @destination))
     return render :edit, status: :unprocessable_entity unless @tariff.save
 
-    redirect_to destination_path(@destination, anchor: "tariffs"), notice: "Tariff rate added."
+    redirect_to tariff_tab, notice: "Tariff rate added."
   end
 
   def edit; end
@@ -14,21 +14,25 @@ class TariffsController < ApplicationController
   def update
     return render :edit, status: :unprocessable_entity unless @tariff.update(tariff_params)
 
-    redirect_to destination_path(@destination, anchor: "tariffs"), notice: "Tariff rate changed."
+    redirect_to tariff_tab, notice: "Tariff rate changed."
   end
 
   def destroy
     @tariff.destroy!
-    redirect_to destination_path(@destination, anchor: "tariffs"), notice: "Tariff rate deleted."
+    redirect_to tariff_tab, notice: "Tariff rate deleted."
   end
 
   private
+
+  def tariff_tab
+    destination_path(@destination, tab: "tariff", anchor: "details")
+  end
 
   def set_tariff
     @tariff = @destination.tariffs.find(params[:id])
     return unless @tariff.locked?
 
-    redirect_to destination_path(@destination, anchor: "tariffs"), alert: "That rate has already started, so it can't be changed."
+    redirect_to tariff_tab, alert: "That rate has already started, so it can't be changed."
   end
 
   def tariff_params

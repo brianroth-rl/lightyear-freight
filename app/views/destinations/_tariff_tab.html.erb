@@ -1,0 +1,35 @@
+<%# locals: (destination:) %>
+<% rows = tariff_history(destination) %>
+<div id="tariffs" class="space-y-4">
+  <%= render layout: "shared/section_with_form", locals: { title: "Rates", button: "Add rate", id: "add-tariff", open: false } do %>
+    <%= render "tariffs/form", destination:, tariff: Tariff.new %>
+  <% end %>
+  <% if rows.any? %>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Rate</th><th>From</th><th>Until</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          <% rows.each do |tariff, ends_on, state| %>
+            <tr>
+              <td class="font-medium tabular-nums"><%= tariff_rate(tariff) %></td>
+              <td class="whitespace-nowrap"><%= short_date(tariff.starts_on) %></td>
+              <td class="whitespace-nowrap"><%= ends_on ? short_date(ends_on) : "Further notice" %></td>
+              <td><span class="badge badge-soft <%= { "Current" => "badge-success", "Coming" => "badge-info", "Past" => "badge-ghost" }[state] %>"><%= state %></span></td>
+              <td>
+                <% unless tariff.locked? %>
+                  <div class="flex justify-end gap-2">
+                    <%= link_to "Change", edit_destination_tariff_path(destination, tariff), class: "btn btn-sm" %>
+                    <%= button_to "Delete", destination_tariff_path(destination, tariff), method: :delete, class: "btn btn-ghost btn-sm" %>
+                  </div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-base-content/70">No tariff here.</p>
+  <% end %>
+  <p class="text-sm text-base-content/70">The rate on the day a job is booked is fixed on that job and added to its invoice.</p>
+</div>

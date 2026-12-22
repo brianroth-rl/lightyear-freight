@@ -1,0 +1,9 @@
+<%# locals: (destination:) %>
+<%= render "jobs/filters", search: @search, url: destination_path(destination), keep: { tab: "jobs" }, only_for: :destination %>
+
+<% if @jobs.any? %>
+  <%= render "jobs/table", jobs: @jobs, search: @search %>
+  <%= render "shared/pager", records: @jobs, noun: "job" %>
+<% else %>
+  <p class="p-8 text-center text-base-content/70"><%= filtered?(@search) ? "No jobs match these filters." : "No jobs yet." %></p>
+<% end %>
