@@ -35,7 +35,7 @@ RSpec.describe "Jobs" do
   end
 
   describe "GET /jobs/:reference" do
-    it "shows the notes, timeline and invoice" do
+    it "shows the notes and timeline in order, and the invoice", :aggregate_failures do
       job = create(:job, :delivered)
       create(:note, job:, body: "The goat is fine.")
       job.events.create!(kind: :arrived, description: "Arrived at Sirius B", occurred_at: 2.days.ago)
@@ -43,13 +43,33 @@ RSpec.describe "Jobs" do
 
       get job_path(job)
 
-      expect(response.body).to include("The goat is fine.", "Arrived at Sirius B", money("1,234"))
+      items = Nokogiri::HTML(response.body).css("#notes li").map { |item| item.text.squish }
+      expect(items).to match([/Arrived at Sirius B/, /The goat is fine\./])
+      expect(response.body).to include("Invoice (1,234)")
+      get job_path(job, tab: "invoice")
+      expect(response.body).to include(money("1,234"))
     end
 
-    it "shows a job that has nothing on it yet" do
-      get job_path(create(:job))
+    it "shows a job that has nothing on it yet", :aggregate_failures do
+      job = create(:job)
+      get job_path(job)
+      expect(response.body).to include("Not started, and nobody has written anything")
+      expect(Nokogiri::HTML(response.body).css("dt").map(&:text)).not_to include("Picked up", "Delivered", "Quantity")
 
-      expect(response.body).to include("Nobody has written anything", "Not started", "Invoice so far", "created when the job is delivered")
+      get job_path(job, tab: "invoice")
+      expect(response.body).to include("Invoice so far", "created when the job is delivered")
+      get job_path(job, tab: "reviews")
+      expect(response.body).to include("There are no notes to read yet.")
+    end
+
+    it "says when a job being flown should arrive, and opens on its activity", :aggregate_failures do
+      job = create(:job, :in_transit, picked_up_at: 1.day.ago, travel_hours: 72, promised_at: 1.day.from_now)
+      get job_path(job, tab: "nonsense")
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#details [aria-current=page]").text).to eq("Activity")
+      expected = page.css("dt").find { |term| term.text == "Delivery expected" }.next_element
+      expect(expected.text).to eq(2.days.from_now.strftime("%-d %b %Y, %H:%M"))
+      expect(expected.at_css(".text-warning")).to be_present
     end
 
     it "escapes HTML in notes" do

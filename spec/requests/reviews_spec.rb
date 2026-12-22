@@ -27,7 +27,7 @@ RSpec.describe "Reviews" do
       empty = create(:job)
 
       expect { post job_reviews_path(empty) }.not_to have_enqueued_job
-      expect(response).to redirect_to(job_path(empty))
+      expect(response).to redirect_to(job_path(empty, tab: "reviews", anchor: "details"))
     end
   end
 

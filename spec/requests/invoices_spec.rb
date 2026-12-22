@@ -40,7 +40,7 @@ RSpec.describe "Invoices" do
     issue = job.issues.overdue_invoice.sole
     review = create(:review, job:, status: :succeeded, findings: [])
 
-    [root_path, job_path(job), issue_path(issue), account_path(customer, tab: "invoices")].each do |page|
+    [root_path, job_path(job, tab: "invoice"), issue_path(issue), account_path(customer, tab: "invoices")].each do |page|
       get page
       expect(links("INV-10")).to be_present.and(all(eq("/invoices/INV-10"))), page
     end

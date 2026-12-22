@@ -104,6 +104,13 @@ class Job < ApplicationRecord
     @planned_stop ||= PilotPlan.new(pilot).stops.find { |stop| stop.job == self } if scheduled?
   end
 
+  # When it should be delivered, as things stand. Nil if it isn't in progress.
+  def expected_at
+    return planned_stop&.done_at if scheduled?
+
+    [picked_up_at + (travel_hours || PilotPlan::USUAL_HOURS).hours, Time.current].max if in_transit?
+  end
+
   # The way there: as it was when the job was booked, or by today's lanes for jobs booked before we kept it.
   def travel_route(star_map = StarMap.new)
     return StarMap::Route.new(stops: route_stops, distance: distance_light_years) if route_stops

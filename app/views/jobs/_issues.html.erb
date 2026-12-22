@@ -1,0 +1,15 @@
+<%# locals: (job:) %>
+<% issues = job.issues.ranked.load %>
+<% if issues.any? %>
+  <section id="issues" class="alert alert-soft mt-4 block <%= "alert-warning" if issues.any?(&:open?) %>" aria-label="Issues">
+    <ul class="space-y-2">
+      <% issues.each do |issue| %>
+        <li>
+          <%= issue_kind_badge(issue) %>
+          <%= with_invoice_link(issue.evidence, job.invoice&.number) %>
+          <span class="whitespace-nowrap"><%= "#{issue.status.humanize}. " unless issue.open? %><%= link_to "View issue", issue_path(issue), class: "link" %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

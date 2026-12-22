@@ -7,7 +7,7 @@ class NotesController < ApplicationController
     return draft_note(@note, page: "jobs/show") if params[:draft]
 
     if @note.save
-      redirect_to job_path(@job, anchor: "notes"), notice: "Note added."
+      redirect_to job_path(@job, anchor: "details"), notice: "Note added."
     else
       render "jobs/show", status: :unprocessable_entity
     end

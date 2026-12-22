@@ -10,7 +10,7 @@ RSpec.describe "Automatic reviews" do
   end
 
   def message(job)
-    get job_path(job)
+    get job_path(job, tab: "reviews")
     page.at_css("#auto-review")&.text
   end
 
@@ -25,7 +25,7 @@ RSpec.describe "Automatic reviews" do
     follow_redirect!
     expect(response.body).to include("Saved. Automatic reviews are on.")
     expect(setting).to have_attributes(enabled: true, daily_limit_usd: 0.5)
-    get job_path(create(:job))
+    get job_path(create(:job), tab: "reviews")
     expect(page.text.squish).to include("Automatic reviews are on.")
   end
 

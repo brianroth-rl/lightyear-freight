@@ -7,7 +7,7 @@ RSpec.describe "Notes" do
     expect { post job_notes_path(job), params: { note: { source: "dispatcher", author_name: "Dispatch desk", body: "All quiet." } } }
       .to change(job.notes, :count).by(1)
 
-    expect(response).to redirect_to(job_path(job, anchor: "notes"))
+    expect(response).to redirect_to(job_path(job, anchor: "details"))
     expect(job.notes.last).to be_dispatcher
   end
 

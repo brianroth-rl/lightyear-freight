@@ -41,6 +41,7 @@ RSpec.describe "Job steps" do
     post job_steps_path(flying), params: { name: "deliver", step: { occurred_at: 1.hour.ago.to_s }, note: { source: "pilot", author_name: "Rey", body: "" } }
     follow_redirect!
     expect(Nokogiri::HTML(response.body).at_css("[role=status]").text).to eq("Delivered and signed for. Invoice INV-88 created.")
+    get job_path(flying, tab: "invoice")
     expect(response.body).to include("Freight, Vega to Sirius B")
   end
 

@@ -31,7 +31,7 @@ RSpec.describe "Distances" do
   it "shows the distance and route on the job and its invoice", :aggregate_failures do
     job = create(:job, :delivered, origin: "Naboo", destination: "Kessel")
     get job_path(job)
-    expect(page.text.squish).to include("Distance30,000 light-years", "Naboo → Scarif → Kessel")
+    expect(page.text.squish).to include("Distance 30,000 light-years", "Naboo → Scarif → Kessel")
     expect(page.css("#route p a").pluck("href")).to eq(%w[/destinations/naboo /destinations/scarif /destinations/kessel])
     expect(page.at_css("#route polyline")["points"]).to eq("0,0 148,0 148,296")
 
@@ -92,7 +92,7 @@ RSpec.describe "Distances" do
     booking.update!(promised_at: Time.utc(2026, 12, 13, 17))
     expect(booking.book).to eq(:booked)
     get job_path(booking.job)
-    expect(page.text.squish).to include("Travel timeAbout 3.2 days")
+    expect(page.text.squish).to include("Travel time About 3.2 days")
   end
 
   it "moves the earliest time that can be chosen when either end changes", :aggregate_failures do

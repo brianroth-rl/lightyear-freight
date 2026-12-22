@@ -22,7 +22,7 @@ RSpec.describe "Pilots' plans on the pages" do
       ["Fly empty from Endor to Naboo, 50,000 light-years", /\ALF-9 Naboo → Endor Pickup 12 Dec 2026, 11:00 Delivery expected 16 Dec 2026, 11:00 Promised 19 Dec 2026, 12:00\z/]
     )
     get job_path(job)
-    expect(page.text.squish).to include("Planned pickup12 Dec 2026, 11:00", "Empty flight first50,000 light-years from Endor")
+    expect(page.text.squish).to include("Planned pickup 12 Dec 2026, 11:00", "Empty flight first 50,000 light-years from Endor")
     expect(page.at_css("#pilot-away").text.squish).to include("Ric Olie can't be at Naboo before 12 Dec 2026, 11:00")
     expect(page.css("nav[aria-label='Next steps'] a").map(&:text)).to eq(["Cancel job", "Change pilot"])
   end

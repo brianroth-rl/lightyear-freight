@@ -1,0 +1,24 @@
+<%# locals: (job:) %>
+<% readable = job.notes.written.exists? %>
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="card-title">Ask Claude</h2>
+    <%= button_to "Review", job_reviews_path(job), class: "btn btn-primary", disabled: !readable %>
+  </div>
+  <p class="text-base-content/70">
+    Claude reads the notes and looks for charges we forgot to bill. Each review costs a little money.
+    <%= "There are no notes to read yet." unless readable %>
+  </p>
+  <% if (message = job.auto_review && auto_review_message(job.auto_review)) %>
+    <p id="auto-review" class="text-sm"><%= message %></p>
+  <% end %>
+  <% reviews = job.reviews.latest_first.load %>
+  <% if reviews.any? %>
+    <ul class="space-y-1 text-sm">
+      <% reviews.each do |review| %>
+        <li><%= link_to stardate(review.created_at), review_path(review), class: "link link-primary" %>: <%= review_summary(review) %><%= " (automatic)" if review.id == job.auto_review&.review_id %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <p class="text-sm"><%= link_to "Automatic reviews", automatic_reviews_path, class: "link" %> are <%= AutoReviewSetting.current.enabled? ? "on" : "off" %>.</p>
+</div>

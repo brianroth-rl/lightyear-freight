@@ -1,0 +1,28 @@
+<%# locals: (job:) %>
+<% route = job.travel_route(star_map) %>
+<section class="card border border-base-300 bg-base-100" aria-label="Summary">
+  <div class="card-body gap-6 lg:flex-row lg:items-start lg:gap-10">
+    <% if route %>
+      <div id="route" class="mx-auto w-full max-w-sm shrink-0 lg:mx-0 lg:w-80">
+        <%= render "destinations/route_map", route: %>
+        <p class="mt-2 text-sm"><%= stops_with_links(route.stops) %></p>
+      </div>
+    <% end %>
+    <div class="grid flex-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      <% job_facts(job, route).each do |heading, facts| %>
+        <div>
+          <h2 class="mb-2 font-semibold"><%= heading %></h2>
+          <dl class="space-y-2 text-sm">
+            <% facts.each do |label, value| %>
+              <% next if value.blank? %>
+              <div>
+                <dt class="text-base-content/70"><%= label %></dt>
+                <dd><%= value %></dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

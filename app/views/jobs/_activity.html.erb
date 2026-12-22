@@ -1,0 +1,31 @@
+<%# locals: (job:, note:) %>
+<%# The timeline and the notes together, in the order things happened. %>
+<div id="notes">
+  <% writing = note.errors.any? || @draft || @draft_error %>
+  <%= render layout: "shared/section_with_form", locals: { title: "Timeline and notes", button: "Add note", id: "add-note", open: writing } do %>
+    <%= render "notes/form", job:, note: %>
+  <% end %>
+  <% entries = job_activity(job) %>
+  <% if entries.any? %>
+    <ol class="mt-5 space-y-5 border-l border-base-content/20 pl-5">
+      <% entries.each do |entry| %>
+        <li class="relative">
+          <% if entry.is_a?(JobEvent) %>
+            <span class="absolute top-1.5 -left-[1.6rem] size-3 rounded-full <%= entry.delayed? ? "bg-warning" : "bg-primary" %>" aria-hidden="true"></span>
+            <p class="font-medium <%= "text-warning" if entry.delayed? %>"><%= entry.description %></p>
+            <p class="text-sm text-base-content/70"><%= stardate(entry.occurred_at) %></p>
+          <% else %>
+            <p class="flex flex-wrap items-center gap-2 text-sm text-base-content/70">
+              <span class="badge badge-sm badge-outline"><%= entry.source.humanize %></span>
+              <span><%= entry.author_name %></span>
+              <span><%= stardate(entry.recorded_at) %></span>
+            </p>
+            <p class="mt-1 max-w-prose whitespace-pre-line break-words"><%= entry.system_note? || entry.additional_charge? ? system_note_text(entry, job.invoice) : entry.body %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="mt-4 text-base-content/70">Not started, and nobody has written anything about this job yet.</p>
+  <% end %>
+</div>

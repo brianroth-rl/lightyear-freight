@@ -37,139 +37,29 @@
       <% end %>
     </nav>
   <% end %>
+  <%= render "jobs/issues", job: @job %>
 </div>
 
-<div class="grid items-start gap-6 lg:grid-cols-3">
-  <div class="space-y-6 lg:col-span-2">
-    <% issues = @job.issues.ranked.load %>
-    <% if issues.any? %>
-      <section class="card border border-base-300 bg-base-100">
-        <div class="card-body">
-          <h2 class="card-title">Issues</h2>
-          <ul class="space-y-2">
-            <% issues.each do |issue| %>
-              <li class="flex flex-wrap items-center gap-2">
-                <%= issue_kind_badge(issue) %>
-                <span><%= with_invoice_link(issue.evidence, @job.invoice&.number) %></span>
-                <span class="text-sm text-base-content/70"><%= issue.status.humanize %></span>
-                <%= link_to "View issue", issue_path(issue), class: "link link-primary text-sm" %>
-              </li>
-            <% end %>
-          </ul>
-        </div>
-      </section>
+<%= render "jobs/summary", job: @job %>
+
+<%# The tabs lead to #details, so choosing one doesn't go back up to the summary. %>
+<% tab = @tab || "activity" %>
+<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Activity, invoice and reviews">
+  <div class="card-body gap-5">
+    <nav class="tabs tabs-border" aria-label="Activity, invoice and reviews">
+      <% job_tabs(@job).each do |name, label| %>
+        <%= link_to label, job_path(@job, tab: name, anchor: "details"), class: class_names("tab", "tab-active": tab == name),
+                                                                         aria: { current: ("page" if tab == name) } %>
+      <% end %>
+    </nav>
+
+    <% case tab %>
+    <% when "invoice" %>
+      <%= render "jobs/invoice", job: @job, charge: @charge || JobCharge.new %>
+    <% when "reviews" %>
+      <%= render "jobs/reviews", job: @job %>
+    <% else %>
+      <%= render "jobs/activity", job: @job, note: @note %>
     <% end %>
-
-    <section class="card border border-base-300 bg-base-100">
-      <div class="card-body">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="card-title">Ask Claude</h2>
-          <%= button_to "Review", job_reviews_path(@job), class: "btn btn-primary", disabled: !@job.notes.written.exists? %>
-        </div>
-        <p class="text-base-content/70">Claude reads the notes and looks for charges we forgot to bill. Each review costs a little money.</p>
-        <% if (message = @job.auto_review && auto_review_message(@job.auto_review)) %>
-          <p id="auto-review" class="text-sm"><%= message %></p>
-        <% end %>
-        <% reviews = @job.reviews.latest_first.load %>
-        <% if reviews.any? %>
-          <ul class="space-y-1 text-sm">
-            <% reviews.each do |review| %>
-              <li><%= link_to stardate(review.created_at), review_path(review), class: "link link-primary" %>: <%= review_summary(review) %><%= " (automatic)" if review.id == @job.auto_review&.review_id %></li>
-            <% end %>
-          </ul>
-        <% end %>
-        <p class="text-sm"><%= link_to "Automatic reviews", automatic_reviews_path, class: "link" %> are <%= AutoReviewSetting.current.enabled? ? "on" : "off" %>.</p>
-      </div>
-    </section>
-
-    <section id="notes" class="card border border-base-300 bg-base-100">
-      <div class="card-body">
-        <% writing = @note.errors.any? || @draft || @draft_error %>
-        <%= render layout: "shared/section_with_form", locals: { title: "Notes", button: "Add note", id: "add-note", open: writing } do %>
-          <%= render "notes/form", job: @job, note: @note %>
-        <% end %>
-        <% notes = @job.notes.chronological.load %>
-        <% if notes.any? %>
-          <ul class="divide-y divide-base-300">
-            <% notes.each do |note| %>
-              <li class="py-3">
-                <p class="flex flex-wrap items-center gap-2 text-sm text-base-content/70">
-                  <span class="badge badge-sm badge-outline"><%= note.source.humanize %></span>
-                  <span><%= note.author_name %></span>
-                  <span><%= stardate(note.recorded_at) %></span>
-                </p>
-                <p class="mt-1 whitespace-pre-line break-words"><%= note.system_note? || note.additional_charge? ? system_note_text(note, @job.invoice) : note.body %></p>
-              </li>
-            <% end %>
-          </ul>
-        <% else %>
-          <p class="text-base-content/70">Nobody has written anything about this job yet.</p>
-        <% end %>
-      </div>
-    </section>
   </div>
-
-  <div class="space-y-6">
-    <section class="card border border-base-300 bg-base-100">
-      <div class="card-body">
-        <h2 class="card-title">Details</h2>
-        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt class="text-base-content/70">Route</dt><dd><%= route_with_link(@job) %></dd>
-          <% if (route = @job.travel_route(star_map)) %>
-            <dt class="text-base-content/70">Distance</dt><dd><%= light_years(route.distance) %> light-years</dd>
-          <% end %>
-          <% if @job.travel_hours %>
-            <dt class="text-base-content/70">Travel time</dt><dd>About <%= StarMap.days(@job.travel_hours) %></dd>
-          <% end %>
-          <dt class="text-base-content/70">Pilot</dt><dd><%= link_to @job.pilot.name, pilot_path(@job.pilot), class: "link" %></dd>
-          <dt class="text-base-content/70">Ship</dt><dd><%= @job.pilot.ship_name %></dd>
-          <% if @job.quantity %>
-            <dt class="text-base-content/70">Quantity</dt><dd><%= number_with_delimiter(@job.quantity) %></dd>
-          <% end %>
-          <dt class="text-base-content/70">Mass</dt><dd><%= pluralize(@job.mass_tonnes, "metric ton") %></dd>
-          <dt class="text-base-content/70">Quoted</dt><dd><%= credits(@job.quoted_price) %></dd>
-          <dt class="text-base-content/70">Tariff</dt><dd><%= job_tariff(@job) %></dd>
-          <dt class="text-base-content/70">Promised</dt><dd><%= stardate(@job.promised_at) %></dd>
-          <% if (stop = @job.planned_stop) %>
-            <dt class="text-base-content/70">Planned pickup</dt><dd><%= stardate(stop.pickup_at) %></dd>
-            <dt class="text-base-content/70">Empty flight first</dt><dd><%= empty_flight(stop) %></dd>
-            <dt class="text-base-content/70">Delivery expected</dt><dd class="<%= "text-warning" if stop.done_at > @job.promised_at %>"><%= stardate(stop.done_at) %></dd>
-          <% end %>
-          <dt class="text-base-content/70">Picked up</dt><dd><%= stardate(@job.picked_up_at) %></dd>
-          <dt class="text-base-content/70">Delivered</dt><dd><%= stardate(@job.delivered_at) %></dd>
-        </dl>
-      </div>
-    </section>
-
-    <% if route %>
-      <section id="route" class="card border border-base-300 bg-base-100">
-        <div class="card-body">
-          <h2 class="card-title">Route by lane</h2>
-          <%= render "destinations/route_map", route: %>
-          <p class="text-sm"><%= stops_with_links(route.stops) %></p>
-        </div>
-      </section>
-    <% end %>
-
-    <section class="card border border-base-300 bg-base-100">
-      <div class="card-body">
-        <h2 class="card-title">Timeline</h2>
-        <% events = @job.events.chronological.load %>
-        <% if events.any? %>
-          <ol class="space-y-3 border-l border-base-content/20 pl-4 text-sm">
-            <% events.each do |event| %>
-              <li>
-                <p class="<%= "text-warning" if event.delayed? %>"><%= event.description %></p>
-                <p class="text-base-content/70"><%= stardate(event.occurred_at) %></p>
-              </li>
-            <% end %>
-          </ol>
-        <% else %>
-          <p class="text-sm text-base-content/70">Not started.</p>
-        <% end %>
-      </div>
-    </section>
-
-    <%= render "jobs/invoice", job: @job, charge: @charge || JobCharge.new %>
-  </div>
-</div>
+</section>

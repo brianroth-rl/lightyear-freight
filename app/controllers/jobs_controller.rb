@@ -5,6 +5,7 @@ class JobsController < ApplicationController
     reference_or_cargo_or_customer_name_or_pilot_name_cont destination_eq pilot_id_eq seller_id_eq
     promised_at_gteq promised_at_by late
   ].freeze
+  TABS = %w[activity invoice reviews].freeze
 
   def index
     @status = params[:status].presence_in(Job.statuses.keys)
@@ -17,5 +18,6 @@ class JobsController < ApplicationController
   def show
     @job = Job.includes(:customer, :seller, :pilot, invoice: :lines).find_by!(reference: params[:id])
     @note = @job.notes.new
+    @tab = params[:tab].presence_in(TABS)
   end
 end

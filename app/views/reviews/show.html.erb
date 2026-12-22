@@ -7,7 +7,7 @@
 <div>
   <h1 class="text-2xl font-semibold">Claude's review of <%= job.reference %></h1>
   <p class="mt-1 text-base-content/70">
-    <%= job.cargo %>, reviewed <%= stardate(@review.created_at) %> · <%= link_to "Back to the job", job_path(job), class: "link" %>
+    <%= job.cargo %>, reviewed <%= stardate(@review.created_at) %> · <%= link_to "Back to the job", job_path(job, tab: "reviews"), class: "link" %>
   </p>
 </div>
 

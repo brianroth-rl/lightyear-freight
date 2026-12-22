@@ -66,6 +66,7 @@ RSpec.describe "Tariffs on bookings" do
 
     get job_path(job)
     expect(page.css("dt").find { |term| term.text == "Tariff" }.next_element.text).to eq("120 credits at 7.5%")
+    get job_path(job, tab: "invoice")
     expect(page.at_css("#invoice").text.squish).to include("Tariff, Kessel, 7.5% 120 credits", "Total 1,720 credits")
   end
 
