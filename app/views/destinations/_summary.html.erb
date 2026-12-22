@@ -42,11 +42,11 @@
     <div class="grid gap-6 lg:grid-cols-2 lg:gap-10">
       <% [
            ["Our business here", [
-             ["Main customer", most_common_text(destination.most_common(:customer_id)) { |id| link_to Customer.find(id).name, customer_path(id), class: "link" }],
+             ["Main customer", most_common_text(destination.most_common(:customer_id)) { |id| link_to Account.find(id).name, account_path(id), class: "link" }],
              ["Most frequent pilot", most_common_text(destination.most_common(:pilot_id)) { |id| link_to Pilot.find(id).name, pilot_path(id), class: "link" }],
              ["Most jobs come from", most_common_text(destination.most_common(:origin)) { |name| link_to name, destination_path(name.parameterize), class: "link" }],
              ["Last delivery", last ? safe_join([link_to(last.reference, job_path(last), class: "link"), ", #{short_date(last.delivered_at)}"]) : "None yet"],
-             ["Customers based here", number_with_delimiter(Customer.where(home_system: destination.name).count)],
+             ["Accounts based here", number_with_delimiter(Account.where(home_system: destination.name).count)],
              ["Main port", destination.port]
            ]],
            ["About this world", [

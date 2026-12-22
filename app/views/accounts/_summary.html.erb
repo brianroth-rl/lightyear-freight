@@ -1,0 +1,62 @@
+<%# locals: (account:) %>
+<section class="card border border-base-300 bg-base-100" aria-label="Summary">
+  <div class="card-body gap-6">
+    <div class="flex flex-col gap-5 sm:flex-row">
+      <%= account_picture(account) %>
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-semibold"><%= account.name %></h1>
+          <% if account.sells? %><span class="badge badge-soft badge-secondary">Seller</span><% end %>
+          <% if account.industry %><span class="badge badge-soft badge-primary"><%= account.industry %></span><% end %>
+        </div>
+        <% if account.about %><p class="max-w-prose text-base-content/70"><%= account.about %></p><% end %>
+        <% if account.wiki_url %>
+          <p class="text-xs text-base-content/70">Company details: <%= link_to "Wookieepedia", account.wiki_url, class: "link", rel: "noreferrer" %></p>
+        <% end %>
+      </div>
+    </div>
+
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-base-300 py-4 lg:grid-cols-4">
+      <div>
+        <dt class="text-sm text-base-content/70">Purchases</dt>
+        <dd class="text-xl font-semibold tabular-nums"><%= number_with_delimiter(account.jobs.count) %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-base-content/70">Delivered on time</dt>
+        <dd class="text-xl font-semibold tabular-nums"><%= (percent = account.on_time_percent) ? "#{percent}%" : "None yet" %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-base-content/70">Total invoiced</dt>
+        <dd class="text-xl font-semibold tabular-nums"><%= credits(account.amount_billed) %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-base-content/70">Outstanding balance</dt>
+        <dd class="text-xl font-semibold tabular-nums"><%= credits(account.amount_owed) %></dd>
+        <% if (overdue = account.amount_overdue).positive? %><dd class="text-sm text-error"><%= credits(overdue) %> past due</dd><% end %>
+      </div>
+    </dl>
+
+    <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <dt class="text-base-content/70">Contact</dt>
+        <dd><%= [account.contact_name, account.contact_role].compact.join(", ") %></dd>
+      </div>
+      <div class="min-w-0">
+        <dt class="text-base-content/70">Email and comlink</dt>
+        <dd class="break-words"><%= mail_to account.contact_email, class: "link link-hover" %></dd>
+        <% if account.phone %><dd><%= account.phone %></dd><% end %>
+      </div>
+      <div>
+        <dt class="text-base-content/70">Address</dt>
+        <% if account.address %><dd><%= account.address %></dd><% end %>
+        <dd><%= account.home_system %></dd>
+      </div>
+      <div>
+        <dt class="text-base-content/70">Terms</dt>
+        <% if account.account_since %><dd>Account since <%= account.account_since.strftime("%B %Y") %></dd><% end %>
+        <dd>Pays within <%= pluralize(account.payment_terms_days, "day") %></dd>
+        <% if account.employees %><dd><%= pluralize(number_with_delimiter(account.employees), "employee") %></dd><% end %>
+      </div>
+    </dl>
+  </div>
+</section>

@@ -8,7 +8,7 @@
     <%= invoice_badge(@invoice) %>
   </div>
   <p class="mt-1 text-base-content/70">
-    For <%= link_to customer.name, customer_path(customer), class: "link" %>, job <%= link_to job.reference, job_path(job), class: "link" %>
+    For <%= link_to customer.name, account_path(customer), class: "link" %>, job <%= link_to job.reference, job_path(job), class: "link" %>
   </p>
 </div>
 

@@ -80,7 +80,8 @@ far. The instructions are in `app/prompts/book_job.md.erb`, and what Claude can 
 After changing the Gemfile, run `docker compose up --build -d`.
 
 To fill in customer details in a database from before they existed, which changes nothing else, run
-`docker compose exec app rake db:migrate customers:profiles`. To add the destinations and the lanes between them, run
+`docker compose exec app rake db:migrate accounts:profiles`. To add the sellers and their items, run
+`docker compose exec app rake db:migrate accounts:load`. To add the destinations and the lanes between them, run
 `docker compose exec app rake db:migrate destinations:load`. To fill in pictures and planet facts for destinations
 from before those existed, run `docker compose exec app rake db:migrate destinations:profiles`.
 
@@ -99,8 +100,9 @@ The answer key is in `db/seeds/history.yml`.
 - **The seeds build the same company every time**, apart from dates, which count back from today.
 - **`db/seeds/scenarios.yml` is the answer key** for the problems planted in the data. Reading it
   spoils the fun of finding them.
-- **Customer pictures** are robots from robohash.dark-gaming.com, which is only sent a number, never a name.
-- **Pilot and destination pictures** are shown straight from Wookieepedia, the Star Wars wiki. They belong to their owners and are
+- **Account pictures** are robots from robohash.dark-gaming.com, which is only sent a number, never a name. A few sellers show
+  their logo from Wookieepedia instead.
+- **Pilot and destination pictures**, and those logos, are shown straight from Wookieepedia, the Star Wars wiki. They belong to their owners and are
   for personal use only, so replace them before sharing this app.
 - All of these pictures need an internet connection.
 - **Table filters and sorting** use Ransack. A model's `ransackable_attributes` lists what it allows.

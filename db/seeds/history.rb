@@ -48,7 +48,7 @@ module Seeds
 
     def plan
       @random = Random.new(RANDOM_SEED)
-      @customers = Customer.order(:id).to_a
+      @customers = Account.where.not(id: Account.selling).order(:id).to_a
       @pilots = Pilot.order(:id).to_a
       @systems = @customers.map(&:home_system).uniq
       @cargo = YAML.load_file(Generator::DATA_DIR.join("cargo.yml"))

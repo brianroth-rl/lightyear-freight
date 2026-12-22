@@ -10,7 +10,27 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000006) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000007) do
+  create_table "accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "home_system", null: false
+    t.string "contact_name", null: false
+    t.string "contact_email", null: false
+    t.integer "payment_terms_days", default: 30, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "industry"
+    t.text "about"
+    t.string "contact_role"
+    t.string "phone"
+    t.string "address"
+    t.integer "employees"
+    t.date "account_since"
+    t.string "logo_url", limit: 500
+    t.string "wiki_url"
+    t.index ["name"], name: "index_accounts_on_name", unique: true
+  end
+
   create_table "auto_review_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.boolean "enabled", default: false, null: false
     t.decimal "daily_limit_usd", precision: 6, scale: 2, default: "0.25", null: false
@@ -80,24 +100,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000006) do
     t.index ["pilot_id"], name: "index_bookings_on_pilot_id"
   end
 
-  create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "home_system", null: false
-    t.string "contact_name", null: false
-    t.string "contact_email", null: false
-    t.integer "payment_terms_days", default: 30, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "industry"
-    t.text "about"
-    t.string "contact_role"
-    t.string "phone"
-    t.string "address"
-    t.integer "employees"
-    t.date "customer_since"
-    t.index ["name"], name: "index_customers_on_name", unique: true
-  end
-
   create_table "destinations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "region", null: false
@@ -163,6 +165,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000006) do
     t.index ["job_id", "kind", "charge_type"], name: "index_issues_on_job_id_and_kind_and_charge_type", unique: true
     t.index ["review_id"], name: "index_issues_on_review_id"
     t.index ["status"], name: "index_issues_on_status"
+  end
+
+  create_table "items", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_items_on_account_id_and_name", unique: true
   end
 
   create_table "job_charges", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -317,16 +327,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000006) do
   add_foreign_key "auto_reviews", "jobs"
   add_foreign_key "auto_reviews", "reviews"
   add_foreign_key "booking_messages", "bookings"
-  add_foreign_key "bookings", "customers"
+  add_foreign_key "bookings", "accounts", column: "customer_id"
   add_foreign_key "bookings", "jobs"
   add_foreign_key "bookings", "pilots"
   add_foreign_key "invoice_lines", "invoices"
   add_foreign_key "invoices", "jobs"
   add_foreign_key "issues", "jobs"
   add_foreign_key "issues", "reviews"
+  add_foreign_key "items", "accounts"
   add_foreign_key "job_charges", "jobs"
   add_foreign_key "job_events", "jobs"
-  add_foreign_key "jobs", "customers"
+  add_foreign_key "jobs", "accounts", column: "customer_id"
   add_foreign_key "jobs", "pilots"
   add_foreign_key "lanes", "destinations", column: "from_id"
   add_foreign_key "lanes", "destinations", column: "to_id"

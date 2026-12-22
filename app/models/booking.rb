@@ -5,7 +5,7 @@ class Booking < ApplicationRecord
   FIELDS = %w[customer_id cargo mass_tonnes origin destination promised_at pilot_id quoted_price].freeze
   NAMES = { "mass_tonnes" => "Weight", "quoted_price" => "Price", "promised_at" => "Promised time" }.freeze
 
-  belongs_to :customer, optional: true
+  belongs_to :customer, class_name: "Account", optional: true
   belongs_to :pilot, optional: true
   belongs_to :job, optional: true
 

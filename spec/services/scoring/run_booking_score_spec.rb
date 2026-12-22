@@ -56,7 +56,7 @@ RSpec.describe Scoring::RunBookingScore do
 
   it "catches a Claude that guesses, and lists what Ruby refused", :aggregate_failures do
     stub_chats(reply: "All done.") do |_sample|
-      [use_tool("update_booking", customer_id: Customer.first.id, cargo: "Stuff", weight_metric_tons: 7, origin: "Naboo", destination: "Kessel",
+      [use_tool("update_booking", customer_id: Account.first.id, cargo: "Stuff", weight_metric_tons: 7, origin: "Naboo", destination: "Kessel",
                                   promised_at: "placeholder", pilot_id: Pilot.first.id)]
     end
     result = run
@@ -87,7 +87,7 @@ RSpec.describe Scoring::RunBookingScore do
   end
 
   it "sends nothing when a customer is missing", :aggregate_failures do
-    Customer.find_by!(name: "Meteor Muffins").update!(name: "Comet Crumpets")
+    Account.find_by!(name: "Meteor Muffins").update!(name: "Comet Crumpets")
 
     expect { run }.to raise_error(described_class::NotReady, /Meteor Muffins/)
     expect(BookingScoreRun.count).to eq(0)

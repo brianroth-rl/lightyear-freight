@@ -28,21 +28,26 @@ RSpec.describe "Filtering and sorting the customer tables" do
     end
 
     def found(**params)
-      get customers_path(params)
+      get accounts_path(params)
       expect(response).to have_http_status(:ok)
-      assigns(:customers).map(&:name)
+      assigns(:accounts).map(&:name)
     end
 
     it "searches and filters", :aggregate_failures do
       expect(found).to eq(%w[Goats Hats Spoons])
-      expect(found(q: { name_or_contact_name_cont: "hat" })).to eq(%w[Hats])
-      expect(found(q: { name_or_contact_name_cont: "moe" })).to eq(%w[Spoons])
+      expect(found(q: { name_or_contact_name_or_item_names_cont: "hat" })).to eq(%w[Hats])
+      expect(found(q: { name_or_contact_name_or_item_names_cont: "moe" })).to eq(%w[Spoons])
       expect(found(q: { industry_eq: "Farming" })).to eq(%w[Goats])
       expect(found(q: { home_system_eq: "Altair" })).to eq(%w[Hats])
       expect(found(q: { owing: "1" })).to eq(%w[Goats Hats])
+      create(:item, account: spoons, name: "Force pikes")
+      expect(found(q: { selling: "1" })).to eq(%w[Spoons])
+      expect(found(q: { name_or_contact_name_or_item_names_cont: "pike" })).to eq(%w[Spoons])
+      expect(found(q: { s: "items_count desc" }).first).to eq("Spoons")
+      found(q: { owing: "1" })
       expect(response.body).to include(">Clear<")
       expect(found(q: { owing: "1", industry_eq: "Homes" })).to be_empty
-      expect(response.body).to include("Show every customer")
+      expect(response.body).to include("Show every account")
     end
 
     it "sorts by every heading, including the sums", :aggregate_failures do
@@ -55,7 +60,7 @@ RSpec.describe "Filtering and sorting the customer tables" do
         expect(found(q: { s: "#{column} asc" })).to eq(order), column.to_s
         expect(found(q: { s: "#{column} desc" })).to eq(order.reverse), column.to_s
       end
-      expect(links("thead a").values.map { |query| query["q"]["s"].split.first }).to eq(%w[name industry home_system contact_name jobs_count owed])
+      expect(links("thead a").values.map { |query| query["q"]["s"].split.first }).to eq(%w[name industry home_system contact_name items_count jobs_count owed])
     end
 
     it "keeps the filters when sorting, and ignores nonsense", :aggregate_failures do
@@ -77,7 +82,7 @@ RSpec.describe "Filtering and sorting the customer tables" do
     end
 
     def found(**query)
-      get customer_path(goats, q: query)
+      get account_path(goats, q: query)
       assigns(:jobs).map(&:reference)
     end
 
@@ -90,7 +95,7 @@ RSpec.describe "Filtering and sorting the customer tables" do
       expect(found(late: "1")).to eq(%w[LF-1])
       expect(found(s: "cargo asc")).to eq(%w[LF-2 LF-1])
       expect(found(s: "cargo desc")).to eq(%w[LF-1 LF-2])
-      expect(Nokogiri::HTML(response.body).css("thead a").pluck("href")).to all(start_with("/customers/#{goats.id}?"))
+      expect(Nokogiri::HTML(response.body).css("thead a").pluck("href")).to all(start_with("/accounts/#{goats.id}?"))
       expect(found(destination_eq: "Vega")).to be_empty
       expect(response.body).to include("No jobs match these filters.")
     end
@@ -109,7 +114,7 @@ RSpec.describe "Filtering and sorting the customer tables" do
     end
 
     def found(**query)
-      get customer_path(goats, tab: "invoices", q: query)
+      get account_path(goats, tab: "invoices", q: query)
       assigns(:invoices).map(&:number)
     end
 

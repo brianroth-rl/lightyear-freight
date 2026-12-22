@@ -24,8 +24,22 @@ module Seeds
     # doesn't change the rest of the company.
     def self.customer_profiles(today: Date.current)
       YAML.load_file(DATA_DIR.join("customers.yml")).to_h do |entry|
-        [entry.fetch("name"), entry.except("name", "customer_for_months").merge("customer_since" => today << entry.fetch("customer_for_months"))]
+        [entry.fetch("name"), entry.except("name", "customer_for_months").merge("account_since" => today << entry.fetch("customer_for_months"))]
       end
+    end
+
+    # Adds the sellers and items that are missing, and returns how many of each. Nothing here is random either.
+    def self.add_sellers(today: Date.current)
+      before = [Account.count, Item.count]
+      YAML.load_file(DATA_DIR.join("sellers.yml")).each do |entry|
+        details = entry.except("name", "items", "account_for_months").merge(
+          "account_since" => today << entry.fetch("account_for_months"),
+          "contact_email" => "#{entry.fetch('contact_name').parameterize(separator: '.')}@#{entry.fetch('name').parameterize}.example"
+        )
+        seller = Account.create_with(details).find_or_create_by!(name: entry.fetch("name"))
+        entry.fetch("items").each { |name| seller.items.find_or_create_by!(name:) }
+      end
+      [Account.count - before.first, Item.count - before.last]
     end
 
     def self.pilots(today: Date.current)
@@ -66,6 +80,7 @@ module Seeds
         self.class.destinations.each { |destination| Destination.create!(destination) }
         self.class.add_lanes
         create_customers
+        self.class.add_sellers(today:)
         @pilots = self.class.pilots(today:).map { |pilot| Pilot.create!(pilot) }
         (1..JOB_COUNT).each { |position| create_job(position) }
       end
@@ -78,7 +93,7 @@ module Seeds
     def create_customers
       @systems = load_data("systems")
       @customers = self.class.customer_profiles(today:).map do |name, profile|
-        Customer.create!(
+        Account.create!(
           name:,
           home_system: pick(@systems),
           contact_email: "#{profile.fetch('contact_name').parameterize(separator: '.')}@#{name.parameterize}.example",

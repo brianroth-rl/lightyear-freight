@@ -45,7 +45,7 @@
           <% job = auto_review.job %>
           <tr class="hover:bg-base-200">
             <td class="whitespace-nowrap"><%= link_to job.reference, job_path(job), class: "link link-primary link-hover" %></td>
-            <td><%= link_to job.customer.name, customer_path(job.customer), class: "link link-hover" %></td>
+            <td><%= link_to job.customer.name, account_path(job.customer), class: "link link-hover" %></td>
             <td class="whitespace-nowrap"><%= stardate(auto_review.due_at) %></td>
             <td><%= link_to_if auto_review.review, auto_review_outcome(auto_review), auto_review.review && review_path(auto_review.review), class: "link link-hover" %></td>
             <td class="text-right tabular-nums"><%= auto_review.review ? review_cost(auto_review.review) : "–" %></td>

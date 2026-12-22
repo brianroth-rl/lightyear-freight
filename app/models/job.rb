@@ -1,5 +1,5 @@
 class Job < ApplicationRecord
-  belongs_to :customer
+  belongs_to :customer, class_name: "Account"
   belongs_to :pilot
   has_many :events, class_name: "JobEvent", dependent: :destroy
   has_many :notes, dependent: :destroy

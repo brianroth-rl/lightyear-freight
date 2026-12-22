@@ -43,7 +43,7 @@
           <% invoice = reminder.invoice %>
           <tr class="hover:bg-base-200">
             <td class="whitespace-nowrap"><%= link_to invoice.number, invoice_path(invoice), class: "link link-primary link-hover" %></td>
-            <td><%= link_to invoice.job.customer.name, customer_path(invoice.job.customer), class: "link link-hover" %></td>
+            <td><%= link_to invoice.job.customer.name, account_path(invoice.job.customer), class: "link link-hover" %></td>
             <td class="whitespace-nowrap"><%= reminder_stage(reminder.stage) %></td>
             <td class="whitespace-nowrap">
               <%= short_date(invoice.due_on) %>

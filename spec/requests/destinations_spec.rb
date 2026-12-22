@@ -112,7 +112,7 @@ RSpec.describe "Destinations" do
 
       text = Nokogiri::HTML(response.body).at_css("[aria-label=Summary]").text.squish
       expect(text).to include("Ord Mantell Mid Rim", "Buy <b>back</b> the part.", "Jobs 3", "In progress 1", "Delivered on time 50%", "Metric tons delivered 1,201", "2,345")
-      expect(text).to include("Known for Salvage", "Terrain Scrapyards", "Main port Ord Mantell City", "Customers based here 1")
+      expect(text).to include("Known for Salvage", "Terrain Scrapyards", "Main port Ord Mantell City", "Accounts based here 1")
     end
 
     it "shows the pictures and planet facts, without telling the wiki which page they are on", :aggregate_failures do
@@ -142,7 +142,7 @@ RSpec.describe "Destinations" do
 
       panel = Nokogiri::HTML(response.body).at_css("[aria-label=Summary]")
       expect(panel.text.squish).to include("Regular & Co, 2 jobs", "Often Here, 2 jobs", "Kessel, 2 jobs", "Last delivery LF-77, ")
-      expect(panel.css("a").pluck("href")).to include("/customers/#{regular.id}", "/pilots/#{often.id}", "/destinations/kessel", "/jobs/LF-77")
+      expect(panel.css("a").pluck("href")).to include("/accounts/#{regular.id}", "/pilots/#{often.id}", "/destinations/kessel", "/jobs/LF-77")
     end
 
     it "lists only the jobs delivering there, with filters and sorting", :aggregate_failures do

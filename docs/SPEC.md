@@ -30,7 +30,8 @@ The only user is the operations manager, who starts the day asking "What needs m
 
 | Model | What it holds |
 |---|---|
-| Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
+| Account | A company we deal with, which can buy, sell or both: name, home system, contact, payment terms, and details such as industry, address and size. The customer on a job is an account. See [ACCOUNTS_SPEC.md](ACCOUNTS_SPEC.md) |
+| Item | Something an account sells. For now only a name |
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
 | Destination | A system we deliver to: name, region, and details such as terrain, main port, and pictures and facts from Wookieepedia. Jobs match it by name |
 | Tariff | What a destination charges on deliveries: a rate and the day it starts. See [TARIFF_SPEC.md](TARIFF_SPEC.md) |
@@ -67,7 +68,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 ## Pages
 
 1. **Home:** open issues: jobs at risk first, then the largest amount; issues with no amount follow, oldest first
-2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
+2. **Accounts:** list, and a page with a summary panel above tabs for the items it sells, its purchases (the jobs it pays for) and its invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Star systems** (destinations in the code): list, and a page with a summary panel, and tabs for the jobs delivering there, nearby systems and the tariff rates
 5. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the

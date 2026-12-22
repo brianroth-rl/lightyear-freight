@@ -20,7 +20,7 @@ RSpec.describe "Invoices" do
 
     expect(request.path).to eq("/invoices/INV-10")
     expect(response.body).to include("Past due", money("1,000"), "Docking wait", "Waiting &lt;b&gt;around", money("450"), money("1,450"), "Not yet", "1 Crater Road")
-    expect(links("Space Goat Dairy")).to eq([customer_path(customer)])
+    expect(links("Space Goat Dairy")).to eq([account_path(customer)])
     expect(links("LF-10")).to eq([job_path(job)])
 
     invoice.update!(paid_on: 9.days.ago)
@@ -40,7 +40,7 @@ RSpec.describe "Invoices" do
     issue = job.issues.overdue_invoice.sole
     review = create(:review, job:, status: :succeeded, findings: [])
 
-    [root_path, job_path(job), issue_path(issue), customer_path(customer, tab: "invoices")].each do |page|
+    [root_path, job_path(job), issue_path(issue), account_path(customer, tab: "invoices")].each do |page|
       get page
       expect(links("INV-10")).to be_present.and(all(eq("/invoices/INV-10"))), page
     end

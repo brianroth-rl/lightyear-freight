@@ -1,0 +1,61 @@
+<% content_for :title, "Accounts" %>
+<h1 class="text-2xl font-semibold">Accounts</h1>
+
+<%= render layout: "shared/filters", locals: { search: @search, url: accounts_path } do |f| %>
+  <label class="grow">
+    <span class="mb-1 block text-sm text-base-content/70">Search</span>
+    <%= f.search_field :name_or_contact_name_or_item_names_cont, class: "input w-full min-w-44", placeholder: "Account, contact or item" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Industry</span>
+    <%= f.select :industry_eq, Account.where.not(industry: nil).distinct.order(:industry).pluck(:industry), { include_blank: "Any" }, class: "select w-52" %>
+  </label>
+  <label>
+    <span class="mb-1 block text-sm text-base-content/70">Home system</span>
+    <%= f.select :home_system_eq, Account.distinct.order(:home_system).pluck(:home_system), { include_blank: "Any" }, class: "select w-44" %>
+  </label>
+  <label class="flex h-10 items-center gap-2">
+    <%= f.check_box :selling, { class: "checkbox checkbox-sm", checked: @search.selling.present?, include_hidden: false }, "1" %>
+    <span>Sellers only</span>
+  </label>
+  <label class="flex h-10 items-center gap-2">
+    <%= f.check_box :owing, { class: "checkbox checkbox-sm", checked: @search.owing.present?, include_hidden: false }, "1" %>
+    <span>Outstanding only</span>
+  </label>
+<% end %>
+
+<% if @accounts.any? %>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr>
+          <%= sortable_heading @search, "Account", :name %>
+          <%= sortable_heading @search, "Industry", :industry %>
+          <%= sortable_heading @search, "Home system", :home_system %>
+          <%= sortable_heading @search, "Contact", :contact_name %>
+          <%= sortable_heading @search, "Items for sale", :items_count, class: "text-right" %>
+          <%= sortable_heading @search, "Purchases", :jobs_count, class: "text-right" %>
+          <%= sortable_heading @search, "Outstanding balance", :owed, class: "text-right" %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @accounts.each do |account| %>
+          <tr class="hover:bg-base-200">
+            <td><%= link_to account.name, account_path(account), class: "link link-primary link-hover font-medium" %></td>
+            <td><%= account.industry %></td>
+            <td><%= account.home_system %></td>
+            <td><%= account.contact_name %></td>
+            <td class="text-right tabular-nums"><%= @item_counts.fetch(account.id, 0) %></td>
+            <td class="text-right tabular-nums"><%= @job_counts.fetch(account.id, 0) %></td>
+            <td class="whitespace-nowrap text-right tabular-nums"><%= credits(@amounts_owed.fetch(account.id, 0)) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "shared/pager", records: @accounts, noun: "account" %>
+<% else %>
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+    No accounts here. <%= link_to "Show every account", accounts_path, class: "link" %>
+  </p>
+<% end %>

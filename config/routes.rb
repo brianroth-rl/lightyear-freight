@@ -6,7 +6,7 @@ Rails.application.routes.draw do
 
   resources :issues, only: %i[show update]
   resources :rule_runs, only: :create
-  resources :customers, only: %i[index show]
+  resources :accounts, only: %i[index show]
   resources :pilots, only: %i[index show]
   resources :destinations, only: %i[index show] do
     resources :tariffs, only: %i[create edit update destroy]

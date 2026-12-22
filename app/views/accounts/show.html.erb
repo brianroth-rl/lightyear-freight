@@ -1,0 +1,15 @@
+<% content_for :title, @account.name %>
+<%= render "summary", account: @account %>
+
+<section class="card border border-base-300 bg-base-100" aria-label="Account details">
+  <div class="card-body gap-5">
+    <nav class="tabs tabs-border" aria-label="Account details">
+      <% @tabs.each do |tab| %>
+        <%= link_to tab.humanize, account_path(@account, tab:), class: class_names("tab", "tab-active": @tab == tab),
+                                                                  aria: { current: ("page" if @tab == tab) } %>
+      <% end %>
+    </nav>
+
+    <%= render "#{@tab}_tab" %>
+  </div>
+</section>

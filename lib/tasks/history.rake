@@ -3,7 +3,7 @@ namespace :history do
   task load: :environment do
     require Rails.root.join("db/seeds/history")
 
-    abort "There is no company yet. Run rake db:setup, which includes the history." if Customer.none?
+    abort "There is no company yet. Run rake db:setup, which includes the history." if Account.none?
     abort "The history is already here, so nothing was changed." if Seeds::History.loaded?
 
     puts "Added #{Seeds::History.new.call} jobs. There are now #{Job.count}."

@@ -1,0 +1,8 @@
+<%= render "jobs/filters", search: @search, url: account_path(@account), keep: { tab: "purchases" }, only_for: :customer %>
+
+<% if @jobs.any? %>
+  <%= render "jobs/table", jobs: @jobs, search: @search, show_customer: false %>
+  <%= render "shared/pager", records: @jobs, noun: "job" %>
+<% else %>
+  <p class="p-8 text-center text-base-content/70"><%= filtered?(@search) ? "No jobs match these filters." : "No purchases yet." %></p>
+<% end %>

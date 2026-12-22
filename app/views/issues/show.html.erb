@@ -6,7 +6,7 @@
     <%= issue_kind_badge(@issue) %>
   </div>
   <p class="mt-1 text-base-content/70">
-    <%= job.cargo %> for <%= link_to job.customer.name, customer_path(job.customer), class: "link" %>, flown by <%= job.pilot.name %>
+    <%= job.cargo %> for <%= link_to job.customer.name, account_path(job.customer), class: "link" %>, flown by <%= job.pilot.name %>
   </p>
 </div>
 

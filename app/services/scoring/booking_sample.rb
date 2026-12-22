@@ -27,7 +27,7 @@ module Scoring
     def expected
       key = @entry.fetch("expected")
       {
-        "customer_id" => key["customer"] && Customer.find_by!(name: key["customer"]).id, "cargo" => key["cargo"],
+        "customer_id" => key["customer"] && Account.find_by!(name: key["customer"]).id, "cargo" => key["cargo"],
         "mass_tonnes" => key["weight"], "origin" => key["origin"], "destination" => key["destination"],
         "promised_at" => key["days"] && Time.zone.parse("#{@today + key['days']} #{key.fetch('time', '17:00')}"),
         "pilot_id" => pilot(key["pilot"]), "quoted_price" => key["price"] || suggested_price(key)
@@ -38,7 +38,7 @@ module Scoring
     def missing
       key = @entry.fetch("expected")
       [
-        (key["customer"] if key["customer"] && !Customer.exists?(name: key["customer"])),
+        (key["customer"] if key["customer"] && !Account.exists?(name: key["customer"])),
         (key["pilot"] if key["pilot"] && key["pilot"] != "any" && !Pilot.active.exists?(name: key["pilot"])),
         *(key.values_at("origin", "destination").compact - Job.systems)
       ].compact

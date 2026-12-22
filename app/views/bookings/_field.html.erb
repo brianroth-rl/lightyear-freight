@@ -5,7 +5,7 @@
     <% case field %>
     <% when "customer_id" %>
       <%= form.label field, "Customer", class: "label mb-1" %>
-      <%= form.collection_select field, Customer.order(:name), :id, :name, { include_blank: "Choose a customer" }, class: "select w-full" %>
+      <%= form.collection_select field, Account.order(:name), :id, :name, { include_blank: "Choose a customer" }, class: "select w-full" %>
     <% when "cargo" %>
       <%= form.label field, "Cargo", class: "label mb-1" %>
       <%= form.text_field field, maxlength: 255, class: "input w-full" %>

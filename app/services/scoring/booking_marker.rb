@@ -46,7 +46,7 @@ module Scoring
       return value.to_s.presence if value.nil? || value == :any
 
       case field
-      when "customer_id" then Customer.find(value).name
+      when "customer_id" then Account.find(value).name
       when "pilot_id" then Pilot.find(value).name
       when "promised_at" then value.strftime("%Y-%m-%d %H:%M")
       else value.to_s

@@ -1,0 +1,203 @@
+# The sellers and what is on their lists. Names, products and what each company is known for come from Wookieepedia,
+# the Star Wars wiki. Where they ship from is mostly our choice, and contacts, addresses and terms are made up.
+# Logos are shown straight from the wiki, for personal use only.
+- name: BlasTech Industries
+  home_system: Coruscant
+  industry: Arms and munitions
+  about: "Makes many of the galaxy's best-known blasters, and has sold them to the Republic, the Empire and the Rebels."
+  contact_name: Oren Tavish
+  contact_role: Export Manager
+  phone: 555-0301
+  address: "Dock 11, Works District"
+  payment_terms_days: 30
+  account_for_months: 64
+  logo_url: https://static.wikia.nocookie.net/starwars/images/f/f2/BlasTech.svg/revision/latest/scale-to-width-down/240
+  wiki_url: https://starwars.fandom.com/wiki/BlasTech_Industries
+  items:
+    - DL-44 heavy blaster pistols
+    - E-11 blaster rifles
+    - A280 blaster rifles
+    - EE-4 carbine rifles
+    - Z-6 rotary blaster cannons
+- name: Merr-Sonn Munitions
+  home_system: Scarif
+  industry: Arms and munitions
+  about: "Sells a bit of everything that goes bang, from grenades and mines to rocket launchers, and jetpacks for leaving quickly."
+  contact_name: Dessa Quill
+  contact_role: Shipping Supervisor
+  phone: 555-0302
+  address: "Bunker 4, Lagoon Road"
+  payment_terms_days: 30
+  account_for_months: 58
+  wiki_url: https://starwars.fandom.com/wiki/Merr-Sonn_Munitions,_Inc.
+  items:
+    - Class-A thermal detonators
+    - C-25 fragmentation grenades
+    - LX-4 proton mines
+    - RPS-6 rocket launchers
+    - JT-12 jetpacks
+- name: Czerka Arms
+  home_system: Nal Hutta
+  industry: Arms and munitions
+  about: "Makes slugthrowers, hunting rifles and combat gear. Its labor record is dreadful, and its paperwork is always in order."
+  contact_name: Hollis Marr
+  contact_role: Regional Agent
+  phone: 555-0303
+  address: "Warehouse 9, Swamp Gate"
+  payment_terms_days: 14
+  account_for_months: 47
+  wiki_url: https://starwars.fandom.com/wiki/Czerka_Arms
+  items:
+    - Adventurer slugthrower rifles
+    - 6-2Aug2 hunting rifles
+    - VT-33d blaster pistols
+    - ACH-14 combat helmets
+    - ZX miniature flame projectors
+- name: Golan Arms
+  home_system: Naboo
+  industry: Arms and munitions
+  about: "Builds gun turrets and mobile artillery. Its turrets defended the Rebel base on Hoth."
+  contact_name: Petra Lunn
+  contact_role: Dispatch Manager
+  phone: 555-0304
+  address: "Yard 2, Lakeside Works"
+  payment_terms_days: 45
+  account_for_months: 39
+  logo_url: https://static.wikia.nocookie.net/starwars/images/9/94/Golan_Arms.svg/revision/latest/scale-to-width-down/240
+  wiki_url: https://starwars.fandom.com/wiki/Golan_Arms
+  items:
+    - DF.9 turrets
+    - SP.9 mobile artillery
+    - FC-1 flechette launchers
+- name: Arakyd Industries
+  home_system: Mustafar
+  industry: Arms and droids
+  about: "Best known for probe droids, and also makes missiles, rifles and security droids. A favorite supplier of the Empire."
+  contact_name: Bram Osk
+  contact_role: Freight Coordinator
+  phone: 555-0305
+  address: "Platform 6, Cooled Flats"
+  payment_terms_days: 30
+  account_for_months: 52
+  wiki_url: https://starwars.fandom.com/wiki/Arakyd_Industries
+  items:
+    - ST2 concussion missiles
+    - Viper probe droids
+    - KX-series security droids
+    - LJ-50 concussion rifles
+    - Caltrop-5 chaff guns
+- name: SoroSuub Corporation
+  home_system: Nevarro
+  industry: Technology
+  about: "A Sullustan giant that makes nearly everything, from speeders and droids to comlinks and pistols."
+  contact_name: Nella Voss
+  contact_role: Outbound Manager
+  phone: 555-0306
+  address: "Unit 20, Old Lava Terrace"
+  payment_terms_days: 30
+  account_for_months: 71
+  logo_url: https://static.wikia.nocookie.net/starwars/images/1/18/White_SoroSuub.png/revision/latest/scale-to-width-down/240
+  wiki_url: https://starwars.fandom.com/wiki/SoroSuub_Corporation
+  items:
+    - X-30 precision blaster pistols
+    - Force pikes
+    - Hush-98 comlinks
+    - GU-series police droids
+    - Gian heavy patrol speeders
+- name: Baktoid Armor Workshop
+  home_system: Utapau
+  industry: Arms and droids
+  about: "Designed the battle droids and tanks that invaded Naboo. Orders are large, and rarely come with a return address."
+  contact_name: Ivo Strand
+  contact_role: Loading Chief
+  phone: 555-0307
+  address: "Sinkhole 3, Lower Dock"
+  payment_terms_days: 45
+  account_for_months: 44
+  logo_url: https://static.wikia.nocookie.net/starwars/images/0/01/Baktoid.svg/revision/latest/scale-to-width-down/240
+  wiki_url: https://starwars.fandom.com/wiki/Baktoid_Armor_Workshop
+  items:
+    - B1-series battle droids
+    - Armored Assault Tanks
+    - Multi-Troop Transports
+    - E-5 blaster rifles
+    - Electrostaffs
+- name: MandalMotors
+  home_system: Mandalore
+  industry: Vehicles
+  about: "Builds speeders, swoops and starfighters on Mandalore, for people who expect to be shot at while driving."
+  contact_name: Tarin Vaal
+  contact_role: Sales Manager
+  phone: 555-0308
+  address: "Factory Gate 1, Dome Road"
+  payment_terms_days: 30
+  account_for_months: 36
+  wiki_url: https://starwars.fandom.com/wiki/MandalMotors
+  items:
+    - Buirk'alor-class speeders
+    - Balutar-class swoops
+    - Fang fighters
+- name: Krupx Munitions
+  home_system: Kessel
+  industry: Arms and munitions
+  about: "Makes torpedoes, missile launchers and a sonic grenade called the Groundshaker."
+  contact_name: Sable Renn
+  contact_role: Hazardous Goods Officer
+  phone: 555-0309
+  address: "Magazine 7, Far End"
+  payment_terms_days: 14
+  account_for_months: 33
+  wiki_url: https://starwars.fandom.com/wiki/Krupx_Munitions
+  items:
+    - MG7-A proton torpedoes
+    - Groundshaker 7 sonic grenades
+    - MG7-A torpedo launchers
+    - MG5 concussion missile launchers
+- name: Taim & Bak
+  home_system: Ryloth
+  industry: Arms and munitions
+  about: "Makes laser cannons for starships, up to the heavy turbolasers on Star Destroyers."
+  contact_name: Corin Bask
+  contact_role: Contracts Manager
+  phone: 555-0310
+  address: "Hangar 5, Canyon Row"
+  payment_terms_days: 45
+  account_for_months: 41
+  wiki_url: https://starwars.fandom.com/wiki/Taim_%26_Bak
+  items:
+    - IX4-B laser cannons
+    - KX5 laser cannons
+    - AV-7 anti-vehicle cannons
+- name: Fabritech
+  home_system: Corellia
+  industry: Technology
+  about: "Makes the targeting computers and sensors that tell everybody else's weapons where to point."
+  contact_name: Lena Orrick
+  contact_role: Customer Support Lead
+  phone: 555-0311
+  address: "Clean Room 2, Harbor Park"
+  payment_terms_days: 30
+  account_for_months: 49
+  wiki_url: https://starwars.fandom.com/wiki/Fabritech
+  items:
+    - ANc 2.7 tracking computers
+    - ANq 3.6 sensor computers
+    - ANs-7e forward sensors
+    - Q4-E quadnoculars
+- name: Aratech Repulsor Company
+  home_system: Lothal
+  industry: Vehicles
+  about: "Makes speeder bikes, including the ones that kept hitting trees on Endor. It has factories on Lothal."
+  contact_name: Jory Pell
+  contact_role: Fleet Sales Manager
+  phone: 555-0312
+  address: "Assembly Hall 8, Plains Road"
+  payment_terms_days: 30
+  account_for_months: 55
+  wiki_url: https://starwars.fandom.com/wiki/Aratech_Repulsor_Company
+  items:
+    - 74-Z speeder bikes
+    - BARC speeders
+    - C-PH patrol speeder bikes
+    - 57-D delivery speeders
+    - 125-Zr repulsor units

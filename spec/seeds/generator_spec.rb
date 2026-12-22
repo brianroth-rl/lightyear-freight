@@ -16,7 +16,7 @@ RSpec.describe Seeds::Generator do
   end
 
   def clear_everything
-    [InvoiceLine, Invoice, Note, JobEvent, Job, Pilot, Customer, Lane, Destination].each(&:delete_all)
+    [InvoiceLine, Invoice, Note, JobEvent, Job, Pilot, Item, Account, Lane, Destination].each(&:delete_all)
   end
 
   it "builds exactly the same company every time" do
@@ -37,7 +37,9 @@ RSpec.describe Seeds::Generator do
     let(:scenarios) { described_class.scenarios }
 
     it "creates the company described in the spec", :aggregate_failures do
-      expect(Customer.count).to eq(40)
+      expect(Account.count).to eq(52)
+      expect(Account.selling.count).to eq(12)
+      expect(Item.count).to eq(52)
       expect(Pilot.count).to eq(10)
       expect(Job.count).to eq(185)
       expect(Job.distinct.count(:origin)).to be <= 12
@@ -55,13 +57,14 @@ RSpec.describe Seeds::Generator do
     end
 
     it "gives every customer details of their own, from before their first job", :aggregate_failures do
-      details = %w[industry about contact_role phone address employees customer_since]
-      Customer.includes(:jobs).find_each do |customer|
+      details = %w[industry about contact_role phone address employees account_since]
+      buyers = Account.where.not(id: Account.selling)
+      buyers.includes(:jobs).find_each do |customer|
         expect(customer.attributes.slice(*details).values).to all(be_present), customer.name
-        expect(customer.customer_since).to be < (today - 2.years), customer.name
+        expect(customer.account_since).to be < (today - 2.years), customer.name
       end
-      expect(Customer.distinct.count(:phone)).to eq(40)
-      expect(Customer.distinct.count(:industry)).to be_between(5, 10)
+      expect(Account.distinct.count(:phone)).to eq(52)
+      expect(buyers.distinct.count(:industry)).to be_between(5, 10)
     end
 
     it "gives every pilot details of their own, from before their first job", :aggregate_failures do
@@ -70,7 +73,7 @@ RSpec.describe Seeds::Generator do
         expect(pilot.joined_on).to be < (today - 2.years), pilot.name
       end
       expect(Pilot.distinct.count(:call_sign)).to eq(10)
-      expect(Pilot.pluck(:phone) & Customer.pluck(:phone)).to be_empty
+      expect(Pilot.pluck(:phone) & Account.pluck(:phone)).to be_empty
     end
 
     it "plants 20 unbilled charges, five of each type, and 15 traps", :aggregate_failures do

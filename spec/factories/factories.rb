@@ -1,10 +1,15 @@
 FactoryBot.define do
-  factory :customer do
+  factory :account, aliases: [:customer] do
     sequence(:name) { |n| "Moon Cheese Wholesale #{n}" }
     home_system { "Vega" }
     contact_name { "Pat Nebula" }
     contact_email { "pat@moon-cheese.example" }
     payment_terms_days { 30 }
+  end
+
+  factory :item do
+    account
+    sequence(:name) { |n| "Blaster #{n}" }
   end
 
   factory :pilot do

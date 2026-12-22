@@ -78,9 +78,9 @@ module BookingChat
     end
 
     def find_customers(search)
-      pattern = "%#{Customer.sanitize_sql_like(search.squish)}%"
-      found = Customer.where("name LIKE :pattern OR contact_name LIKE :pattern", pattern:).order(:name).limit(MAX_CUSTOMERS)
-      return { matches: [], every_customer: Customer.order(:name).pluck(:id, :name).map { |id, name| { id:, name: } } } if found.empty?
+      pattern = "%#{Account.sanitize_sql_like(search.squish)}%"
+      found = Account.where("name LIKE :pattern OR contact_name LIKE :pattern", pattern:).order(:name).limit(MAX_CUSTOMERS)
+      return { matches: [], every_customer: Account.order(:name).pluck(:id, :name).map { |id, name| { id:, name: } } } if found.empty?
 
       matches = found.map do |customer|
         {
@@ -92,7 +92,7 @@ module BookingChat
     end
 
     def past_jobs(customer_id)
-      customer = Customer.find_by(id: customer_id) or raise BadInput, "There is no customer with that id."
+      customer = Account.find_by(id: customer_id) or raise BadInput, "There is no customer with that id."
       customer.jobs.newest_first.limit(MAX_PAST_JOBS).map do |job|
         {
           reference: job.reference, status: job.status, cargo: job.cargo, weight_metric_tons: job.mass_tonnes,

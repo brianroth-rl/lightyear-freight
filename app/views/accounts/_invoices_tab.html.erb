@@ -1,4 +1,4 @@
-<%= render layout: "shared/filters", locals: { search: @search, url: customer_path(@customer), keep: { tab: "invoices" } } do |f| %>
+<%= render layout: "shared/filters", locals: { search: @search, url: account_path(@account), keep: { tab: "invoices" } } do |f| %>
   <label class="grow">
     <span class="mb-1 block text-sm text-base-content/70">Search</span>
     <%= f.search_field :number_or_job_reference_cont, class: "input w-full min-w-44", placeholder: "Invoice or job" %>
