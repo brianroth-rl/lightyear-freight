@@ -87,7 +87,7 @@ RSpec.describe JobStep do
 
     other.update!(status: :delivered, picked_up_at: Time.utc(2026, 11, 30), delivered_at: Time.utc(2026, 12, 1, 10, 30, 40))
     expect(take("pick_up", at: Time.utc(2026, 12, 1, 10, 29)).errors.full_messages)
-      .to eq(["The time can't be before #{job.pilot.name} delivered LF-90 (1 Dec 2026, 10:30)"])
+      .to eq(["The time can't be before #{job.pilot.name} could get to #{job.origin} from their last delivery (1 Dec 2026, 10:30)"])
     expect(take("pick_up", at: Time.utc(2026, 12, 1, 10, 30)).errors).to be_empty
     expect(job.reload).to be_in_transit
   end

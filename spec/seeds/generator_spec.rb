@@ -35,6 +35,12 @@ RSpec.describe Seeds::Generator do
 
     let(:jobs) { Job.includes(:customer, :seller, :pilot, :notes, :events, invoice: :lines).order(:reference).to_a }
 
+    it "gives every scheduled job a pilot who can get there and deliver it in time" do
+      plans = Pilot.all.flat_map { |pilot| PilotPlan.new(pilot, now: today.in_time_zone.change(hour: 9)).stops }
+      expect(plans.size).to eq(Job.scheduled.count)
+      expect(plans).to all(satisfy { |stop| stop.pickup_at == stop.job.planned_pickup_at && stop.done_at <= stop.job.promised_at })
+    end
+
     it "creates the company described in the spec", :aggregate_failures do
       expect([Account.count, Account.selling.count, Item.count, Pilot.count]).to eq([40, 12, 52, 10])
       expect(Job.group(:status).count).to eq("delivered" => 1_155, "in_transit" => 8, "scheduled" => 20, "cancelled" => 2)

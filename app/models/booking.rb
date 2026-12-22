@@ -121,16 +121,21 @@ class Booking < ApplicationRecord
   def book(seen_tariff: tariff_key)
     transaction do
       next :closed unless self.class.lock.find(id).open?
+
+      # So two bookings can't take the same place in the pilot's plan.
+      Pilot.lock.find_by(id: pilot_id)
       next :invalid unless valid?(:book)
       next :tariff_changed if seen_tariff != tariff_key
 
       rate = tariff_rate
       way = route
+      spot = PilotPlan.new(pilot).place_job(origin, destination, way&.travel_hours)
+      spot.save_following
       job = Job.create!(
         reference: Job.next_reference, customer:, seller:, pilot:, cargo:, quantity:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
         tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate),
         distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours,
-        distance_price: way && SuggestedPrice.distance_part(way.distance)
+        planned_pickup_at: spot.pickup_at, pilot_assigned_at: Time.current, distance_price: way && SuggestedPrice.distance_part(way.distance)
       )
       update!(job:, status: :booked)
       :booked
@@ -143,17 +148,22 @@ class Booking < ApplicationRecord
   end
 
   # The earliest time to promise, or nil. It leaves at least half an hour to finish the booking, and is on the hour.
-  # It doesn't allow for a pilot who is still flying.
+  # Once there is a pilot it allows for their other jobs, and for getting to the origin.
   def earliest_delivery(way = route)
     return if way.nil?
 
-    ready = (way.travel_hours.hours + 30.minutes).from_now
+    ready = done_at(way) + 30.minutes
     ready == ready.beginning_of_hour ? ready : ready.beginning_of_hour + 1.hour
   end
 
-  # Whether the trip can't be made in time, even if the job were picked up this minute.
+  # Where the job fits in the pilot's plan, or nil until the pilot and both ends are known.
+  def placement(way = route)
+    PilotPlan.new(pilot).place_job(origin, destination, way.travel_hours) if pilot && way
+  end
+
+  # Whether the trip can't be made in time, even if the job were picked up as soon as possible.
   def promised_too_soon?(way = route)
-    way.present? && promised_at.present? && promised_at < way.travel_hours.hours.from_now
+    way.present? && promised_at.present? && promised_at < done_at(way)
   end
 
   def too_heavy_for_pilot?
@@ -186,6 +196,10 @@ class Booking < ApplicationRecord
   end
 
   private
+
+  def done_at(way)
+    placement(way)&.done_at || way.travel_hours.hours.from_now
+  end
 
   def follows?(place, role)
     return false if attribute_changed?(place) || hand_set.to_a.include?(place)
@@ -237,8 +251,10 @@ class Booking < ApplicationRecord
     way = route
     return unless promised_too_soon?(way) && promised_at.future?
 
+    spot = placement(way)
+    getting_there = " and #{pilot.name} can't pick it up before #{spot.pickup_at.strftime('%-d %b %Y, %H:%M')}" if spot && spot.pickup_at > 1.hour.from_now
     errors.add(:promised_at, "has to be #{earliest_delivery(way).strftime('%-d %b %Y, %H:%M')} or later, " \
-                             "because the trip takes about #{StarMap.days(way.travel_hours)}")
+                             "because the trip takes about #{StarMap.days(way.travel_hours)}#{getting_there}")
   end
 
   def pilot_can_carry_it

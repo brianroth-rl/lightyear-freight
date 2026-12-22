@@ -1,5 +1,6 @@
 <% content_for :title, @pilot.name %>
 <%= render "summary", pilot: @pilot %>
+<%= render "plan", plan: PilotPlan.new(@pilot, star_map:) %>
 
 <section class="card border border-base-300 bg-base-100" aria-label="Jobs">
   <div class="card-body gap-5">

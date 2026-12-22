@@ -109,19 +109,15 @@ class JobStep
   end
 
   # A pilot has one ship, so they carry one job at a time. That includes the past: a pickup can't be
-  # recorded for a time when they were still delivering something else.
+  # recorded for a time when they were still delivering something else, or flying here from it.
   def pilot_is_free
     carrying = job.pilot_carrying
     if carrying.any?
       errors.add(:base, "#{job.pilot.name} is already carrying #{carrying.map(&:reference).to_sentence}")
-    elsif occurred_at && (previous = last_delivery) && previous.delivered_at.change(sec: 0) > occurred_at
-      errors.add(:occurred_at, "can't be before #{job.pilot.name} delivered #{previous.reference} " \
-                               "(#{previous.delivered_at.strftime('%-d %b %Y, %H:%M')})")
+    elsif occurred_at && (reaches = PilotPlan.reaches(job)) && reaches.change(sec: 0) > occurred_at
+      errors.add(:occurred_at, "can't be before #{job.pilot.name} could get to #{job.origin} from their last delivery " \
+                               "(#{reaches.strftime('%-d %b %Y, %H:%M')})")
     end
-  end
-
-  def last_delivery
-    Job.delivered.where(pilot_id: job.pilot_id).where.not(id: job.id).order(:delivered_at).last
   end
 
   def note_is_usable

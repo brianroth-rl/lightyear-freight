@@ -27,7 +27,8 @@ module BookingChat
            { customer_id: { type: "integer" } }),
       tool("pilots", "Our active pilots, the most available first, with ship, license, the most weight it covers, how many jobs each " \
                      "has in progress, and whether they are flying one of them now. Once the booking has a weight, pilots who can't take " \
-                     "it are left out."),
+                     "it are left out. Once it has an origin and destination, it also says where each pilot would come from and when they " \
+                     "could deliver, soonest first."),
       tool("suggest_price", "Our suggested price, based on past jobs. Give a weight, or an item and a quantity. Distance changes the price, so give the origin and " \
                             "destination if you know both.",
            {
@@ -146,13 +147,21 @@ module BookingChat
       last_due = Job.where.not(status: :cancelled).group(:pilot_id).maximum(:promised_at)
       weight = @booking.mass_tonnes.to_i
       available = Pilot.active.select { |pilot| pilot.can_carry?(weight) }.sort_by { |pilot| [in_progress.fetch(pilot.id, 0), last_due[pilot.id].to_i, pilot.name] }
-      available.map do |pilot|
+      facts = available.map do |pilot|
         {
           id: pilot.id, name: pilot.name, ship: pilot.ship_name, license: pilot.licence,
           weight_limit_metric_tons: pilot.weight_limit || "none",
-          jobs_in_progress: in_progress.fetch(pilot.id, 0), flying_now: flying.include?(pilot.id)
+          jobs_in_progress: in_progress.fetch(pilot.id, 0), flying_now: flying.include?(pilot.id), **plan_facts(pilot)
         }
       end
+      facts.each_with_index.sort_by { |pilot, index| [pilot[:could_deliver_at].to_s, index] }.map(&:first)
+    end
+
+    def plan_facts(pilot)
+      route = @booking.route or return {}
+
+      spot = PilotPlan.new(pilot).place_job(@booking.origin, @booking.destination, route.travel_hours)
+      { comes_from: spot.from, flies_empty_light_years: spot.empty.round(-2), could_deliver_at: spot.done_at.strftime("%Y-%m-%d %H:%M") }
     end
 
     def suggest_price(weight, *ends)

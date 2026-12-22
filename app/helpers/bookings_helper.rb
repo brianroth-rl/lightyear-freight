@@ -2,16 +2,31 @@ module BookingsHelper
   # What the price field says about the price and tariff depends on these too.
   PRICE_DEPENDS_ON = %w[mass_tonnes origin destination promised_at].freeze
 
-  TRIP_DEPENDS_ON = %w[origin destination promised_at].freeze
+  TRIP_DEPENDS_ON = %w[origin destination promised_at pilot_id].freeze
 
   # Adds the fields whose notes have to be shown again when these change.
   def with_dependent_fields(fields, booking)
     fields |= Booking::FOLLOWERS if fields.intersect?(%w[customer_id seller_id])
     fields |= ["quantity"] if fields.include?("cargo")
     fields |= ["mass_tonnes"] if fields.include?("quantity") && (booking.quantity || fields.include?("mass_tonnes"))
-    fields |= ["promised_at"] if fields.intersect?(%w[origin destination])
+    fields |= ["promised_at"] if fields.intersect?(%w[origin destination pilot_id])
+    fields |= ["pilot_id"] if fields.intersect?(%w[origin destination])
     fields |= ["quoted_price"] if fields.intersect?(PRICE_DEPENDS_ON)
     fields.include?("mass_tonnes") ? fields | ["pilot_id"] : fields
+  end
+
+  # Says where the booking would fit in a pilot's plan, for the list of pilots. Nil until both ends are known.
+  def pilot_placements(booking)
+    route = booking.route(star_map) or return
+
+    ->(pilot) { PilotPlan.new(pilot, star_map:).place_job(booking.origin, booking.destination, route.travel_hours) }
+  end
+
+  # The active pilot who can carry the load and would deliver it first, with where it fits in their plan.
+  def soonest_pilot(booking)
+    placements = pilot_placements(booking) or return
+    able = Pilot.active.order(:name).select { |pilot| pilot.can_carry?(booking.mass_tonnes.to_i) }
+    able.map { |pilot| [pilot, placements.call(pilot)] }.min_by { |_, spot| spot.done_at }
   end
 
   # Such as ", with 678 credits added for distance"

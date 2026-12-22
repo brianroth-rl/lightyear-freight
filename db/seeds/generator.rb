@@ -1,3 +1,4 @@
+require_relative "scheduling"
 require_relative "trade"
 
 module Seeds
@@ -109,6 +110,7 @@ module Seeds
         self.class.add_sellers(today:)
         self.class.customers.each { |customer| self.class.add_account(customer, today) }
         save((@older ? older_jobs : []) + recent_jobs)
+        Scheduling.new(permits: self.class.permits, items: self.class.items, now: at(today, 9)).call(Job.scheduled.to_a)
       end
     end
 

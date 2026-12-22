@@ -12,20 +12,26 @@
 <section class="card max-w-2xl border border-base-300 bg-base-100">
   <div class="card-body">
     <p>Now with <%= link_to @job.pilot.name, pilot_path(@job.pilot), class: "link" %>.</p>
-    <% choices = pilot_choices(Pilot.active.where.not(id: @job.pilot_id), weight: @job.mass_tonnes).reject { |_, _, options| options[:disabled] } %>
+    <% choices = pilot_choices(Pilot.active.where.not(id: @job.pilot_id), weight: @job.mass_tonnes, in_time: ->(spot) { @job.in_time?(spot) }) do |pilot|
+         @job.placement_with(pilot, star_map:) if pilot.can_carry?(@job.mass_tonnes)
+       end %>
+    <% able = choices.select { |_, id, _| Pilot.find(id).can_carry?(@job.mass_tonnes) } %>
     <% if @problem %><div role="alert" class="alert alert-error alert-soft"><%= @problem %></div><% end %>
-    <% if choices.any? %>
+    <% if able.any? { |_, _, options| !options[:disabled] } %>
       <%= form_with url: job_pilot_path(@job), method: :patch, class: "space-y-4" do |form| %>
         <div>
           <%= form.label :pilot_id, "New pilot", class: "label mb-1" %>
-          <%= form.select :pilot_id, choices, { include_blank: "Choose a pilot" }, class: "select w-full appearance-none truncate pr-8", required: true %>
+          <%= form.select :pilot_id, able, { include_blank: "Choose a pilot" }, class: "select w-full appearance-none truncate pr-8", required: true %>
           <p class="mt-1 text-sm text-base-content/70">
             Only pilots whose license covers <%= pluralize(@job.mass_tonnes, "metric ton") %> are listed.
-            One who is flying can't pick this job up until they have delivered what they're carrying.
+            Those who can't deliver it in time, with their other jobs and the flight to <%= @job.origin %>, can't be chosen.
           </p>
         </div>
         <button type="submit" class="btn btn-primary">Change pilot</button>
       <% end %>
+    <% elsif able.any? %>
+      <p>No other pilot could deliver this in time<%= ", or sooner than #{@job.pilot.name}" if @job.planned_stop.done_at > @job.promised_at %>. Here is what they could do:</p>
+      <ul class="list-inside list-disc"><% able.each do |text, _, _| %><li><%= text %></li><% end %></ul>
     <% else %>
       <p>No other active pilot has a license that covers <%= pluralize(@job.mass_tonnes, "metric ton") %>.</p>
     <% end %>

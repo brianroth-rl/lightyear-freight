@@ -118,8 +118,8 @@ RSpec.describe "Pilots" do
       expect(jobs_found(s: "cargo desc")).to eq(%w[LF-1 LF-2])
 
       page = Nokogiri::HTML(response.body)
-      expect(page.css("thead a").pluck("href")).to all(start_with("/pilots/#{han.id}?"))
-      expect(page.css("thead th").map { |th| th.text[/\w+/] }).to eq(%w[Job Customer Cargo Route Light Promised Status])
+      expect(page.css("[aria-label='Jobs'] thead a").pluck("href")).to all(start_with("/pilots/#{han.id}?"))
+      expect(page.css("[aria-label='Jobs'] thead th").map { |th| th.text[/\w+/] }).to eq(%w[Job Customer Cargo Route Light Promised Status])
       expect(page.at_css("select[name='q[pilot_id_eq]']")).to be_nil
       expect(jobs_found(destination_eq: "Vega")).to be_empty
       expect(response.body).to include("No jobs match these filters.")

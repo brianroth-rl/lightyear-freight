@@ -1,0 +1,30 @@
+<%# locals: (plan:) %>
+<section id="plan" class="card border border-base-300 bg-base-100" aria-label="Plan">
+  <div class="card-body">
+    <h2 class="card-title">Plan</h2>
+    <p><%= pilot_whereabouts(plan) %></p>
+    <% if plan.stops.any? %>
+      <div class="overflow-x-auto rounded-box border border-base-300">
+        <table class="table">
+          <thead>
+            <tr><th>Job</th><th>Empty flight first</th><th>Pickup</th><th>Route</th><th>Delivery expected</th><th>Promised</th></tr>
+          </thead>
+          <tbody>
+            <% plan.stops.each do |stop| %>
+              <tr class="hover:bg-base-200">
+                <td><%= link_to stop.job.reference, job_path(stop.job), class: "link link-primary" %></td>
+                <td><%= empty_flight(stop) %></td>
+                <td class="whitespace-nowrap"><%= stardate(stop.pickup_at) %></td>
+                <td><%= route_with_link(stop.job) %></td>
+                <td class="whitespace-nowrap <%= "text-warning" if stop.done_at > stop.job.promised_at %>"><%= stardate(stop.done_at) %></td>
+                <td class="whitespace-nowrap"><%= stardate(stop.job.promised_at) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-base-content/70">Nothing is scheduled.</p>
+    <% end %>
+  </div>
+</section>

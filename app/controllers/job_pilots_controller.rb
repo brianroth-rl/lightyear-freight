@@ -11,6 +11,7 @@ class JobPilotsController < ApplicationController
       RuleChecksJob.perform_later("change")
       redirect_to job_path(@job), notice: "#{@job.pilot.name} will fly this job now."
     when :started then refuse_started
+    when :too_late then refuse("That pilot can't deliver this job in time. Choose one who can.")
     when :too_heavy then refuse("That pilot's license doesn't cover #{@job.mass_tonnes} metric tons.")
     else refuse("Choose a different pilot who is active.")
     end

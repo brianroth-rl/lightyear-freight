@@ -18,13 +18,22 @@
       Wait until <%= carrying.one? ? "that's" : "those are" %> delivered, or change the pilot.
     </p>
   <% end %>
+  <% reaches = PilotPlan.reaches(@job, star_map:) if @job.scheduled? && carrying.none? %>
+  <% waiting = carrying.any? || reaches&.future? %>
+  <% if carrying.none? && waiting %>
+    <% steps -= ["pick_up"] %>
+    <p id="pilot-away" class="alert alert-warning alert-soft mt-4 block">
+      <%= @job.pilot.name %> can't be at <%= @job.origin %> before <%= stardate(reaches) %>, flying straight there from their last delivery.
+      Wait until then, or change the pilot.
+    </p>
+  <% end %>
   <% if steps.any? %>
     <nav class="mt-4 flex flex-wrap gap-3" aria-label="Next steps">
       <% steps.each_with_index do |name, index| %>
-        <%= link_to JobStep::STEPS.fetch(name).label, new_job_step_path(@job, name:), class: "btn #{index.zero? && carrying.none? ? "btn-primary" : "btn-outline"}" %>
+        <%= link_to JobStep::STEPS.fetch(name).label, new_job_step_path(@job, name:), class: "btn #{index.zero? && !waiting ? "btn-primary" : "btn-outline"}" %>
       <% end %>
       <% if @job.scheduled? %>
-        <%= link_to "Change pilot", edit_job_pilot_path(@job), class: "btn #{carrying.any? ? "btn-primary order-first" : "btn-outline"}" %>
+        <%= link_to "Change pilot", edit_job_pilot_path(@job), class: "btn #{waiting ? "btn-primary order-first" : "btn-outline"}" %>
       <% end %>
     </nav>
   <% end %>
@@ -121,6 +130,11 @@
           <dt class="text-base-content/70">Quoted</dt><dd><%= credits(@job.quoted_price) %></dd>
           <dt class="text-base-content/70">Tariff</dt><dd><%= job_tariff(@job) %></dd>
           <dt class="text-base-content/70">Promised</dt><dd><%= stardate(@job.promised_at) %></dd>
+          <% if (stop = @job.planned_stop) %>
+            <dt class="text-base-content/70">Planned pickup</dt><dd><%= stardate(stop.pickup_at) %></dd>
+            <dt class="text-base-content/70">Empty flight first</dt><dd><%= empty_flight(stop) %></dd>
+            <dt class="text-base-content/70">Delivery expected</dt><dd class="<%= "text-warning" if stop.done_at > @job.promised_at %>"><%= stardate(stop.done_at) %></dd>
+          <% end %>
           <dt class="text-base-content/70">Picked up</dt><dd><%= stardate(@job.picked_up_at) %></dd>
           <dt class="text-base-content/70">Delivered</dt><dd><%= stardate(@job.delivered_at) %></dd>
         </dl>

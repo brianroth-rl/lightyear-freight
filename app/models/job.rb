@@ -63,20 +63,45 @@ class Job < ApplicationRecord
     Job.in_transit.where(pilot_id:).where.not(id:).order(:picked_up_at, :id).to_a
   end
 
-  # Gives a scheduled job to another pilot, with a note saying so. Returns :changed, :invalid, :too_heavy or
-  # :started.
-  # The lock stops the pilot being changed while the job is being picked up.
+  # Gives a scheduled job to another pilot, with a note saying so. Returns :changed, :invalid, :too_heavy,
+  # :too_late or :started.
+  # The locks stop the pilot being changed while the job is being picked up, or their plan filling up meanwhile.
   def change_pilot(new_pilot)
     with_lock do
       next :started unless scheduled?
+
+      Pilot.lock.find_by(id: new_pilot&.id)
       next :invalid if new_pilot.nil? || !new_pilot.active? || new_pilot == pilot
       next :too_heavy unless new_pilot.can_carry?(mass_tonnes)
 
+      spot = placement_with(new_pilot)
+      next :too_late unless in_time?(spot)
+
       body = "Pilot changed from #{pilot.name} to #{new_pilot.name}"
-      update!(pilot: new_pilot)
+      spot.save_following
+      update!(pilot: new_pilot, planned_pickup_at: spot.pickup_at, pilot_assigned_at: Time.current)
       notes.create!(source: :system_note, author_name: "System", body:)
       :changed
     end
+  end
+
+  # Where this job would fit in another pilot's plan.
+  def placement_with(new_pilot, star_map: StarMap.new)
+    PilotPlan.new(new_pilot, star_map:, except: self).place_job(origin, destination, travel_hours)
+  end
+
+  # Whether that is soon enough: by the promised time, or if the job is going to be late anyway, sooner than now.
+  # Jobs booked before we kept the travel time aren't checked.
+  def in_time?(placement)
+    return true if travel_hours.nil? || placement.done_at <= promised_at
+
+    expected = planned_stop.done_at
+    expected > promised_at && placement.done_at < expected
+  end
+
+  # This job in its own pilot's plan, or nil if it isn't scheduled.
+  def planned_stop
+    @planned_stop ||= PilotPlan.new(pilot).stops.find { |stop| stop.job == self } if scheduled?
   end
 
   # The way there: as it was when the job was booked, or by today's lanes for jobs booked before we kept it.

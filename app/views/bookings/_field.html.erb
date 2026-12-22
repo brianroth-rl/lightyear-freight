@@ -36,7 +36,7 @@
       <%= form.datetime_local_field field, include_seconds: false, min: booking.earliest_delivery || Time.current, class: "input w-full" %>
     <% when "pilot_id" %>
       <%= form.label field, "Pilot", class: "label mb-1" %>
-      <%= form.select field, pilot_choices(Pilot.active.or(Pilot.where(id: booking.pilot_id)), weight: booking.mass_tonnes, chosen: booking.pilot_id),
+      <%= form.select field, pilot_choices(Pilot.active.or(Pilot.where(id: booking.pilot_id)), weight: booking.mass_tonnes, chosen: booking.pilot_id, &pilot_placements(booking)),
                       { include_blank: "Choose a pilot" }, class: "select w-full appearance-none truncate pr-8" %>
       <% if booking.too_heavy_for_pilot? %>
         <p id="pilot_too_heavy" class="mt-1 text-sm text-warning">

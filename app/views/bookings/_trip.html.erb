@@ -3,9 +3,18 @@
 <% if (route = booking.route(star_map)) %>
   <div class="space-y-2 rounded-box bg-base-200 p-3 text-sm">
     <p><%= route_summary(route) %>.</p>
+    <% if (spot = booking.placement(route)) && spot.from %>
+      <p>
+        <%= booking.pilot.name %> comes from <%= spot.from %><%= ", #{light_years(spot.empty)} light-years away" if spot.empty.positive? %>,
+        and could pick it up on <%= stardate(spot.pickup_at) %>.
+      </p>
+    <% end %>
     <p>The trip takes about <%= StarMap.days(route.travel_hours) %>. Allowing time to pick it up, the earliest delivery is <%= stardate(booking.earliest_delivery(route)) %>.</p>
     <% if booking.promised_too_soon?(route) %>
       <p class="text-error">The promised time is too soon for this trip. Choose a later one to book the job.</p>
+      <% if (pilot, first = soonest_pilot(booking)) && pilot != booking.pilot %>
+        <p><%= pilot.name %> could deliver it first, by <%= stardate(first.done_at) %>.</p>
+      <% end %>
     <% end %>
   </div>
 <% end %>

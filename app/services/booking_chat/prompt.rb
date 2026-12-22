@@ -56,8 +56,15 @@ module BookingChat
       {
         distance_light_years: route.distance.round(-2), stops: route.stops, travel_days: (route.travel_hours / 24.0).round(1),
         earliest_delivery: booking.earliest_delivery(route).strftime("%Y-%m-%d %H:%M"),
-        promised_too_soon: booking.promised_too_soon?(route)
+        promised_too_soon: booking.promised_too_soon?(route), **pilot_trip_facts(booking.placement(route))
       }
+    end
+
+    # How the pilot gets to the origin. Nothing if they have never flown for us, so could be anywhere.
+    def self.pilot_trip_facts(spot)
+      return {} if spot&.from.nil?
+
+      { pilot_comes_from: spot.from, pilot_flies_empty_light_years: spot.empty.round(-2), pilot_can_pick_up_at: spot.pickup_at.strftime("%Y-%m-%d %H:%M") }
     end
 
     def initialize(booking)

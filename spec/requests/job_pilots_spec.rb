@@ -37,7 +37,9 @@ RSpec.describe "Changing a job's pilot" do
     create(:job, :in_transit, pilot: flying)
     2.times { create(:job, pilot: flying) }
     get edit_job_pilot_path(job)
-    expect(page.css("select[name=pilot_id] option").map(&:text)).to eq(["Choose a pilot", "Panaka: flying now, 2 scheduled", "Ric Olie: Light freight up to 250 metric tons, not flying"])
+    expect(page.css("select[name=pilot_id] option").map(&:text)).to match(
+      ["Choose a pilot", /\APanaka: could deliver .*, coming from Sirius B, flying now, 2 scheduled\z/, /\ARic Olie: could deliver .*, Light freight up to 250 metric tons, not flying\z/]
+    )
   end
 
   it "changes the pilot and leaves a note that Claude doesn't read", :aggregate_failures do
@@ -71,7 +73,7 @@ RSpec.describe "Changing a job's pilot" do
 
     create(:pilot, name: "Borvo", licence: "Heavy freight")
     get edit_job_pilot_path(job)
-    expect(page.css("select[name=pilot_id] option").map(&:text)).to eq(["Choose a pilot", "Borvo: Heavy freight of any weight, not flying"])
+    expect(page.css("select[name=pilot_id] option").map(&:text)).to match(["Choose a pilot", /\ABorvo: could deliver .*, Heavy freight of any weight, not flying\z/])
   end
 
   it "leaves a job alone once it has been picked up", :aggregate_failures do

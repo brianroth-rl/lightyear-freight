@@ -14,6 +14,11 @@ class StarMap
     "#{number} days"
   end
 
+  # How long a ship takes to fly there empty, without any loading.
+  def self.flight_time(light_years)
+    (light_years * 24.0 * 60 / LIGHT_YEARS_PER_DAY).ceil.minutes
+  end
+
   Route = Data.define(:stops, :distance) do
     def travel_hours
       (FIXED_HOURS + (distance * 24.0 / LIGHT_YEARS_PER_DAY)).round
