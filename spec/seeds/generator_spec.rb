@@ -131,6 +131,8 @@ RSpec.describe Seeds::Generator do
         expect(pilot.joined_on).to be < (today - 2.years), pilot.name
       end
       expect(Pilot.distinct.count(:call_sign)).to eq(10)
+      expect(Pilot.where("ship_name LIKE '%light freighter'").pluck(:licence).uniq).to contain_exactly("Light freight", "Secure freight")
+      expect(Pilot.where("ship_name LIKE '%shuttle'").pluck(:licence).uniq).to eq(["Passenger"])
       expect(Pilot.pluck(:phone) & Account.pluck(:phone)).to be_empty
     end
 

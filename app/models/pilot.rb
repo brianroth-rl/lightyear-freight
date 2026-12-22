@@ -8,7 +8,9 @@ class Pilot < ApplicationRecord
 
   enum :status, { active: 0, on_leave: 1, grounded: 2 }
 
-  validates :name, :ship_name, presence: true, uniqueness: true
+  validates :name, presence: true, uniqueness: true
+  # A type of ship, such as "VCX-100 light freighter", which several pilots can fly.
+  validates :ship_name, presence: true
   validates :licence, inclusion: { in: LICENSES.keys }, allow_nil: true
 
   scope :flying, -> { where(id: Job.in_transit.select(:pilot_id)) }

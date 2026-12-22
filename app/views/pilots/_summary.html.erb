@@ -17,7 +17,7 @@
           <h1 class="text-2xl font-semibold"><%= pilot.name %></h1>
           <%= pilot_status_badge(pilot) %>
         </div>
-        <p>Flies the <strong><%= pilot.ship_name %></strong><%= ", call sign “#{pilot.call_sign}”" if pilot.call_sign %></p>
+        <p>Flies <%= pilot.ship_name.match?(/\A[aeiou]/i) ? "an" : "a" %> <strong><%= pilot.ship_name %></strong><%= ", call sign “#{pilot.call_sign}”" if pilot.call_sign %></p>
         <% if pilot.about %><p class="max-w-prose text-base-content/70"><%= pilot.about %></p><% end %>
       </div>
     </div>

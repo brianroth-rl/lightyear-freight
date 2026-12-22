@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000008) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000009) do
   create_table "accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -280,7 +280,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000008) do
     t.string "picture_url"
     t.string "wiki_url"
     t.index ["name"], name: "index_pilots_on_name", unique: true
-    t.index ["ship_name"], name: "index_pilots_on_ship_name", unique: true
   end
 
   create_table "reviews", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

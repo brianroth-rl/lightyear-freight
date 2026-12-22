@@ -12,15 +12,15 @@ Guiding rule: **Ruby handles what can be computed. Claude handles what must be r
 ## The business
 
 Lightyear Freight hauls cargo between star systems: 10 pilots, each with a ship, and 40
-customers across about a dozen systems. Warp drive makes trips take days. All dates use one
+accounts across 28 systems. Warp drive makes trips take days. All dates use one
 "Galactic Standard" calendar, which is the normal Rails calendar. Money is in credits, shown
 with the Star Wars credit symbol.
 
 Star systems and pilots come from Star Wars. The pilots are lesser-known characters, so nobody
 expects Han Solo to turn up with their moss. The seeds read every name from `db/seeds`.
 
-Names are unique, so no two pilots or ships share one. Customers, cargo and notes are written for
-this app, and notes fill in the pilot, ship and system names from the job they belong to.
+No two pilots share a name. A pilot's ship is a type of ship, sized to suit the license, and several pilots can
+fly the same type. Notes are written for this app, and fill in the pilot, ship and system names from the job they belong to.
 
 The names, cargo and notes are silly. The jobs, rates and invoices behave like a real company's.
 

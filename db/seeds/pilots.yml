@@ -1,10 +1,13 @@
 # Lesser-known Star Wars characters. Their working lives here are invented. The order matters: the
 # seeds pick by position. joined_months_ago is counted back from the day you seed.
 # `permits` only decides who flies what in the history, for now. Stage 4 of docs/ACCOUNTS_SPEC.md gives them to the pilots.
+#
+# ship_name is a type of ship, not one ship's own name, so pilots can share it. All are real Star Wars types that suit the
+# license: shuttles for passenger, light freighters for light and secure freight, and bulk freighters for heavy.
 - name: "Arvel Crynyd"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/d/de/Arvel-crynyd.jpg/revision/latest/scale-to-width-down/360?cb=20120113223349"
   wiki_url: "https://starwars.fandom.com/wiki/Arvel_Crynyd"
-  ship_name: "Imperial Star Destroyer"
+  ship_name: "Baleen-class heavy freighter"
   call_sign: "Longshot"
   species: Human
   homeworld: Sullust
@@ -17,7 +20,7 @@
 - name: "Rune Haako"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/4/4b/RuneHaako-ALTA.png/revision/latest/scale-to-width-down/360?cb=20251107053143"
   wiki_url: "https://starwars.fandom.com/wiki/Rune_Haako"
-  ship_name: "Y-Wing Starfighter"
+  ship_name: "YV-666 light freighter"
   call_sign: "Footnote"
   species: Neimoidian
   homeworld: Neimoidia
@@ -30,7 +33,7 @@
 - name: "Zev Senesca"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/2/27/ZevSenesca-TESB40.png/revision/latest/scale-to-width-down/360?cb=20230808051719"
   wiki_url: "https://starwars.fandom.com/wiki/Zev_Senesca"
-  ship_name: "Phantom II"
+  ship_name: "G9 Rigger-class light freighter"
   call_sign: "Snowdrift"
   species: Human
   homeworld: Kestic
@@ -39,11 +42,11 @@
   flight_hours: 6920
   phone: 555-0153
   joined_months_ago: 37
-  about: "Specialises in finding things that are lost in bad weather. Keeps a spare blanket for everyone."
+  about: "Specializes in finding things that are lost in bad weather. Keeps a spare blanket for everyone."
 - name: "Dannl Faytonni"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/4/47/DannlFaytonni-SWCTP.png/revision/latest/scale-to-width-down/360?cb=20230912031304"
   wiki_url: "https://starwars.fandom.com/wiki/Dannl_Faytonni"
-  ship_name: "Naboo Royal Starship"
+  ship_name: "Eta-class shuttle"
   call_sign: "Encore"
   species: Human
   homeworld: Corulag
@@ -55,7 +58,7 @@
 - name: "Borvo the Hutt"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/5/52/Borvo.png/revision/latest/scale-to-width-down/360?cb=20071128202439"
   wiki_url: "https://starwars.fandom.com/wiki/Borvo"
-  ship_name: "Republic Attack Gunship"
+  ship_name: "BFF-1 bulk freighter"
   call_sign: "Big Spender"
   species: Hutt
   homeworld: Nal Hutta
@@ -68,7 +71,7 @@
 - name: "Shara Bey"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/a/a3/SharaBey-ShatteredEmpire2.png/revision/latest/scale-to-width-down/360?cb=20180131043216"
   wiki_url: "https://starwars.fandom.com/wiki/Shara_Bey"
-  ship_name: "Imperial Shuttle"
+  ship_name: "Eta-class shuttle"
   call_sign: "Evergreen"
   species: Human
   homeworld: Yavin 4
@@ -80,7 +83,7 @@
 - name: "Kare Kun"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/0/05/KareKun-PoeDameron1.png/revision/latest/scale-to-width-down/360?cb=20160407094447"
   wiki_url: "https://starwars.fandom.com/wiki/Kar%C3%A9_Kun"
-  ship_name: "V-Wing Fighter"
+  ship_name: "YV-929 light freighter"
   call_sign: "Stiletto"
   species: Human
   homeworld: Hosnian Prime
@@ -93,7 +96,7 @@
 - name: "Therm Scissorpunch"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/6/64/Therm_Scissorpunch_SWCT.png/revision/latest/scale-to-width-down/360?cb=20181015055557"
   wiki_url: "https://starwars.fandom.com/wiki/Thermoculus_Krisintvolt_Scissorpunch"
-  ship_name: "Naboo N-1 Starfighter"
+  ship_name: "YV-666 light freighter"
   call_sign: "Full House"
   species: Nephran
   homeworld: Fort Ypso
@@ -106,7 +109,7 @@
 - name: "Ric Olie"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/e/e0/RicOlie-2024SWHyperspace.png/revision/latest/scale-to-width-down/360?cb=20251121055104"
   wiki_url: "https://starwars.fandom.com/wiki/Ric_Oli%C3%A9"
-  ship_name: "TIE Interceptor"
+  ship_name: "VCX-100 light freighter"
   call_sign: "Obvious"
   species: Human
   homeworld: Naboo
@@ -119,7 +122,7 @@
 - name: "Panaka"
   picture_url: "https://static.wikia.nocookie.net/starwars/images/7/72/PanakaHS-TPM.png/revision/latest/scale-to-width-down/360?cb=20130126044005"
   wiki_url: "https://starwars.fandom.com/wiki/Panaka"
-  ship_name: "Ghost"
+  ship_name: "VCX-100 light freighter"
   call_sign: "Checkpoint"
   species: Human
   homeworld: Naboo

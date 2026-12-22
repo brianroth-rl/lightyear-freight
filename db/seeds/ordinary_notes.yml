@@ -3,14 +3,14 @@ routine:
   - {source: pilot, body: "Smooth run from %{origin}. Finished a whole audiobook about tax law. Cannot recommend it."}
   - {source: pilot, body: "Docked first time at %{destination}. Nobody saw, obviously."}
   - {source: pilot, body: "In and out of %{destination} in half an hour. Crew were friendly and well armed, which helps."}
-  - {source: pilot, body: "Nothing to report. %{ship} is making the noise again but it has always made the noise."}
+  - {source: pilot, body: "Nothing to report. The %{ship} is making the noise again but it has always made the noise."}
   - {source: pilot, body: "Delivered and signed for. The signature appears to be a drawing of a duck."}
   - {source: pilot, body: "Clean trip. Waved at a patrol. They did not wave back."}
   - {source: pilot, body: "All crates accounted for. Counted twice, because with this cargo you do."}
   - {source: pilot, body: "Straight into the bay at %{destination}. Suspiciously easy."}
   - {source: pilot, body: "Quiet leg. The navicomputer and I are no longer speaking after the dejarik incident."}
   - {source: pilot, body: "Loaded by a very small crew with a very large forklift. No damage."}
-  - {source: pilot, body: "Handed over at %{destination} as planned. They asked if %{ship} was a rental."}
+  - {source: pilot, body: "Handed over at %{destination} as planned. They asked if the %{ship} was a rental."}
   - {source: pilot, body: "%{cargo}, %{origin} to %{destination}. No dents, no drama."}
   - {source: pilot, body: "Receiving crew opened one crate, nodded at each other, and closed it again. I did not ask."}
   - {source: pilot, body: "Two customs checks on the way. Papers were in order both times. I think they were disappointed."}
@@ -19,7 +19,7 @@ routine:
   - {source: dispatcher, body: "%{pilot} checked in on schedule. Sounded cheerful, which is worrying."}
   - {source: dispatcher, body: "Paperwork complete. The end user certificate was filled in correctly for the first time this year."}
   - {source: dispatcher, body: "Confirmed delivery with the %{destination} office. All in order."}
-  - {source: dispatcher, body: "%{pilot} asked whether %{ship} could be painted purple. Said no. Again."}
+  - {source: dispatcher, body: "%{pilot} asked whether the %{ship} could be painted purple. Said no. Again."}
   - {source: dispatcher, body: "Route via the usual lane. No traffic, no pirates, no complaints."}
   - {source: dispatcher, body: "Customer asked for plain crates with no markings. %{seller} had already sent plain crates with no markings."}
   - {source: dispatcher, body: "Serial numbers checked against the list from %{seller}. They match, which saves a very long form."}
@@ -32,7 +32,7 @@ late:
   - {source: pilot, body: "Ion storm outside %{origin}, had to go the long way round. Sorry about the schedule."}
   - {source: pilot, body: "Ion storm, like I said. Entirely unrelated: does anyone want to buy some casino chips?"}
   - {source: dispatcher, body: "%{pilot} reported an ion storm. The weather service reports a casino moon with a two-for-one buffet."}
-  - {source: dispatcher, body: "%{ship} needed a new hyperdrive motivator halfway there. Ours to fix, running behind."}
+  - {source: dispatcher, body: "The %{ship} needed a new hyperdrive motivator halfway there. Ours to fix, running behind."}
   - {source: pilot, body: "Took a shortcut. It was not a shortcut."}
   - {source: pilot, body: "Went around a battle instead of through it. Slower, but I would do it again."}
   - {source: customer_call, body: "%{contact} called twice asking where the shipment was. Not thrilled. Mentioned a competitor by name."}
