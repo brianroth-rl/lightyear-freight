@@ -12,7 +12,7 @@ module LiveDrafting
     render_draft(page, fields, :ok)
   rescue ClaudeCall::Failed => e
     @draft_error = e.message
-    render_draft(page, fields, :unprocessable_entity)
+    render_draft(page, fields, :unprocessable_content)
   end
 
   def live_box(partial)

@@ -2,11 +2,10 @@ source "https://rubygems.org"
 
 ruby "3.3.11"
 
-gem "json", "~> 2.0" # Rails 7.1 can't generate JSON with json 3
-gem "rails", "~> 7.1.6"
+gem "rails", "~> 8.1.4"
 
 gem "mysql2", "~> 0.5.5"
-gem "puma", "~> 6.4"
+gem "puma", "~> 8.2"
 
 # The official Claude API client
 gem "anthropic", "~> 2.23"
@@ -26,7 +25,7 @@ gem "turbo-rails", "~> 2.0"
 gem "kaminari"
 
 # Filtering and sorting in tables
-gem "ransack", "~> 4.3.0"
+gem "ransack", "~> 6.1"
 
 group :development do
   gem "rubocop", require: false
@@ -44,5 +43,5 @@ end
 group :development, :test do
   gem "debug", platforms: %i[mri windows]
   gem "factory_bot_rails"
-  gem "rspec-rails", "~> 6.1"
+  gem "rspec-rails", "~> 8.1"
 end

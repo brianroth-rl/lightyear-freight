@@ -93,7 +93,7 @@ RSpec.describe "System charges on bookings" do
   it "won't book at charges the manager hasn't seen", :aggregate_failures do
     ["none", "tariff 7.5, docking 80, Scarif 30, Naboo 25"].each do |old|
       expect { book(old) }.not_to change(Job, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("The system charges are different now. Check the total, then book the job")
       expect(box_text).to include("The customer pays 1,865 credits")
     end

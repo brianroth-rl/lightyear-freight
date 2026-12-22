@@ -32,7 +32,7 @@ RSpec.describe "Automatic reviews" do
   it "refuses a limit that makes no sense", :aggregate_failures do
     ["0", "", "-1", "500"].each do |daily_limit_usd|
       save(enabled: "1", daily_limit_usd:)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Daily limit must be from $0.02 to $20")
       expect(page.at_css("h1 + .badge").text).to eq("Off")
     end

@@ -84,7 +84,7 @@ RSpec.describe "Payment reminders" do
 
   it "refuses empty text and keeps what was typed", :aggregate_failures do
     submit("send", subject: "", body: "Typed")
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Subject can&#39;t be blank", "Typed")
     expect(reminder.reload).to be_waiting
   end
@@ -92,7 +92,7 @@ RSpec.describe "Payment reminders" do
   it "makes the manager look again if the total has changed", :aggregate_failures do
     create(:invoice_line, invoice: goats, charge_type: :storage, amount: 100)
     submit("send", body: "You owe 900.")
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("the invoice total is now", "You owe 900.")
     expect(page.at_css("input[name='payment_reminder[amount]']")["value"]).to eq("1000")
     expect(reminder.reload).to be_waiting

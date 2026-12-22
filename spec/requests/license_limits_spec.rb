@@ -20,7 +20,7 @@ RSpec.describe "License weight limits" do
   it "books up to the limit, and not over it", :aggregate_failures do
     expect(build(:booking, pilot: light, mass_tonnes: 250)).to be_valid(:book)
     patch booking_path(booking), params: { booking: { mass_tonnes: "251", quoted_price: "900" }, book: "1" }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(page.at_css("[role=alert]").text).to include("Pilot can't carry 251 metric tons. Ric Olie's license covers up to 250")
     expect(booking.reload.job).to be_nil
   end

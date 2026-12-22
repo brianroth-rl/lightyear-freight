@@ -14,7 +14,7 @@ class InvoiceLinesController < ApplicationController
       RuleChecksJob.perform_later("change")
       redirect_to invoice_path(@invoice), notice: "Charge added, with a note on job #{@invoice.job.reference}."
     when :paid then refuse_paid
-    else render "invoices/show", status: :unprocessable_entity
+    else render "invoices/show", status: :unprocessable_content
     end
   end
 

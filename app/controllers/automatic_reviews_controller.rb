@@ -8,7 +8,7 @@ class AutomaticReviewsController < ApplicationController
     if @setting.update(params.require(:auto_review_setting).permit(:enabled, :daily_limit_usd))
       redirect_to automatic_reviews_path, notice: "Saved. Automatic reviews are #{@setting.enabled? ? 'on' : 'off'}."
     else
-      render :show, status: :unprocessable_entity
+      render :show, status: :unprocessable_content
     end
   end
 

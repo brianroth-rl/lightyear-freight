@@ -44,7 +44,7 @@ RSpec.describe "Job charges" do
   it "explains a problem and keeps what was typed", :aggregate_failures do
     [{ amount: "" }, { amount: "-5" }, { amount: "1.5" }, { amount: "99999999999" }, { charge_type: "freight" }, { description: " " }].each do |wrong|
       expect { add(**wrong) }.not_to(change { [JobCharge.count, Note.count] })
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
     add(amount: "", description: "Toll <b>gate</b>")
     expect(page.at_css("#add-charge[open] [role=alert]").text).to include("Amount is not a number")

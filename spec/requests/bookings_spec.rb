@@ -62,7 +62,7 @@ RSpec.describe "Bookings" do
   it "says everything that is missing, and books nothing", :aggregate_failures do
     post bookings_path
     expect { submit(to: Booking.sole, book: true, mass_tonnes: "40", quoted_price: "9") }.not_to change(Job, :count)
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(page.css("[role=alert] li").map(&:text)).to contain_exactly(
       "Customer can't be blank", "Seller can't be blank", "Item can't be blank", "Pilot can't be blank", "Origin can't be blank",
       "Destination can't be blank", "Promised time can't be blank"
@@ -120,7 +120,7 @@ RSpec.describe "Bookings" do
       { customer_id: "0" } => "Customer can't be blank"
     }.each do |wrong, message|
       submit(**wrong)
-      expect(response).to have_http_status(:unprocessable_entity), wrong.inspect
+      expect(response).to have_http_status(:unprocessable_content), wrong.inspect
       expect(page.at_css("[role=alert]").text).to include(message)
     end
     expect(booking.reload.updated_at).to eq(booking.created_at)

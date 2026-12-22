@@ -36,7 +36,7 @@ class BookingChatsController < ApplicationController
 
   def refuse(reason)
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.update("chat_notice", reason), status: :unprocessable_entity }
+      format.turbo_stream { render turbo_stream: turbo_stream.update("chat_notice", reason), status: :unprocessable_content }
       format.html { redirect_to booking_path(@booking), alert: reason }
     end
   end

@@ -32,11 +32,11 @@ RSpec.describe "System charges" do
 
   it "explains a problem and keeps what was typed", :aggregate_failures do
     add(kind: "docking_fee", amount: "80.5", starts_on: Date.yesterday)
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Amount has to be in whole credits", "Start date can&#39;t be in the past", 'value="80.5"')
     expect(Nokogiri::HTML(response.body).at_css("option[selected]")["value"]).to eq("docking_fee")
     add(kind: "bribe")
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(SystemCharge.count).to eq(0)
   end
 

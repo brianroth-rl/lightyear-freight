@@ -1,4 +1,5 @@
 require "rails_helper"
+require "turbo/broadcastable/test_helper"
 
 RSpec.describe "Booking chats" do
   include ActiveJob::TestHelper
@@ -81,7 +82,7 @@ RSpec.describe "Booking chats" do
       -> { 2.times { send_message(as: :turbo_stream) } } => "still replying"
     }.each do |action, reason|
       action.call
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(reason)
     end
     expect(booking.messages.count).to eq(1)

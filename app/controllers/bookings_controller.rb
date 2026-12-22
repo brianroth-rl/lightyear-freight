@@ -19,7 +19,7 @@ class BookingsController < ApplicationController
       next render_changes(saved) if request.format.turbo_stream?
       next redirect_to booking_path(@booking), notice: "Booking saved." if saved
 
-      render :show, status: :unprocessable_entity
+      render :show, status: :unprocessable_content
     end
   end
 
@@ -40,7 +40,7 @@ class BookingsController < ApplicationController
   def render_changes(saved)
     @sent = params[:booking].keys & Booking::FIELDS
     @changed_fields = saved ? @booking.saved_changes.keys & Booking::FIELDS : []
-    render :update, formats: :turbo_stream, status: saved ? :ok : :unprocessable_entity
+    render :update, formats: :turbo_stream, status: saved ? :ok : :unprocessable_content
   end
 
   # Never books at a price the manager hasn't seen.
@@ -48,16 +48,16 @@ class BookingsController < ApplicationController
     if suggested
       @booking.valid?(:book)
       @booking.errors.add(:quoted_price, "has been filled in with the suggested price. Check it, then book the job")
-      return render :show, status: :unprocessable_entity
+      return render :show, status: :unprocessable_content
     end
 
     case @booking.book(seen_charges: params.fetch(:seen_charges, "none"))
     when :charges_changed
       @booking.errors.add(:base, "The system charges are different now. Check the total, then book the job")
-      render :show, status: :unprocessable_entity
+      render :show, status: :unprocessable_content
     when :booked then redirect_to job_path(@booking.job), notice: "Job #{@booking.job.reference} booked."
     when :closed then redirect_to jobs_path, alert: "That booking is already finished."
-    else render :show, status: :unprocessable_entity
+    else render :show, status: :unprocessable_content
     end
   end
 end

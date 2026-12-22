@@ -26,7 +26,7 @@ class JobPilotsController < ApplicationController
 
   def refuse(problem)
     @problem = problem
-    render :edit, status: :unprocessable_entity
+    render :edit, status: :unprocessable_content
   end
 
   def refuse_started

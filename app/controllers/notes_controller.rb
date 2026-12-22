@@ -9,7 +9,7 @@ class NotesController < ApplicationController
     if @note.save
       redirect_to job_path(@job, anchor: "details"), notice: "Note added."
     else
-      render "jobs/show", status: :unprocessable_entity
+      render "jobs/show", status: :unprocessable_content
     end
   end
 end

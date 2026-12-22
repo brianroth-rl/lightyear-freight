@@ -4,7 +4,7 @@ class SystemChargesController < ApplicationController
 
   def create
     @charge = SystemCharge.new(charge_params(:kind).merge(destination: @destination))
-    return render :edit, status: :unprocessable_entity unless @charge.save
+    return render :edit, status: :unprocessable_content unless @charge.save
 
     redirect_to charges_tab, notice: "#{@charge.kind.humanize} added."
   end
@@ -12,7 +12,7 @@ class SystemChargesController < ApplicationController
   def edit; end
 
   def update
-    return render :edit, status: :unprocessable_entity unless @charge.update(charge_params)
+    return render :edit, status: :unprocessable_content unless @charge.update(charge_params)
 
     redirect_to charges_tab, notice: "#{@charge.kind.humanize} changed."
   end

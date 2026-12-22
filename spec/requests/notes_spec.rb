@@ -14,7 +14,7 @@ RSpec.describe "Notes" do
   it "explains what is wrong with an empty note, and keeps what was typed" do
     post job_notes_path(job), params: { note: { source: "pilot", author_name: "Captain Typo", body: "" } }
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Body can&#39;t be blank", "Captain Typo")
     expect(Nokogiri::HTML(response.body).css("details[open]").pluck("id")).to eq(["add-note"])
     expect(job.notes.count).to eq(0)
@@ -23,7 +23,7 @@ RSpec.describe "Notes" do
   it "rejects a source that doesn't exist" do
     post job_notes_path(job), params: { note: { source: "ghost", author_name: "Boo", body: "Boo." } }
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 
   describe "drafting with Claude" do
@@ -67,7 +67,7 @@ RSpec.describe "Notes" do
       it "gives back what was typed when it goes wrong", :aggregate_failures do
         stub_claude_error(500, "Overloaded")
         draft_live(token: "../nonsense")
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("Claude returned an error (500)", "goats")
       end
     end

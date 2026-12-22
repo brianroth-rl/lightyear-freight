@@ -16,7 +16,7 @@ class InvoicesController < ApplicationController
     else
       @invoice.restore_attributes
       @line = InvoiceLine.new
-      render :show, status: :unprocessable_entity
+      render :show, status: :unprocessable_content
     end
   end
 

@@ -56,7 +56,7 @@ RSpec.describe "Job steps" do
   it "explains a problem and keeps what was typed", :aggregate_failures do
     submit("pick_up", at: 2.days.from_now, note: { body: "From the future." })
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("The time can&#39;t be in the future", "From the future.")
     expect(job.reload).to be_scheduled
   end

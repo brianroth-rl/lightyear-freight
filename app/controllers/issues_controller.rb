@@ -18,13 +18,13 @@ class IssuesController < ApplicationController
 
   def update
     @issue = Issue.find(params[:id])
-    return head :unprocessable_entity unless issue_params[:status].in?(DECISIONS)
+    return head :unprocessable_content unless issue_params[:status].in?(DECISIONS)
 
     if @issue.update(issue_params)
       redirect_to root_path, notice: "#{@issue.job.reference}: #{notice_for(@issue)}"
     else
       @issue.restore_attributes(["status"])
-      render :show, status: :unprocessable_entity
+      render :show, status: :unprocessable_content
     end
   end
 

@@ -23,7 +23,7 @@ class PaymentRemindersController < ApplicationController
       redirect_to payment_reminder_path(@reminder), alert: "That reminder has changed since you opened it, so nothing was saved."
     else
       @amount_changed = result == :amount_changed
-      render :show, status: :unprocessable_entity
+      render :show, status: :unprocessable_content
     end
   end
 

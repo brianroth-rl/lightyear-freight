@@ -61,7 +61,7 @@ RSpec.describe "Sellers on bookings and jobs" do
   it "refuses one account on both sides, and offers only sellers", :aggregate_failures do
     change(seller_id: arms.id)
     change(customer_id: arms.id)
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Seller can&#39;t also be the customer")
     base
     get booking_path(booking)

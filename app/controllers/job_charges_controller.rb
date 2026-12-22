@@ -9,7 +9,7 @@ class JobChargesController < ApplicationController
     else
       @note = @job.notes.new
       @tab = "invoice"
-      render "jobs/show", status: :unprocessable_entity
+      render "jobs/show", status: :unprocessable_content
     end
   end
 end

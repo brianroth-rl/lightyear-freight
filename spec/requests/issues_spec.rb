@@ -99,7 +99,7 @@ RSpec.describe "Issues" do
     it "won't dismiss an issue without a reason, and lets you try again", :aggregate_failures do
       patch issue_path(issue), params: { issue: { status: "dismissed", dismissal_reason: " " } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Dismissal reason can&#39;t be blank", "Dismiss")
       expect(issue.reload).to be_open
     end
@@ -114,7 +114,7 @@ RSpec.describe "Issues" do
     it "only accepts decisions a manager can make", :aggregate_failures do
       %w[resolved vaporised].each do |status|
         patch issue_path(issue), params: { issue: { status: } }
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
       expect(issue.reload).to be_open
     end

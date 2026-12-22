@@ -29,7 +29,7 @@ RSpec.describe "Changing a job's pilot" do
   it "refuses a pickup sent from a page that is out of date", :aggregate_failures do
     create(:job, :in_transit, pilot: busy, reference: "LF-60")
     post job_steps_path(job), params: { name: "pick_up", step: { occurred_at: Time.current.to_s }, note: { source: "pilot", author_name: "Kare", body: "" } }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Kare Kun is already carrying LF-60")
   end
 
@@ -56,7 +56,7 @@ RSpec.describe "Changing a job's pilot" do
     away = create(:pilot, status: :grounded)
     ["", busy.id, away.id].each do |pilot_id|
       patch job_pilot_path(job), params: { pilot_id: }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Choose a different pilot who is active.")
     end
     expect(job.reload.pilot).to eq(busy)
@@ -70,7 +70,7 @@ RSpec.describe "Changing a job's pilot" do
     expect(page.at_css("details[open]").text).to include("1 pilot can't take this job", "License covers up to 250 metric tons")
     expect(pilots).to eq("Ric Olie" => false)
     patch job_pilot_path(job), params: { pilot_id: free.id }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(page.at_css("[role=alert]").text).to include("license doesn't cover 251 metric tons")
     expect(job.reload.pilot).to eq(busy)
 

@@ -18,7 +18,7 @@ class JobStepsController < ApplicationController
       flash[:invoice_number] = @job.invoice&.number
       redirect_to job_path(@job), notice: notice_for(@step)
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
