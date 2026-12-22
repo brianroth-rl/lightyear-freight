@@ -1,7 +1,7 @@
 # Ports are bound to 127.0.0.1 on purpose: the app and the Sidekiq admin have no login.
 services:
   redis:
-    image: redis:7.0.15-alpine
+    image: redis:8.2.13-alpine
     volumes:
       - redis-data:/data
   mysql:
