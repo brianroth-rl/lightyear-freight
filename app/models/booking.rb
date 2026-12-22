@@ -46,10 +46,10 @@ class Booking < ApplicationRecord
     fill_in_price
   end
 
-  # Keeps the price in step with the weight, until somebody sets a price.
+  # Keeps the price in step with the weight and the trip, until somebody sets a price.
   def fill_in_price
     return false if hand_set.to_a.include?("quoted_price")
-    return false unless quoted_price.nil? || mass_tonnes_changed?
+    return false unless quoted_price.nil? || mass_tonnes_changed? || origin_changed? || destination_changed?
 
     before = quoted_price
     self.quoted_price = suggested_price&.amount
@@ -70,7 +70,8 @@ class Booking < ApplicationRecord
       job = Job.create!(
         reference: Job.next_reference, customer:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
         tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate),
-        distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours
+        distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours,
+        distance_price: way && SuggestedPrice.distance_part(way.distance)
       )
       update!(job:, status: :booked)
       :booked
@@ -114,7 +115,7 @@ class Booking < ApplicationRecord
   end
 
   def suggested_price
-    SuggestedPrice.for(mass_tonnes) if mass_tonnes.to_i.positive?
+    SuggestedPrice.for(mass_tonnes, distance: route&.distance) if mass_tonnes.to_i.positive?
   end
 
   private

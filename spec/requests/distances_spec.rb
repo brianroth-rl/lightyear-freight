@@ -20,7 +20,7 @@ RSpec.describe "Distances" do
 
   it "fixes the distance and route when a job is booked", :aggregate_failures do
     job = book("Naboo", "Kessel")
-    expect(job.reload).to have_attributes(distance_light_years: 30_000, route_stops: %w[Naboo Scarif Kessel], travel_hours: 77)
+    expect(job.reload).to have_attributes(distance_light_years: 30_000, route_stops: %w[Naboo Scarif Kessel], travel_hours: 77, distance_price: -100)
     older = create(:job, origin: "Naboo", destination: "Kessel")
 
     Lane.create!(from: Destination.find_by!(name: "Naboo"), to: Destination.find_by!(name: "Kessel"))
@@ -87,6 +87,39 @@ RSpec.describe "Distances" do
     expect(booking.book).to eq(:booked)
     get job_path(booking.job)
     expect(page.text.squish).to include("Travel timeAbout 3.2 days")
+  end
+
+  it "keeps the suggested price in step with the distance, until a price is set by hand", :aggregate_failures do
+    create(:job, mass_tonnes: 40, quoted_price: 1_650, promised_at: 1.month.ago)
+    booking = create(:booking, origin: nil, destination: "Kessel", quoted_price: nil)
+    change = ->(fields) { patch booking_path(booking), params: { booking: fields }, as: :turbo_stream }
+    change.call(mass_tonnes: "40")
+    change.call(mass_tonnes: "41")
+    expect(booking.reload.quoted_price).to eq(1_650)
+
+    change.call(origin: "Naboo")
+    expect(booking.reload.quoted_price).to eq(1_550)
+    expect(Nokogiri::HTML5.fragment(response.body).at_css("[target=field_quoted_price] template").inner_html).to include("taken off for a shorter trip")
+    expect(BookingChat::Prompt.facts(booking)[:suggested_price]).to eq(credits: 1_550, for_distance_credits: -100)
+
+    change.call(quoted_price: "1234")
+    change.call(origin: "Scarif")
+    expect(booking.reload.quoted_price).to eq(1_234)
+  end
+
+  it "won't book at a price that the trip has just changed", :aggregate_failures do
+    create(:job, mass_tonnes: 40, quoted_price: 1_650, promised_at: 1.month.ago)
+    booking = create(:booking, origin: "Scarif", destination: "Kessel", quoted_price: 1_450)
+    expect { patch booking_path(booking), params: { booking: { origin: "Naboo" }, book: "1" } }.not_to change(Job, :count)
+    expect(page.at_css("#booking_quoted_price")["value"]).to eq("1550")
+  end
+
+  it "gives Claude a price for a trip", :aggregate_failures do
+    create(:job, mass_tonnes: 40, quoted_price: 1_650, promised_at: 1.month.ago)
+    ask = ->(**input) { BookingChat::Tools.new(create(:booking, origin: nil, destination: nil)).answer([{ "id" => "a", "name" => "suggest_price", "input" => { "weight_metric_tons" => 40, **input } }]).sole }
+    expect(JSON.parse(ask.call("origin" => "Naboo", "destination" => "Kessel")[:content])).to include("suggested_credits" => 1_550, "for_distance_credits" => -100)
+    expect(JSON.parse(ask.call("origin" => "Naboo")[:content])).to include("suggested_credits" => 1_650, "for_distance_credits" => "not counted")
+    expect(ask.call("origin" => "Earth", "destination" => "Kessel")).to include(is_error: true, content: "We don't serve Earth.")
   end
 
   it "tells Claude nothing about the trip until both ends are known" do

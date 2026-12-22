@@ -1,6 +1,6 @@
 # Distances: spec
 
-Status: **approved by Brian on 2026-12-21**. Stages 1 and 2 are built. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-21**. All three stages are built. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 

@@ -24,7 +24,10 @@ module BookingChat
            { customer_id: { type: "integer" } }),
       tool("pilots", "Our active pilots, the most available first, with ship, license, how many jobs each has in progress, " \
                      "and whether they are flying one of them now."),
-      tool("suggest_price", "Our suggested price for a weight, based on past jobs.", { weight_metric_tons: { type: "integer" } }),
+      tool("suggest_price", "Our suggested price for a weight, based on past jobs. Distance changes the price, so give the origin and " \
+                            "destination if you know both.",
+           { weight_metric_tons: { type: "integer" }, origin: { type: "string" }, destination: { type: "string" } },
+           required: [:weight_metric_tons]),
       tool("update_booking",
            "Fills in the booking form, except the price. Send everything you know in one call, and leave out fields you aren't changing. " \
            "Returns the booking, and why any value was refused.",
@@ -67,7 +70,7 @@ module BookingChat
       when "find_customers" then find_customers(input["search"].to_s)
       when "past_jobs" then past_jobs(input["customer_id"])
       when "pilots" then pilots
-      when "suggest_price" then suggest_price(input["weight_metric_tons"].to_i)
+      when "suggest_price" then suggest_price(input["weight_metric_tons"].to_i, *input.values_at("origin", "destination").compact_blank)
       when "update_booking", "set_price" then update_booking(input)
       else raise BadInput, "There is no tool called #{name}."
       end
@@ -112,12 +115,16 @@ module BookingChat
       end
     end
 
-    def suggest_price(weight)
+    def suggest_price(weight, *ends)
       raise BadInput, "The weight has to be at least 1." unless weight.positive?
 
-      suggestion = SuggestedPrice.for(weight) or raise BadInput, "There are no past jobs to base a price on."
+      unknown = ends - Job.systems
+      raise BadInput, "We don't serve #{unknown.to_sentence}." if unknown.any?
+
+      distance = StarMap.new.route(*ends)&.distance if ends.size == 2
+      suggestion = SuggestedPrice.for(weight, distance:) or raise BadInput, "There are no past jobs to base a price on."
       {
-        suggested_credits: suggestion.amount, based_on: "the #{suggestion.jobs_count} past jobs closest in weight",
+        suggested_credits: suggestion.amount, for_distance_credits: suggestion.distance_part || "not counted", based_on: "the #{suggestion.jobs_count} past jobs closest in weight",
         lowest_credits: suggestion.lowest, highest_credits: suggestion.highest
       }
     end

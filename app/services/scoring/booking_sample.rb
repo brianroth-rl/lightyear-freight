@@ -30,7 +30,7 @@ module Scoring
         "customer_id" => key["customer"] && Customer.find_by!(name: key["customer"]).id, "cargo" => key["cargo"],
         "mass_tonnes" => key["weight"], "origin" => key["origin"], "destination" => key["destination"],
         "promised_at" => key["days"] && Time.zone.parse("#{@today + key['days']} #{key.fetch('time', '17:00')}"),
-        "pilot_id" => pilot(key["pilot"]), "quoted_price" => key["price"] || (key["weight"] && SuggestedPrice.for(key["weight"])&.amount)
+        "pilot_id" => pilot(key["pilot"]), "quoted_price" => key["price"] || suggested_price(key)
       }
     end
 
@@ -45,6 +45,15 @@ module Scoring
     end
 
     private
+
+    # With the distance, if the request gives both ends.
+    def suggested_price(key)
+      return if key["weight"].nil?
+
+      ends = key.values_at("origin", "destination").compact
+      distance = StarMap.new.route(*ends)&.distance if ends.size == 2
+      SuggestedPrice.for(key["weight"], distance:)&.amount
+    end
 
     def pilot(name)
       return :any if name == "any"

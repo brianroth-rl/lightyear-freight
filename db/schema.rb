@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000003) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000004) do
   create_table "auto_review_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.boolean "enabled", default: false, null: false
     t.decimal "daily_limit_usd", precision: 6, scale: 2, default: "0.25", null: false
@@ -208,6 +208,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000003) do
     t.integer "distance_light_years"
     t.json "route_stops"
     t.integer "travel_hours"
+    t.integer "distance_price"
     t.index ["customer_id"], name: "index_jobs_on_customer_id"
     t.index ["destination"], name: "index_jobs_on_destination"
     t.index ["pilot_id"], name: "index_jobs_on_pilot_id"

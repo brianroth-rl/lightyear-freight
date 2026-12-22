@@ -34,7 +34,7 @@
       <%= form.number_field field, min: 1, max: 10_000_000, step: 1, class: "input w-full" %>
       <p class="mt-1 text-sm text-base-content/70">
         <% if (suggestion = booking.suggested_price) %>
-          Suggested: <%= credits(suggestion.amount) %>. The <%= pluralize(suggestion.jobs_count, "past job") %> closest in weight
+          Suggested: <%= credits(suggestion.amount) %><%= distance_part_text(suggestion.distance_part) %>. The <%= pluralize(suggestion.jobs_count, "past job") %> closest in weight
           cost <%= credits(suggestion.lowest) %> to <%= credits(suggestion.highest) %>.
         <% else %>
           The suggested price appears here once there is a weight.

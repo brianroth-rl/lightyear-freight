@@ -64,7 +64,7 @@ Claude can only use these tools. All but the last only read.
 | `find_customers` | Customers matching a name or contact, with home system, outstanding balance and past due amount |
 | `past_jobs` | A customer's recent jobs: cargo, weight, route, price and whether each was late |
 | `pilots` | Active pilots, with ship, license, number of jobs in progress and whether they are flying now. Fewest jobs first, then whoever's last job is due soonest |
-| `suggest_price` | Ruby's suggested price for a weight, and how it was reached |
+| `suggest_price` | Ruby's suggested price for a weight and trip, and how it was reached |
 | `update_booking` | Fills in or clears fields on this booking, and returns any problems Ruby found |
 | `set_price` | Sets the price to an amount the manager gave in the chat |
 
@@ -96,7 +96,9 @@ This was tested on the last 300 jobs, using only jobs promised before each one, 
 | 20 closest in weight, any route | 300 of 300 | 5% | 17% |
 | Same route, 5 closest in weight | 207 of 300 | 22% | 67% |
 
-Weight explains nearly all of the price in our data, so the route is left out.
+Weight explained nearly all of the price in our data, so past jobs are chosen by weight and not by route. Since
+December 2026, the length of the trip then adds to the suggestion or takes off it, as described in
+[DISTANCE_SPEC.md](DISTANCE_SPEC.md).
 
 If the customer is on the Pricing page's flagged list, the booking says so, but the suggestion doesn't change.
 
