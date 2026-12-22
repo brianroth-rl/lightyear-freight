@@ -200,7 +200,7 @@ change the home page. It stops after 3 failed calls in a row.
 
 Modelled on lead-ingestion-publication-service.
 
-- **Containers:** `app`, `sidekiq-worker`, `redis` 8.2.13, `mysql` 8.4.5, run by Docker Compose
+- **Containers:** `app`, `sidekiq-worker`, `redis` 8.2.13, `mysql` 8.4.13, run by Docker Compose
 - **Versions:** Ruby 4.0.10, Rails 8.1, Sidekiq 8.1 (free edition)
 - **Ports:** app on 3001, MySQL on 3308, bound to this machine only, so both apps can run at once
 - **Config:** `.env` for harmless local defaults; `.env.development`, ignored by Git, for `ANTHROPIC_API_KEY`
