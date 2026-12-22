@@ -22,7 +22,7 @@ RSpec.describe RuleChecks do
 
   it "ignores cancelled jobs and jobs that aren't due yet" do
     create(:job, status: :cancelled, promised_at: now - 1.week)
-    create(:job, :in_transit, promised_at: now + 1.second)
+    create(:job, :in_transit, picked_up_at: now - 4.days, promised_at: now + 13.hours)
 
     expect { run }.not_to change(Issue, :count)
   end

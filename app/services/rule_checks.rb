@@ -34,7 +34,7 @@ class RuleChecks
   end
 
   def check(started_by)
-    findings = (late_jobs + overdue_invoices + missing_invoices).index_by(&:key)
+    findings = (late_jobs + at_risk_jobs + overdue_invoices + missing_invoices).index_by(&:key)
     existing = Issue.where(kind: Issue::RULE_KINDS).index_by { |issue| [issue.job_id, issue.kind] }
 
     opened_count = findings.count { |key, finding| record(finding, existing[key]) }
@@ -55,6 +55,13 @@ class RuleChecks
         job_id: job.id, kind: "late_job", amount: nil, arose_at: job.promised_at,
         evidence: "Promised for #{date(job.promised_at)}, #{outcome}."
       )
+    end
+  end
+
+  # Once the promised time passes, the job is late instead and this warning is resolved.
+  def at_risk_jobs
+    AtRiskJobs.new.call.map do |job, evidence|
+      Finding.new(job_id: job.id, kind: "at_risk", amount: nil, arose_at: job.promised_at, evidence:)
     end
   end
 

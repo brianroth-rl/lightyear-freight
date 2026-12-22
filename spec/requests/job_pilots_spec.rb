@@ -41,7 +41,7 @@ RSpec.describe "Changing a job's pilot" do
   end
 
   it "changes the pilot and leaves a note that Claude doesn't read", :aggregate_failures do
-    patch job_pilot_path(job), params: { pilot_id: free.id }
+    expect { patch job_pilot_path(job), params: { pilot_id: free.id } }.to have_enqueued_job(RuleChecksJob).once
     expect(response).to redirect_to(job_path(job))
     expect(job.reload.pilot).to eq(free)
     expect(job.notes.sole).to have_attributes(source: "system_note", author_name: "System", body: "Pilot changed from Kare Kun to Ric Olie")

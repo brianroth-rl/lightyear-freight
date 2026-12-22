@@ -16,6 +16,20 @@ RSpec.describe "Issues" do
       expect(response.body).to include(money("12,210"), "Never invoiced.", "Still in transit.")
     end
 
+    it "puts jobs at risk first, soonest first, and offers another pilot", :aggregate_failures do
+      issue
+      later = create(:issue, kind: :at_risk, arose_at: 2.days.from_now)
+      soon = create(:issue, kind: :at_risk, arose_at: 1.day.from_now, job: create(:job, :in_transit))
+      get root_path
+      expect(assigns(:issues)).to eq([soon, later, issue])
+      expect(Nokogiri::HTML(response.body).css("dl > div").last.text.squish).to eq("Jobs at risk 2")
+
+      get issue_path(later)
+      expect(response.body).to include("Change pilot", edit_job_pilot_path(later.job))
+      get issue_path(soon)
+      expect(response.body).not_to include("Change pilot")
+    end
+
     it "doesn't run the rules by itself" do
       job
 

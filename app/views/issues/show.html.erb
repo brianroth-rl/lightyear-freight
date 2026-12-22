@@ -29,6 +29,7 @@
     <p class="flex flex-wrap gap-4">
       <%= link_to "See the whole job", job_path(job), class: "link link-primary" %>
       <%= link_to "See invoice #{job.invoice.number}", invoice_path(job.invoice), class: "link link-primary" if job.invoice %>
+      <%= link_to "Change pilot", edit_job_pilot_path(job), class: "link link-primary" if @issue.at_risk? && job.scheduled? %>
     </p>
   </div>
 </section>

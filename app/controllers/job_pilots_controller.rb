@@ -6,7 +6,10 @@ class JobPilotsController < ApplicationController
 
   def update
     case @job.change_pilot(Pilot.find_by(id: params[:pilot_id]))
-    when :changed then redirect_to job_path(@job), notice: "#{@job.pilot.name} will fly this job now."
+    when :changed
+      # A warning that the job is at risk says if its pilot is busy.
+      RuleChecksJob.perform_later("change")
+      redirect_to job_path(@job), notice: "#{@job.pilot.name} will fly this job now."
     when :started then refuse_started
     else
       @problem = "Choose a different pilot who is active."

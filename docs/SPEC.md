@@ -66,7 +66,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
 ## Pages
 
-1. **Home:** open issues, largest amount first; issues with no amount follow, oldest first
+1. **Home:** open issues: jobs at risk first, then the largest amount; issues with no amount follow, oldest first
 2. **Customers:** list, and a page with a summary panel above tabs for the customer's jobs and invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Destinations:** list, and a page with a summary panel, the tariff rates and the jobs delivering there
@@ -101,8 +101,8 @@ job's page while it is scheduled or in transit, including when docked. Each one 
 which reviews read. On delivery they go on the invoice, which lists everything except freight in its own
 section with a subtotal. A cancelled job has no invoice, so its charges aren't billed.
 
-The rules run by themselves in the background: every hour, after a pickup, delivery, cancellation, payment or
-new invoice charge, and when the Sidekiq worker starts if they haven't run in the last hour. **Run rules** on the
+The rules run by themselves in the background: every hour, after a pickup, arrival, delivery, cancellation, payment,
+change of pilot or new invoice charge, and when the Sidekiq worker starts if they haven't run in the last hour. **Run rules** on the
 home page runs them straight away. The page shows when they last ran and why, and warns if that was over 2 hours
 ago. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
 an issue that was accepted or dismissed, and either decision can be undone by reopening the issue.
@@ -121,6 +121,9 @@ The navigation bar also links to the Sidekiq admin interface.
 ## Rule-based issues (no AI)
 
 - Job delivered late, if it was promised in the last 4 months, or undelivered past its promised time
+- Job at risk: not picked up with less than 3 days until its promised time, picked up with less than 3 days to go
+  and not arrived, or not arrived with less than 12 hours to go. The cutoffs come from replaying past deliveries. The
+  warning is resolved when the job is picked up in time or arrives, or once it is late, which is its own issue
 - Invoice past its payment terms
 - Delivered job with no invoice
 

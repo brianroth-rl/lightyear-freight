@@ -16,6 +16,7 @@ module ApplicationHelper
 
   ISSUE_KINDS = {
     "late_job" => ["Late delivery", "badge-warning"],
+    "at_risk" => ["At risk", "badge-secondary"],
     "overdue_invoice" => ["Past due invoice", "badge-error"],
     "missing_invoice" => ["Uninvoiced delivery", "badge-info"],
     "unbilled_charge" => ["Omitted charge", "badge-accent"]
