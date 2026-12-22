@@ -1,0 +1,5 @@
+<%# locals: (choice:, name:, checked:, disabled:, soonest:) %>
+<label class="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 p-3 hover:bg-base-200 has-checked:border-primary has-disabled:cursor-not-allowed has-disabled:hover:bg-transparent">
+  <%= radio_button_tag name, choice.pilot.id, checked, disabled:, required: true, class: "radio radio-sm radio-primary shrink-0" %>
+  <%= render "pilots/choice_facts", choice:, soonest: %>
+</label>

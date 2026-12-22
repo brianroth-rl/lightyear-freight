@@ -54,10 +54,13 @@ document.addEventListener("turbo:before-stream-render", (event) => {
   const typing = active?.matches("input, textarea") && active.value !== active.defaultValue
   if (typing && target?.id.startsWith("field_") && target.contains(active)) return event.preventDefault()
 
+  // Moving through the pilots with the arrow keys chooses each one on the way, so the list has to stay open.
+  const browsing = active?.matches("[data-pilot-list] input:focus-visible")
   const render = event.detail.render
   event.detail.render = async (stream) => {
     const id = active?.id
     await render(stream)
+    if (browsing) document.querySelector("[data-pilot-list] > details")?.setAttribute("open", "")
     if (id && document.activeElement?.id !== id) document.getElementById(id)?.focus()
   }
 })

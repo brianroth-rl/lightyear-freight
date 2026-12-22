@@ -3,7 +3,8 @@
 <%= form_with model: booking, class: "space-y-4", data: { autosave: true } do %>
   <div id="booking_errors"><%= render "bookings/errors", booking: %></div>
   <div class="grid gap-4 sm:grid-cols-2">
-    <% Booking::FIELDS.each do |field| %>
+    <%# The list of pilots takes the whole width, so it comes last. %>
+    <% [*Booking::FIELDS.without("pilot_id"), "pilot_id"].each do |field| %>
       <%= render "bookings/field", booking:, field: %>
       <% if field == "destination" %><div id="booking_trip" class="empty:hidden sm:col-span-2"><%= render "bookings/trip", booking: %></div><% end %>
     <% end %>

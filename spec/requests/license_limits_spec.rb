@@ -33,7 +33,7 @@ RSpec.describe "License weight limits" do
     expect(response.body).to include("license covers up to 250 metric tons, so they can't take this job")
 
     get booking_path(booking)
-    options = page.css("#booking_pilot_id option").to_h { |option| [option.text.split(":").first, option.key?("disabled")] }
+    options = page.css("[data-pilot-list] label").to_h { |row| [row.at_css(".font-medium").text.squish, row.at_css("input").key?("disabled")] }
     expect(options).to include("Shara Bey" => true, "Borvo" => false, "Ric Olie" => false)
     expect(BookingChat::Prompt.facts(booking)[:pilot]).to include(load_is_over_license_limit_of: 250)
   end

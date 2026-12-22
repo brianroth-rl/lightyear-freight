@@ -6,6 +6,8 @@ RSpec.describe "Changing a job's pilot" do
   let(:job) { create(:job, pilot: busy, reference: "LF-50") }
 
   def page = Nokogiri::HTML(response.body)
+  # Each pilot's name, and whether they can be chosen.
+  def pilots = page.css("[data-pilot-list] label").to_h { |row| [row.at_css(".font-medium").text.squish, !row.at_css("input").key?("disabled")] }
   def buttons = page.css("nav[aria-label='Next steps'] a").map(&:text)
 
   it "says why a job can't be picked up, and offers another pilot", :aggregate_failures do
@@ -31,14 +33,14 @@ RSpec.describe "Changing a job's pilot" do
     expect(response.body).to include("Kare Kun is already carrying LF-60")
   end
 
-  it "lists the other active pilots with what they are doing" do
+  it "lists the other active pilots, soonest first, with what they could do", :aggregate_failures do
     create(:pilot, name: "Away", status: :on_leave)
     flying = create(:pilot, name: "Panaka")
     create(:job, :in_transit, pilot: flying)
-    2.times { create(:job, pilot: flying) }
     get edit_job_pilot_path(job)
-    expect(page.css("select[name=pilot_id] option").map(&:text)).to match(
-      ["Choose a pilot", /\APanaka: could deliver .*, coming from Sirius B, flying now, 2 scheduled\z/, /\ARic Olie: could deliver .*, Light freight up to 250 metric tons, not flying\z/]
+    expect(pilots).to eq("Ric Olie Soonest" => true, "Panaka" => true)
+    expect(page.css("[data-pilot-list] label").map { |row| row.text.squish }).to match(
+      [/Ric Olie Soonest Delivery .* Pickup .* Light freight up to 250 metric tons/, /Panaka Delivery .* Pickup .* Already in Sirius B by then/]
     )
   end
 
@@ -64,8 +66,9 @@ RSpec.describe "Changing a job's pilot" do
   it "offers only pilots whose license covers the load", :aggregate_failures do
     job.update!(mass_tonnes: 251)
     get edit_job_pilot_path(job)
-    expect(page.at_css("select[name=pilot_id]")).to be_nil
-    expect(response.body).to include("No other active pilot has a license that covers 251 metric tons.")
+    expect(page.at_css("section button[type=submit]")).to be_nil
+    expect(page.at_css("details[open]").text).to include("1 pilot can't take this job", "License covers up to 250 metric tons")
+    expect(pilots).to eq("Ric Olie" => false)
     patch job_pilot_path(job), params: { pilot_id: free.id }
     expect(response).to have_http_status(:unprocessable_entity)
     expect(page.at_css("[role=alert]").text).to include("license doesn't cover 251 metric tons")
@@ -73,7 +76,8 @@ RSpec.describe "Changing a job's pilot" do
 
     create(:pilot, name: "Borvo", licence: "Heavy freight")
     get edit_job_pilot_path(job)
-    expect(page.css("select[name=pilot_id] option").map(&:text)).to match(["Choose a pilot", /\ABorvo: could deliver .*, Heavy freight of any weight, not flying\z/])
+    expect(pilots).to eq("Borvo" => true, "Ric Olie" => false)
+    expect(page.at_css("details[open]")).to be_nil
   end
 
   it "leaves a job alone once it has been picked up", :aggregate_failures do

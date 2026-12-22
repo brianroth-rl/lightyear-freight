@@ -1,26 +1,21 @@
 module PilotsHelper
-  # Pilots for a dropdown, with what helps to choose between them.
-  # Such as "Ric Olie: Light freight up to 250 metric tons, flying now, 2 scheduled".
-  # Pilots who can't carry the weight can't be chosen, unless they already are.
-  #
-  # The block says where the job would fit in a pilot's plan, which adds when they could deliver it. `in_time` then says
-  # whether that is soon enough to be chosen.
-  def pilot_choices(pilots, weight: nil, chosen: nil, in_time: nil)
-    flying = Job.in_transit.group(:pilot_id).count
-    scheduled = Job.scheduled.group(:pilot_id).count
-    pilots.order(:name).map do |pilot|
-      waiting = scheduled[pilot.id]
-      spot = yield(pilot) if block_given?
-      facts = [(delivery_text(spot) if spot), license_text(pilot), flying[pilot.id] ? "flying now" : "not flying", ("#{waiting} scheduled" if waiting)]
-      too_heavy = weight && !pilot.can_carry?(weight) && pilot.id != chosen
-      too_late = spot && in_time && !in_time.call(spot)
-      ["#{pilot.name}: #{facts.compact_blank.join(', ')}", pilot.id, { disabled: (too_heavy || too_late).presence }.compact]
-    end
+  # What helps to choose between pilots, a line at a time.
+  def pilot_choice_facts(choice)
+    spot = choice.spot
+    return [license_text(choice.pilot), pilot_workload(choice)].compact if spot.nil?
+
+    way = "Flies #{light_years(spot.empty)} light-years empty from #{spot.from}" if spot.empty.positive?
+    way ||= "Already in #{spot.from} by then" if spot.from
+    ["Pickup #{stardate(spot.pickup_at)}", way, license_text(choice.pilot)].compact
   end
 
-  # Such as "could deliver 28 Dec 2026, 14:00, coming from Endor"
-  def delivery_text(spot)
-    "could deliver #{stardate(spot.done_at)}#{", coming from #{spot.from}" if spot.from}"
+  # Why a pilot can't take the job.
+  def pilot_problem(choice)
+    case choice.problem
+    when :too_heavy then "License covers up to #{choice.pilot.weight_limit} metric tons"
+    when :too_late then "Too late for the promised time"
+    when :away then choice.pilot.status.humanize
+    end
   end
 
   # Such as "At Endor since 20 Dec 2026, 14:00." or "Flying LF-1158 to Endor, expected 26 Dec 2026, 12:00."
@@ -49,6 +44,11 @@ module PilotsHelper
     return if pilot.licence.nil?
 
     "#{pilot.licence} #{pilot.weight_limit ? "up to #{pilot.weight_limit} metric tons" : 'of any weight'}"
+  end
+
+  # Such as "Flying now, 2 scheduled"
+  def pilot_workload(choice)
+    "#{choice.flying ? 'Flying now' : 'Not flying'}, #{choice.scheduled} scheduled"
   end
 
   PILOT_STATUS_BADGES = { "active" => "badge-success", "on_leave" => "badge-info", "grounded" => "badge-error" }.freeze

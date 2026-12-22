@@ -1,0 +1,13 @@
+<%# locals: (choice:, soonest:) %>
+<% pilot = choice.pilot %>
+<% if pilot.picture_url.present? %>
+  <%= image_tag pilot.picture_url, alt: "", width: 40, height: 40, loading: "lazy", referrerpolicy: "no-referrer", class: "size-10 shrink-0 rounded-full bg-base-300 object-cover object-top" %>
+<% end %>
+<span class="min-w-0 grow text-sm">
+  <span class="flex flex-wrap items-center gap-x-2 text-base font-medium"><%= pilot.name %><% if soonest %> <span class="badge badge-soft badge-success badge-sm">Soonest</span><% end %></span>
+  <% if choice.problem %><span class="block text-warning"><%= pilot_problem(choice) %></span><% end %>
+  <% if choice.spot %><span class="block font-medium">Delivery <%= stardate(choice.spot.done_at) %></span><% end %>
+  <% pilot_choice_facts(choice).each do |fact| %>
+    <span class="block text-base-content/70"><%= fact %></span>
+  <% end %>
+</span>

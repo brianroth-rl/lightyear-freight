@@ -1,0 +1,36 @@
+<%# locals: (choices:, name:, chosen: nil, late_allowed: false) %>
+<%# Pilots to choose between. Once there is one, the rest are behind a Change button. late_allowed lets somebody who would be
+    too late be chosen, for when the promised time can still be moved. %>
+<% list = capture do %>
+  <div class="space-y-2">
+    <% choices.able.each do |choice| %>
+      <%= render "pilots/choice", choice:, name:, checked: choice.pilot.id == chosen, disabled: false, soonest: choice == choices.soonest %>
+    <% end %>
+    <% if choices.unable.any? %>
+      <%= tag.details open: choices.able.none? do %>
+        <summary class="cursor-pointer py-1 text-sm text-base-content/70"><%= pluralize(choices.unable.size, "pilot") %> can't take this job</summary>
+        <div class="mt-2 space-y-2">
+          <% choices.unable.each do |choice| %>
+            <% checked = choice.pilot.id == chosen %>
+            <%= render "pilots/choice", choice:, name:, checked:, disabled: !checked && !(late_allowed && choice.problem == :too_late), soonest: false %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<fieldset data-pilot-list>
+  <legend class="label mb-1">Pilot</legend>
+  <% if (current = choices.find(chosen)) %>
+    <details class="group">
+      <summary class="flex cursor-pointer list-none items-center gap-3 rounded-box border border-primary p-3 [&::-webkit-details-marker]:hidden">
+        <%= render "pilots/choice_facts", choice: current, soonest: current == choices.soonest %>
+        <span class="btn btn-sm shrink-0"><span class="group-open:hidden">Change</span><span class="hidden group-open:inline">Close</span></span>
+      </summary>
+      <div class="mt-2"><%= list %></div>
+    </details>
+  <% else %>
+    <%= list %>
+  <% end %>
+</fieldset>

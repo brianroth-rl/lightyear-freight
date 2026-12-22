@@ -1,6 +1,6 @@
 <%# locals: (booking:, field:, updated: false) %>
 <%# One field of the booking form, so that each can be updated by itself. %>
-<div id="field_<%= field %>" class="<%= class_names("rounded-field", "sm:col-span-2": field == "cargo", "outline-2 outline-offset-4 outline-primary/60": updated) %>">
+<div id="field_<%= field %>" class="<%= class_names("rounded-field", "sm:col-span-2": field.in?(%w[cargo pilot_id]), "outline-2 outline-offset-4 outline-primary/60": updated) %>">
   <%= fields :booking, model: booking do |form| %>
     <% case field %>
     <% when "customer_id" %>
@@ -35,9 +35,7 @@
       <%= form.label field, "Promised by, UTC", class: "label mb-1" %>
       <%= form.datetime_local_field field, include_seconds: false, min: booking.earliest_delivery || Time.current, class: "input w-full" %>
     <% when "pilot_id" %>
-      <%= form.label field, "Pilot", class: "label mb-1" %>
-      <%= form.select field, pilot_choices(Pilot.active.or(Pilot.where(id: booking.pilot_id)), weight: booking.mass_tonnes, chosen: booking.pilot_id, &pilot_placements(booking)),
-                      { include_blank: "Choose a pilot" }, class: "select w-full appearance-none truncate pr-8" %>
+      <%= render "pilots/choices", choices: booking_pilots(booking), name: form.field_name(field), chosen: booking.pilot_id, late_allowed: true %>
       <% if booking.too_heavy_for_pilot? %>
         <p id="pilot_too_heavy" class="mt-1 text-sm text-warning">
           <%= booking.pilot.name %>'s license covers up to <%= booking.pilot.weight_limit %> metric tons, so they can't take this job. Choose another pilot.

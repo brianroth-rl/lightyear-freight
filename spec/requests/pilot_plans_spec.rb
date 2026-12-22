@@ -48,8 +48,8 @@ RSpec.describe "Pilots' plans on the pages" do
     job = create(:job, origin: "Naboo", destination: "Endor", travel_hours: 96, promised_at: 5.days.from_now)
     pilot
     get edit_job_pilot_path(job)
-    expect(page.at_css("select[name=pilot_id]")).to be_nil
-    expect(page.text).to include("No other pilot could deliver this in time", "Ric Olie: could deliver 16 Dec 2026, 12:00")
+    expect(page.at_css("[data-pilot-list] input:not([disabled])")).to be_nil
+    expect(page.text.squish).to include("No other pilot can take this job", "Ric Olie Too late for the promised time Delivery 16 Dec 2026, 12:00")
     patch job_pilot_path(job), params: { pilot_id: pilot.id }
     expect(response.body).to include("That pilot can&#39;t deliver this job in time")
   end
