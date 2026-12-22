@@ -23,26 +23,27 @@
 </div>
 
 <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-  <% [
-       ["Recoverable revenue", credits(@recoverable_revenue)],
-       ["Omitted charges", @open_counts.fetch("unbilled_charge", 0)],
-       ["Past due invoices", @open_counts.fetch("overdue_invoice", 0)],
-       ["Uninvoiced deliveries", @open_counts.fetch("missing_invoice", 0)],
-       ["Late deliveries", @open_counts.fetch("late_job", 0)],
-       ["Jobs at risk", @open_counts.fetch("at_risk", 0)]
-     ].each do |label, value| %>
-    <div class="console p-4">
-      <dt class="text-sm text-base-content/70"><%= label %></dt>
+  <% issue_tiles(@open_counts, @recoverable_revenue).each do |kind, (label, value)| %>
+    <% chosen = @kind == kind %>
+    <div class="<%= class_names("console p-4 hover:bg-base-300 focus-within:outline-2 focus-within:outline-info", "bg-base-300 border-primary": chosen) %>">
+      <dt class="text-sm text-base-content/70">
+        <%= link_to label, root_path(kind: (kind unless chosen)), class: "after:absolute after:inset-0 focus:outline-none", aria: { current: ("true" if chosen) } %>
+      </dt>
       <dd class="mt-1 text-2xl font-semibold tabular-nums"><%= value %></dd>
     </div>
   <% end %>
 </dl>
 
+<div class="flex flex-wrap items-center gap-4">
 <nav class="tabs tabs-box w-fit" aria-label="Filter issues by status">
   <% IssuesController::DECISIONS.each do |status| %>
-    <%= link_to status.humanize, root_path(status: (status unless status == "open")), class: class_names("tab", "tab-active": @status == status) %>
+    <%= link_to status.humanize, root_path(status: (status unless status == "open"), kind: @kind), class: class_names("tab", "tab-active": @status == status) %>
   <% end %>
 </nav>
+<% if @kind %>
+  <p>Showing only <%= issue_kind_label(@kind) %>. <%= link_to "Show every issue", root_path(status: params[:status].presence), class: "link link-info" %></p>
+<% end %>
+</div>
 
 <% if @issues.any? %>
   <div class="console overflow-x-auto">
@@ -58,7 +59,7 @@
             <td><%= issue.job.customer.name %></td>
             <td><%= with_invoice_link(issue.evidence, issue.job.invoice&.number) %></td>
             <td class="whitespace-nowrap text-right tabular-nums"><%= issue.amount ? credits(issue.amount) : "–" %></td>
-            <td class="text-right"><%= link_to "View", issue_path(issue), class: "btn btn-sm", aria: { label: "View issue on #{issue.job.reference}" } %></td>
+            <td class="text-right"><%= link_to "View", issue_path(issue, kind: @kind), class: "btn btn-sm", aria: { label: "View issue on #{issue.job.reference}" } %></td>
           </tr>
         <% end %>
       </tbody>
@@ -67,7 +68,9 @@
   <%= render "shared/pager", records: @issues, noun: "issue" %>
 <% else %>
   <div class="console crawl-view"><p class="crawl">
-    <% if @status != "open" %>
+    <% if @kind %>
+      No <%= @status %> issues of this kind.
+    <% elsif @status != "open" %>
       No <%= @status %> issues.
     <% elsif @last_run %>
       Nothing needs your attention. Suspicious.

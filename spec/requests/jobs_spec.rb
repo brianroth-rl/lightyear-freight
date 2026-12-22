@@ -5,10 +5,26 @@ RSpec.describe "Jobs" do
     let!(:scheduled) { create(:job, cargo: "Garden gnomes") }
     let!(:delivered) { create(:job, :delivered, cargo: "Infinite spoons") }
 
-    it "lists every job" do
+    it "opens on the jobs scheduled or in transit, soonest promised first", :aggregate_failures do
+      flying = create(:job, :in_transit, promised_at: scheduled.promised_at - 1.hour)
+      create(:job, status: :cancelled)
       get jobs_path
 
-      expect(response.body).to include("Garden gnomes", "Infinite spoons")
+      expect(assigns(:jobs)).to eq([flying, scheduled])
+      expect(Nokogiri::HTML(response.body).at_css("nav [aria-current=page].tab").text).to eq("Current")
+    end
+
+    it "lists every job when asked" do
+      get jobs_path(status: "all")
+
+      expect(assigns(:jobs)).to contain_exactly(scheduled, delivered)
+    end
+
+    it "offers to look in every job when a search finds no current ones", :aggregate_failures do
+      get jobs_path(q: { reference_or_cargo_or_customer_name_or_pilot_name_cont: "spoons" })
+      link = Nokogiri::HTML(response.body).css("a").find { |found| found.text == "Look in every job" }
+      get link["href"]
+      expect(assigns(:jobs)).to eq([delivered])
     end
 
     it "filters by status" do
@@ -22,13 +38,13 @@ RSpec.describe "Jobs" do
       get jobs_path(status: "vaporised")
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Garden gnomes", "Infinite spoons")
+      expect(assigns(:jobs)).to eq([scheduled])
     end
 
     it "splits long lists into pages" do
       create_list(:job, 10)
 
-      get jobs_path(page: 2)
+      get jobs_path(status: "all", page: 2)
 
       expect(assigns(:jobs)).to contain_exactly(scheduled, delivered)
     end

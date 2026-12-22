@@ -71,6 +71,49 @@ RSpec.describe "Payment reminders" do
     expect(reminder.reload.body).not_to eq("Something else")
   end
 
+  describe "approving several from the list" do
+    def approve(*reminders, amounts: reminders.to_h { |chosen| [chosen.id, chosen.amount] }, **query)
+      post payment_reminder_approvals_path(query), params: { reminder_ids: reminders.map(&:id), amounts: }
+    end
+
+    it "records the ticked ones as sent, and leaves the rest", :aggregate_failures do
+      other = lamps.payment_reminders.sole
+      third = overdue("Third", "INV-22", 2, 50).then { |invoice| PaymentReminder.prepare(invoice) && invoice.payment_reminders.sole }
+      get payment_reminders_path
+      expect(page.css("input[name='reminder_ids[]']").pluck("value")).to contain_exactly(*[reminder, other, third].map { |waiting| waiting.id.to_s })
+
+      approve(reminder, other)
+      follow_redirect!
+      expect(response.body).to include("2 reminders recorded as sent.", "Waiting (1)")
+      expect([reminder, other].map(&:reload)).to all(have_attributes(status: "sent", edited: false, decided_at: be_present))
+      expect(third.reload).to be_waiting
+    end
+
+    it "holds back any that have changed since, and keeps the filters", :aggregate_failures do
+      other = lamps.payment_reminders.sole
+      shown = { reminder.id => reminder.amount, other.id => other.amount }
+      create(:invoice_line, invoice: goats, charge_type: :storage, amount: 100)
+      approve(reminder, other, amounts: shown, q: { s: "amount desc" })
+      expect(response).to redirect_to(payment_reminders_path(q: { s: "amount desc" }))
+      follow_redirect!
+      expect(response.body).to include("1 reminder recorded as sent.", "Not approved: INV-20.")
+      expect(reminder.reload).to be_waiting
+
+      approve(other)
+      follow_redirect!
+      expect(response.body).to include("Not approved: INV-21.")
+    end
+
+    it "asks for a choice if nothing is ticked, and offers none once they are sent", :aggregate_failures do
+      approve
+      follow_redirect!
+      expect(response.body).to include("Tick at least one reminder")
+      approve(reminder)
+      get payment_reminders_path(status: "sent")
+      expect(page.at_css("input[type=checkbox], [data-tick-all-button]")).to be_nil
+    end
+  end
+
   it "saves edits, and approves with them", :aggregate_failures do
     submit(body: "Please pay <b>now</b>.")
     follow_redirect!

@@ -1,7 +1,7 @@
 module JobsHelper
-  # Links to the same filters with another status.
-  def jobs_with_status_path(status)
-    jobs_path(status:, q: request.query_parameters["q"].presence)
+  # Links to the same filters on another tab.
+  def jobs_with_status_path(list)
+    jobs_path(status: (list unless list == "current"), q: request.query_parameters["q"].presence)
   end
 
   # Each tab on a job's page, with its label.

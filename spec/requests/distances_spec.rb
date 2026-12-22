@@ -55,7 +55,7 @@ RSpec.describe "Distances" do
     near = create(:job, origin: "Naboo", destination: "Scarif")
     middle = create(:job, origin: "Kessel", destination: "Scarif")
     { "asc" => [near, middle, far], "desc" => [far, middle, near] }.each do |direction, order|
-      get jobs_path(q: { s: "distance #{direction}" })
+      get jobs_path(status: "all", q: { s: "distance #{direction}" })
       expect(assigns(:jobs).to_a).to eq(order)
     end
     expect(page.at_css("tbody tr").text).to include("30,000")

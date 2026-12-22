@@ -42,10 +42,11 @@
         <div role="alert" class="alert alert-error alert-soft"><%= @issue.errors.full_messages.to_sentence %></div>
       <% end %>
       <p class="text-base-content/70">Accepting only marks the issue as a real problem. It doesn't change the job or the invoice.</p>
-      <%= button_to "Accept", issue_path(@issue), method: :patch, params: { issue: { status: "accepted" } }, class: "btn btn-primary" %>
+      <%= button_to "Accept", issue_path(@issue), method: :patch, params: { kind: @kind, issue: { status: "accepted" } }.compact, class: "btn btn-primary" %>
       <div class="divider my-1">or</div>
       <%= form_with model: @issue, class: "flex flex-wrap items-end gap-3" do |form| %>
         <%= form.hidden_field :status, value: "dismissed" %>
+        <%= hidden_field_tag :kind, @kind, id: nil if @kind %>
         <div class="grow">
           <%= form.label :dismissal_reason, "Why isn't this a problem?", class: "label mb-1" %>
           <%= form.text_field :dismissal_reason, class: "input w-full", maxlength: 255, required: true %>
@@ -56,7 +57,7 @@
       <p>Resolved. The problem went away before anyone had to decide.</p>
     <% else %>
       <p><%= @issue.status.humanize %> on <%= short_date(@issue.updated_at) %><%= ": #{@issue.dismissal_reason}" if @issue.dismissed? %></p>
-      <div><%= button_to "Reopen", issue_path(@issue), method: :patch, params: { issue: { status: "open" } }, class: "btn" %></div>
+      <div><%= button_to "Reopen", issue_path(@issue), method: :patch, params: { kind: @kind, issue: { status: "open" } }.compact, class: "btn" %></div>
     <% end %>
   </div>
 </section>

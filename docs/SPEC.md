@@ -67,11 +67,11 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 
 ## Pages
 
-1. **Home:** open issues: jobs at risk first, then the largest amount; issues with no amount follow, oldest first
+1. **Home:** open issues: jobs at risk first, then the largest amount; issues with no amount follow, oldest first. Clicking a figure at the top shows only those issues
 2. **Accounts:** list, and a page with a summary panel above tabs for the items it sells, its purchases (the jobs it pays for) and its invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
 4. **Star systems** (destinations in the code): list, and a page with a summary panel, and tabs for the jobs delivering there, nearby systems and the system charges
-5. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
+5. **Jobs:** list that opens on current jobs (scheduled or in transit), soonest promised first, with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
    invoice section shows what will be billed so far. The forms for notes and charges stay closed until needed
 6. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.
    It can be marked as paid or unpaid, and charges can be added until it is paid
@@ -113,7 +113,7 @@ an issue that was accepted or dismissed, and either decision can be undone by re
 **Payment reminders** are prepared every day at 06:00 UTC, and when the Sidekiq worker starts, for invoices that are 1, 14 or 30
 days past due. Ruby writes them from templates, firmer each time. An invoice gets only the reminder that fits how late it is, so one that is
 already 40 days late gets just the 30-day one, and it is not called a second or final reminder unless an earlier one was sent.
-The manager can edit, approve or dismiss each one. Nothing is emailed: approving records it as sent. A waiting reminder
+The manager can edit, approve or dismiss each one, or tick several in the list and approve them together. Nothing is emailed: approving records it as sent. A waiting reminder
 is withdrawn when the invoice is paid or a later one takes its place. If the invoice total changes, an unedited reminder is rewritten, and
 an edited one can't be saved or approved until the manager has seen the new total.
 

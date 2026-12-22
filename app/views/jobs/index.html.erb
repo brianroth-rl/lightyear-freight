@@ -5,9 +5,8 @@
     <%= button_to "Book a job", bookings_path, class: "btn btn-primary btn-sm" %>
   </div>
   <nav class="tabs tabs-box" aria-label="Filter jobs by status">
-    <%= link_to "All", jobs_with_status_path(nil), class: class_names("tab", "tab-active": @status.nil?) %>
-    <% Job.statuses.each_key do |status| %>
-      <%= link_to status.humanize, jobs_with_status_path(status), class: class_names("tab", "tab-active": @status == status) %>
+    <% JobsController::LISTS.each do |list| %>
+      <%= link_to list.humanize, jobs_with_status_path(list), class: class_names("tab", "tab-active": @list == list), aria: { current: ("page" if @list == list) } %>
     <% end %>
   </nav>
 </div>
@@ -16,13 +15,17 @@
   <%= render "bookings/unfinished", bookings: @unfinished %>
 <% end %>
 
-<%= render "filters", search: @search, url: jobs_path, keep: { status: @status } %>
+<%= render "filters", search: @search, url: jobs_path, keep: { status: (@list unless @list == "current") } %>
 
 <% if @jobs.any? %>
   <%= render "table", jobs: @jobs, search: @search %>
   <%= render "shared/pager", records: @jobs, noun: "job" %>
 <% else %>
   <div class="console crawl-view"><p class="crawl">
-    No jobs here. The galaxy is quiet. <%= link_to "Show every job", jobs_path, class: "link" %>
+    <% if filtered?(@search) && @list != "all" %>
+      No <%= @list.humanize.downcase %> jobs match. <%= link_to "Look in every job", jobs_with_status_path("all"), class: "link" %>
+    <% else %>
+      No jobs here. The galaxy is quiet. <%= link_to "Show every job", jobs_path(status: "all"), class: "link" %>
+    <% end %>
   </p></div>
 <% end %>

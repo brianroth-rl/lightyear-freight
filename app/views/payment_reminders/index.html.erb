@@ -25,38 +25,57 @@
 <% end %>
 
 <% if @reminders.any? %>
-  <div class="console overflow-x-auto">
-    <table class="table">
-      <thead>
-        <tr>
-          <%= sortable_heading @search, "Invoice", :invoice_number %>
-          <%= sortable_heading @search, "Customer", :invoice_job_customer_name %>
-          <%= sortable_heading @search, "Reminder", :stage %>
-          <%= sortable_heading @search, "Due", :invoice_due_on %>
-          <%= sortable_heading @search, "Prepared", :prepared_on %>
-          <%= sortable_heading @search, "Amount", :amount, class: "text-right" %>
-          <th><span class="sr-only">Action</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @reminders.each do |reminder| %>
-          <% invoice = reminder.invoice %>
-          <tr class="hover:bg-base-200">
-            <td class="whitespace-nowrap"><%= link_to invoice.number, invoice_path(invoice), class: "link link-info link-hover" %></td>
-            <td><%= link_to invoice.job.customer.name, account_path(invoice.job.customer), class: "link link-hover" %></td>
-            <td class="whitespace-nowrap"><%= reminder_stage(reminder.stage) %></td>
-            <td class="whitespace-nowrap">
-              <%= short_date(invoice.due_on) %>
-              <% if invoice.overdue? %><span class="block text-sm text-base-content/70"><%= pluralize(invoice.days_overdue, "day") %> ago</span><% end %>
-            </td>
-            <td class="whitespace-nowrap"><%= short_date(reminder.prepared_on) %></td>
-            <td class="whitespace-nowrap text-right tabular-nums"><%= credits(reminder.amount) %></td>
-            <td class="text-right"><%= link_to reminder.waiting? ? "Review" : "View", payment_reminder_path(reminder), class: "btn btn-sm", aria: { label: "Open the reminder for #{invoice.number}" } %></td>
+  <% choosing = @status == "waiting" %>
+  <% if choosing %><% content_for :head do %><%= javascript_include_tag "tick_all", type: "module" %><% end %><% end %>
+  <%= form_with url: payment_reminder_approvals_path(request.query_parameters.slice("q")), class: "space-y-4", data: { tick_all: (true if choosing) } do %>
+    <div class="console overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <% if choosing %>
+              <th class="w-px"><input type="checkbox" class="checkbox checkbox-sm" aria-label="Tick every reminder on this page" data-tick-all-box hidden></th>
+            <% end %>
+            <%= sortable_heading @search, "Invoice", :invoice_number %>
+            <%= sortable_heading @search, "Customer", :invoice_job_customer_name %>
+            <%= sortable_heading @search, "Reminder", :stage %>
+            <%= sortable_heading @search, "Due", :invoice_due_on %>
+            <%= sortable_heading @search, "Prepared", :prepared_on %>
+            <%= sortable_heading @search, "Amount", :amount, class: "text-right" %>
+            <th><span class="sr-only">Action</span></th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          <% @reminders.each do |reminder| %>
+            <% invoice = reminder.invoice %>
+            <tr class="hover:bg-base-200">
+              <% if choosing %>
+                <td>
+                  <%= check_box_tag "reminder_ids[]", reminder.id, false, id: nil, class: "checkbox checkbox-sm", aria: { label: "Approve the reminder for #{invoice.number}" } %>
+                  <%= hidden_field_tag "amounts[#{reminder.id}]", reminder.amount, id: nil %>
+                </td>
+              <% end %>
+              <td class="whitespace-nowrap"><%= link_to invoice.number, invoice_path(invoice), class: "link link-info link-hover" %></td>
+              <td><%= link_to invoice.job.customer.name, account_path(invoice.job.customer), class: "link link-hover" %></td>
+              <td class="whitespace-nowrap"><%= reminder_stage(reminder.stage) %></td>
+              <td class="whitespace-nowrap">
+                <%= short_date(invoice.due_on) %>
+                <% if invoice.overdue? %><span class="block text-sm text-base-content/70"><%= pluralize(invoice.days_overdue, "day") %> ago</span><% end %>
+              </td>
+              <td class="whitespace-nowrap"><%= short_date(reminder.prepared_on) %></td>
+              <td class="whitespace-nowrap text-right tabular-nums"><%= credits(reminder.amount) %></td>
+              <td class="text-right"><%= link_to reminder.waiting? ? "Review" : "View", payment_reminder_path(reminder), class: "btn btn-sm", aria: { label: "Open the reminder for #{invoice.number}" } %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if choosing %>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn btn-primary" data-tick-all-button>Approve and record as sent</button>
+        <p class="text-sm text-base-content/70">Approves the ticked reminders as they are written. They can't be changed after that.</p>
+      </div>
+    <% end %>
+  <% end %>
   <%= render "shared/pager", records: @reminders, noun: "reminder" %>
 <% else %>
   <div class="console crawl-view"><p class="crawl">

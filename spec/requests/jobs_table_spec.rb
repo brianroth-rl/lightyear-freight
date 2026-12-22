@@ -19,7 +19,7 @@ RSpec.describe "Filtering and sorting the jobs table" do
   end
 
   def found(**params)
-    get jobs_path(params)
+    get jobs_path(status: "all", **params)
     expect(response).to have_http_status(:ok)
     assigns(:jobs).map(&:reference)
   end

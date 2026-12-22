@@ -30,6 +30,34 @@ RSpec.describe "Issues" do
       expect(response.body).not_to include("Change pilot")
     end
 
+    it "shows only one kind when its tile is chosen, and everything when it is chosen again", :aggregate_failures do
+      issue
+      late = create(:issue)
+      get root_path
+      tile = ->(label) { Nokogiri::HTML(response.body).css("dl a").find { |link| link.text == label } }
+      get tile.call("Late deliveries")["href"]
+      expect(assigns(:issues)).to eq([late])
+      expect(response.body).to include("Showing only late deliveries.")
+      expect(tile.call("Late deliveries")["aria-current"]).to eq("true")
+      expect(tile.call("Late deliveries")["href"]).to eq(root_path)
+
+      get tile.call("Recoverable revenue")["href"]
+      expect(assigns(:issues)).to eq([issue])
+      get root_path(kind: "nonsense")
+      expect(assigns(:issues)).to contain_exactly(issue, late)
+    end
+
+    it "keeps to that kind while deciding on each one", :aggregate_failures do
+      late = create(:issue)
+      get root_path(kind: "late_job")
+      get Nokogiri::HTML(response.body).at_css("tbody a.btn")["href"]
+      expect(Nokogiri::HTML(response.body).css("form input[name=kind]").pluck("value")).to eq(%w[late_job late_job])
+      patch issue_path(late), params: { kind: "late_job", issue: { status: "accepted" } }
+      expect(response).to redirect_to(root_path(kind: "late_job"))
+      follow_redirect!
+      expect(response.body).to include("No open issues of this kind.")
+    end
+
     it "doesn't run the rules by itself" do
       job
 
