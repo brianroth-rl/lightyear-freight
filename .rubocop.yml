@@ -3,8 +3,8 @@ plugins:
   - rubocop-rails
 
 AllCops:
-  TargetRubyVersion: 3.3
-  TargetRailsVersion: 7.1
+  TargetRubyVersion: 4.0
+  TargetRailsVersion: 8.1
   NewCops: disable
   SuggestExtensions: false
   Exclude:

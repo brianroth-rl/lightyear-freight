@@ -1,4 +1,4 @@
-FROM ruby:3.3.11
+FROM ruby:4.0.10
 
 # Install jemalloc
 RUN apt-get update -qq && apt-get install -y --no-install-recommends libjemalloc2 && ldconfig && rm -rf /var/lib/apt/lists/*
