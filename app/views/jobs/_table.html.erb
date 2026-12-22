@@ -7,6 +7,7 @@
         <% if show_customer %><%= sortable_heading search, "Customer", :customer_name %><% end %>
         <%= sortable_heading search, "Cargo", :cargo %>
         <%= sortable_heading search, "Route", :route %>
+        <%= sortable_heading search, "Light-years", :distance, class: "text-right" %>
         <% if show_pilot %><%= sortable_heading search, "Pilot", :pilot_name %><% end %>
         <%= sortable_heading search, "Promised", :promised_at %>
         <%= sortable_heading search, "Status", :status %>
@@ -19,6 +20,7 @@
           <% if show_customer %><td><%= link_to job.customer.name, customer_path(job.customer), class: "link link-hover" %></td><% end %>
           <td><%= job.cargo %></td>
           <td><%= route_with_link(job) %></td>
+          <td class="text-right tabular-nums"><%= (route = job.travel_route(star_map)) && light_years(route.distance) %></td>
           <% if show_pilot %><td><%= link_to job.pilot.name, pilot_path(job.pilot), class: "link link-hover" %></td><% end %>
           <td class="whitespace-nowrap"><%= short_date(job.promised_at) %></td>
           <td><div class="flex gap-1"><%= job_status_badge(job) %> <%= late_badge(job) %></div></td>

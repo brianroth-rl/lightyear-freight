@@ -92,6 +92,9 @@
           <dt class="text-base-content/70">Paid</dt><dd><%= @invoice.paid? ? short_date(@invoice.paid_on) : "Not yet" %></dd>
           <dt class="text-base-content/70">Cargo</dt><dd><%= job.cargo %>, <%= pluralize(job.mass_tonnes, "metric ton") %></dd>
           <dt class="text-base-content/70">Route</dt><dd><%= route_with_link(job) %></dd>
+          <% if (route = job.travel_route(star_map)) %>
+            <dt class="text-base-content/70">Distance</dt><dd><%= light_years(route.distance) %> light-years</dd>
+          <% end %>
           <dt class="text-base-content/70">Delivered</dt><dd><%= stardate(job.delivered_at) %></dd>
           <dt class="text-base-content/70">Pilot</dt><dd><%= link_to job.pilot.name, pilot_path(job.pilot), class: "link" %></dd>
         </dl>

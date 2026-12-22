@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000001) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000002) do
   create_table "auto_review_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.boolean "enabled", default: false, null: false
     t.decimal "daily_limit_usd", precision: 6, scale: 2, default: "0.25", null: false
@@ -205,6 +205,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000001) do
     t.datetime "updated_at", null: false
     t.decimal "tariff_rate", precision: 5, scale: 2
     t.integer "tariff_amount"
+    t.integer "distance_light_years"
+    t.json "route_stops"
     t.index ["customer_id"], name: "index_jobs_on_customer_id"
     t.index ["destination"], name: "index_jobs_on_destination"
     t.index ["pilot_id"], name: "index_jobs_on_pilot_id"
@@ -232,6 +234,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000001) do
     t.json "results", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "lanes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "from_id", null: false
+    t.bigint "to_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["from_id", "to_id"], name: "index_lanes_on_from_id_and_to_id", unique: true
+    t.index ["to_id"], name: "index_lanes_on_to_id"
   end
 
   create_table "notes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -341,6 +352,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000001) do
   add_foreign_key "job_labels", "jobs"
   add_foreign_key "jobs", "customers"
   add_foreign_key "jobs", "pilots"
+  add_foreign_key "lanes", "destinations", column: "from_id"
+  add_foreign_key "lanes", "destinations", column: "to_id"
   add_foreign_key "notes", "jobs"
   add_foreign_key "payment_reminders", "invoices"
   add_foreign_key "reviews", "jobs"

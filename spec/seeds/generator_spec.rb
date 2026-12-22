@@ -16,7 +16,7 @@ RSpec.describe Seeds::Generator do
   end
 
   def clear_everything
-    [InvoiceLine, Invoice, Note, JobEvent, Job, Pilot, Customer, Destination].each(&:delete_all)
+    [InvoiceLine, Invoice, Note, JobEvent, Job, Pilot, Customer, Lane, Destination].each(&:delete_all)
   end
 
   it "builds exactly the same company every time" do

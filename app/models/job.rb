@@ -73,6 +73,13 @@ class Job < ApplicationRecord
     end
   end
 
+  # The way there: as it was when the job was booked, or by today's lanes for jobs booked before we kept it.
+  def travel_route(star_map = StarMap.new)
+    return StarMap::Route.new(stops: route_stops, distance: distance_light_years) if route_stops
+
+    star_map.route(origin, destination)
+  end
+
   # The price and the tariff together, which is what the customer agreed to pay.
   def total_price
     quoted_price + tariff_amount.to_i
@@ -102,9 +109,19 @@ class Job < ApplicationRecord
     Arel::Nodes::NamedFunction.new("CONCAT_WS", [Arel::Nodes.build_quoted(" → "), parent.table[:origin], parent.table[:destination]])
   end
 
+  # Jobs booked before we kept the distance get it from today's lanes. Keep this in step with #travel_route.
+  ransacker(:distance, type: :integer) do
+    star_map = StarMap.new
+    cases = distinct.pluck(:origin, :destination).filter_map do |origin, destination|
+      route = star_map.route(origin, destination)
+      sanitize_sql(["WHEN jobs.origin = ? AND jobs.destination = ? THEN ?", origin, destination, route.distance]) if route
+    end
+    Arel.sql(cases.any? ? "COALESCE(jobs.distance_light_years, CASE #{cases.join(' ')} END)" : "jobs.distance_light_years")
+  end
+
   # What the jobs table may be filtered and sorted by. Ransack refuses anything else.
   def self.ransackable_attributes(_auth_object = nil)
-    %w[reference cargo origin destination status promised_at pilot_id route]
+    %w[reference cargo origin destination status promised_at pilot_id route distance]
   end
 
   def self.ransackable_associations(_auth_object = nil)

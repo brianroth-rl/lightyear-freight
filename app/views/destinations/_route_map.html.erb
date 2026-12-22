@@ -1,0 +1,25 @@
+<%# locals: (route:) %>
+<%# A small star map with one route picked out. Only its two ends are named, because the stops are listed below it. %>
+<% places = star_map.destinations.index_by(&:name).values_at(*route.stops).compact %>
+<% start, finish = places.first, places.last %>
+<svg viewBox="60 430 1530 1180" class="w-full" role="img" aria-label="Map of the route from <%= route.stops.first %> to <%= route.stops.last %>">
+  <g class="stroke-base-content/25" stroke-width="4">
+    <% star_map.lanes.each do |one, other| %>
+      <line x1="<%= one.map_x %>" y1="<%= one.map_y %>" x2="<%= other.map_x %>" y2="<%= other.map_y %>" />
+    <% end %>
+  </g>
+  <% star_map.destinations.each do |place| %>
+    <circle cx="<%= place.map_x %>" cy="<%= place.map_y %>" r="9" class="fill-base-content/40" />
+  <% end %>
+  <polyline points="<%= places.map { |place| "#{place.map_x},#{place.map_y}" }.join(" ") %>" fill="none" stroke-width="14" stroke-linejoin="round" class="stroke-primary" />
+  <% places.each do |place| %>
+    <circle cx="<%= place.map_x %>" cy="<%= place.map_y %>" r="<%= [start, finish].include?(place) ? 22 : 14 %>" class="fill-primary" />
+  <% end %>
+  <%# Two ends close together have their names on opposite sides. %>
+  <% close = start && (start.map_y - finish.map_y).abs < 60 %>
+  <% [start, finish].compact.uniq.each do |place| %>
+    <% other = place == start ? finish : start %>
+    <% x, y, anchor = close ? star_map_label(place, 40, left: place.map_x < other.map_x) : star_map_label(place, 40) %>
+    <text x="<%= x %>" y="<%= y %>" text-anchor="<%= anchor %>" font-size="56" class="fill-base-content"><%= place.name %></text>
+  <% end %>
+</svg>

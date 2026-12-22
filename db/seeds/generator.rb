@@ -38,6 +38,15 @@ module Seeds
       YAML.load_file(DATA_DIR.join("destinations.yml"))
     end
 
+    # Adds the lanes that are missing, and returns how many there were.
+    def self.add_lanes
+      ids = Destination.pluck(:name, :id).to_h
+      pairs = YAML.load_file(DATA_DIR.join("lanes.yml")).map { |names| ids.fetch_values(*names).sort }
+      missing = pairs - Lane.pluck(:from_id, :to_id)
+      missing.each { |from_id, to_id| Lane.create!(from_id:, to_id:) }
+      missing.size
+    end
+
     def initialize(today: Date.current)
       @today = today
       @random = Random.new(RANDOM_SEED)
@@ -46,6 +55,7 @@ module Seeds
     def call
       ActiveRecord::Base.transaction do
         self.class.destinations.each { |destination| Destination.create!(destination) }
+        self.class.add_lanes
         create_customers
         @pilots = self.class.pilots(today:).map { |pilot| Pilot.create!(pilot) }
         (1..JOB_COUNT).each { |position| create_job(position) }

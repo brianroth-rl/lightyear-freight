@@ -1,6 +1,14 @@
 <% content_for :title, "Destinations" %>
 <h1 class="text-2xl font-semibold">Destinations</h1>
 
+<%# Closed once the table is being filtered, sorted or paged, so the table isn't pushed down each time. %>
+<% if star_map.destinations.any? %>
+  <%= tag.details id: "star-map", class: "rounded-box border border-base-300 bg-base-100 p-4", open: params.values_at(:q, :page).none? do %>
+    <summary class="cursor-pointer font-semibold">Star map</summary>
+    <%= render "star_map" %>
+  <% end %>
+<% end %>
+
 <%= render layout: "shared/filters", locals: { search: @search, url: destinations_path } do |f| %>
   <label class="grow">
     <span class="mb-1 block text-sm text-base-content/70">Search</span>

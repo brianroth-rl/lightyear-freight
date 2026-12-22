@@ -67,7 +67,7 @@ RSpec.describe "Filtering and sorting the jobs table" do
     ladles.update!(origin: "Altair")
     expect(found(q: { s: "route asc" })).to eq(%w[LF-2 LF-3 LF-1])
     expect(Nokogiri::HTML(response.body).css("thead a").map { |link| link["href"][/s%5D=(\w+)/, 1] })
-      .to eq(%w[reference customer_name cargo route pilot_name promised_at status])
+      .to eq(%w[reference customer_name cargo route distance pilot_name promised_at status])
   end
 
   it "keeps the filters, status and sort when one of them changes", :aggregate_failures do

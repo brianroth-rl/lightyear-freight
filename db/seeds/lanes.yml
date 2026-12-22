@@ -1,0 +1,39 @@
+# The lanes ships fly along. Each joins two destinations, in both directions.
+# Every destination has to be reachable from every other.
+
+# North
+- [Coruscant, Alderaan]
+- [Coruscant, Corellia]
+- [Corellia, Jakku]
+- [Jakku, Ahch-To]
+- [Jakku, Jedha]
+- [Jedha, Ilum]
+- [Ilum, Exegol]
+
+# West
+- [Corellia, Naboo]
+- [Naboo, Utapau]
+- [Utapau, Dagobah]
+- [Dagobah, Mustafar]
+- [Mustafar, Nevarro]
+- [Nevarro, Hoth]
+- [Hoth, Endor]
+
+# South
+- [Naboo, Christophsis]
+- [Christophsis, Tatooine]
+- [Tatooine, Ryloth]
+- [Tatooine, Scarif]
+- [Scarif, Kamino]
+- [Scarif, Nal Hutta]
+
+# East, and the crossing from Kashyyyk to Nal Hutta
+- [Alderaan, Kashyyyk]
+- [Kashyyyk, Nal Hutta]
+- [Nal Hutta, Kessel]
+- [Kessel, Lothal]
+- [Kashyyyk, Mandalore]
+- [Mandalore, Dathomir]
+- [Mandalore, Yavin 4]
+- [Yavin 4, Felucia]
+- [Felucia, Lothal]

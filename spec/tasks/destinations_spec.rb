@@ -13,8 +13,8 @@ RSpec.describe "rake destinations:load" do
   it "adds only what is missing, and changes nothing else", :aggregate_failures do
     mine = create(:destination, name: "Kessel", region: "My own region")
 
-    expect { load_destinations }.to output("Added 27 destinations.\n").to_stdout
-    expect { load_destinations }.to output("Added 0 destinations.\n").to_stdout
+    expect { load_destinations }.to output("Added 27 destinations and 29 lanes.\n").to_stdout
+    expect { load_destinations }.to output("Added 0 destinations and 0 lanes.\n").to_stdout
     expect(mine.reload.region).to eq("My own region")
   end
 

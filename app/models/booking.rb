@@ -56,7 +56,7 @@ class Booking < ApplicationRecord
     quoted_price.present? && quoted_price != before
   end
 
-  # Creates the job, with the tariff fixed at today's rate. Returns :booked, :invalid, :closed or
+  # Creates the job, with the tariff fixed at today's rate, and the distance and route by today's lanes. Returns :booked, :invalid, :closed or
   # :tariff_changed. seen_tariff is the tariff_key the manager saw, so a rate that changed in the
   # meantime is never booked unseen. The lock stops a double click from booking two jobs.
   def book(seen_tariff: tariff_key)
@@ -66,13 +66,20 @@ class Booking < ApplicationRecord
       next :tariff_changed if seen_tariff != tariff_key
 
       rate = tariff_rate
+      way = route
       job = Job.create!(
         reference: Job.next_reference, customer:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
-        tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate)
+        tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate),
+        distance_light_years: way&.distance, route_stops: way&.stops
       )
       update!(job:, status: :booked)
       :booked
     end
+  end
+
+  # The shortest way there by lane, or nil.
+  def route(star_map = StarMap.new)
+    star_map.route(origin, destination) if origin && destination
   end
 
   # The rate the destination charges today, or nil.

@@ -1,0 +1,90 @@
+require "rails_helper"
+
+RSpec.describe "Distances" do
+  # 148 pixels is 10,000 light-years, so Kessel is 30,000 from Naboo, by way of Scarif.
+  before do
+    naboo = create(:destination, name: "Naboo", map_x: 0, map_y: 0)
+    scarif = create(:destination, name: "Scarif", map_x: 148, map_y: 0)
+    kessel = create(:destination, name: "Kessel", map_x: 148, map_y: 296)
+    Lane.create!(from: naboo, to: scarif)
+    Lane.create!(from: scarif, to: kessel)
+  end
+
+  def page = Nokogiri::HTML(response.body)
+
+  def book(origin, destination)
+    booking = create(:booking, origin:, destination:)
+    expect(booking.book).to eq(:booked)
+    booking.job
+  end
+
+  it "fixes the distance and route when a job is booked", :aggregate_failures do
+    job = book("Naboo", "Kessel")
+    expect(job.reload).to have_attributes(distance_light_years: 30_000, route_stops: %w[Naboo Scarif Kessel])
+    older = create(:job, origin: "Naboo", destination: "Kessel")
+
+    Lane.create!(from: Destination.find_by!(name: "Naboo"), to: Destination.find_by!(name: "Kessel"))
+    expect(job.travel_route).to have_attributes(distance: 30_000, stops: %w[Naboo Scarif Kessel])
+    expect(older.travel_route.stops).to eq(%w[Naboo Kessel])
+  end
+
+  it "shows the distance and route on the job and its invoice", :aggregate_failures do
+    job = create(:job, :delivered, origin: "Naboo", destination: "Kessel")
+    get job_path(job)
+    expect(page.text.squish).to include("Distance30,000 light-years", "Naboo → Scarif → Kessel")
+    expect(page.css("#route p a").pluck("href")).to eq(%w[/destinations/naboo /destinations/scarif /destinations/kessel])
+    expect(page.at_css("#route polyline")["points"]).to eq("0,0 148,0 148,296")
+
+    get invoice_path(create(:invoice, job:))
+    expect(page.text.squish).to include("Distance30,000 light-years")
+  end
+
+  it "copes with a place that isn't on the map", :aggregate_failures do
+    create(:job, origin: "Vega", destination: "Sirius B")
+    job = book("Vega", "Sirius B")
+    expect(job.distance_light_years).to be_nil
+    [job_path(job), jobs_path, jobs_path(q: { s: "distance asc" }), invoice_path(create(:invoice, job:)), booking_path(create(:booking))].each do |path|
+      get path
+      expect(response).to have_http_status(:ok), path
+      expect(page.css("dt").map(&:text)).not_to include("Distance")
+    end
+  end
+
+  it "sorts jobs by distance, whether it was kept or not", :aggregate_failures do
+    far = book("Naboo", "Kessel")
+    near = create(:job, origin: "Naboo", destination: "Scarif")
+    middle = create(:job, origin: "Kessel", destination: "Scarif")
+    { "asc" => [near, middle, far], "desc" => [far, middle, near] }.each do |direction, order|
+      get jobs_path(q: { s: "distance #{direction}" })
+      expect(assigns(:jobs).to_a).to eq(order)
+    end
+    expect(page.at_css("tbody tr").text).to include("30,000")
+  end
+
+  it "shows the distance on the booking form, and updates it when either end changes", :aggregate_failures do
+    booking = create(:booking, origin: "Naboo", destination: "Kessel")
+    get booking_path(booking)
+    expect(page.at_css("#booking_distance").text).to eq("30,000 light-years, by way of Scarif.")
+
+    patch booking_path(booking), params: { booking: { origin: "Scarif" } }, as: :turbo_stream
+    expect(response.body).to include("20,000 light-years, direct.")
+  end
+
+  it "draws the star map, open until the table is used", :aggregate_failures do
+    get destinations_path
+    map = page.at_css("#star-map")
+    expect(map.key?("open")).to be(true)
+    expect(map.css("line").size).to eq(2)
+    expect(map.css("svg a").to_h { |link| [link.text.strip, link["href"]] })
+      .to eq("Kessel" => "/destinations/kessel", "Naboo" => "/destinations/naboo", "Scarif" => "/destinations/scarif")
+
+    get destinations_path(q: { s: "name desc" })
+    expect(page.at_css("#star-map").key?("open")).to be(false)
+  end
+
+  it "lists the nearest places on a destination's page" do
+    get "/destinations/naboo"
+    rows = page.css("#nearest tbody tr").map { |row| row.css("td").map { |cell| cell.text.strip } }
+    expect(rows).to eq([["Scarif", "10,000", "Direct"], ["Kessel", "30,000", "Scarif"]])
+  end
+end
