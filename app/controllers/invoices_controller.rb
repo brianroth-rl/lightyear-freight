@@ -27,7 +27,7 @@ class InvoicesController < ApplicationController
   end
 
   def mark_unpaid
-    @invoice.update!(paid_on: nil)
+    @invoice.update!(paid_on: nil, payment_undone_at: Time.current)
     PaymentRemindersJob.perform_later
     RuleChecksJob.perform_later("change")
     redirect_to invoice_path(@invoice), notice: "#{@invoice.number} marked as unpaid."

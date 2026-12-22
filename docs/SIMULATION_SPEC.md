@@ -1,6 +1,6 @@
 # Simulated activity: spec
 
-Status: **approved by Brian on 2026-12-21**. Stage 1 is built; stage 2 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-21**. Stages 1 and 2 are built; stage 3 is next. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 
@@ -80,11 +80,17 @@ are. With this much already booked, few or no new jobs are added for the first w
 | Extra charge, forgotten | 3% | Only the note mentions it, for a review to find |
 | Ordinary note | 3 in 4 of the rest | Such as the pilot's thoughts on the food |
 
+- **A late job with lots of time to spare** arrives 4 to 40 hours after it was expected instead, so its pilot isn't held up for
+  days. That is when it was promised more than 2 days after it should arrive.
+- **When the customer makes the cargo wait,** a new time is agreed if it is needed, so the job doesn't count as late.
+
 The notes are templates, like those in the sample data. None come from the scoring answer key.
 
 **Payments**
 - 9 in 10 invoices are paid from 10 days before the due date to 8 days after it, but never on the day they are issued.
 - 1 in 10 is forgotten. It is paid 2 to 7 days after the manager approves a reminder, and not before.
+- An invoice that somebody marks as unpaid again isn't paid until another reminder is approved.
+- An invoice that should have been paid before the simulation was switched on is paid soon after, if it is no more than 8 days overdue.
 - The invoices that are unpaid now follow the same rules, so those more than 8 days overdue wait for a reminder.
 
 **New jobs**

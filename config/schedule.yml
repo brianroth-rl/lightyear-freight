@@ -4,7 +4,7 @@ rule_checks:
   cron: "0 * * * * Etc/UTC"
   class: RuleChecksJob
   args: ["schedule"]
-  description: Every hour, find late jobs, overdue invoices and missing invoices
+  description: Every hour, move the simulation on if it is switched on, then find late jobs, overdue invoices and missing invoices
 
 payment_reminders:
   cron: "0 6 * * * Etc/UTC"

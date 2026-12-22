@@ -1,6 +1,17 @@
 module ApplicationHelper
   RULE_RUN_REASONS = { "change" => ", after a change", "schedule" => ", on schedule", "startup" => ", when the app started" }.freeze
 
+  # Such as "Simulation: ran 12 minutes ago. 1 pickup, 2 deliveries, 1 payment."
+  def simulation_status(simulation)
+    return "Simulation: off." unless simulation.enabled?
+    return "Simulation: on. It runs every hour, on the hour." unless simulation.run_yet?
+
+    counts = { "pickup" => simulation.pickups, "delivery" => simulation.deliveries, "payment" => simulation.payments }
+    done = counts.select { |_, count| count.positive? }.map { |noun, count| pluralize(count, noun) }
+    late = " It should run every hour." if simulation.overdue?
+    "Simulation: ran #{time_ago_in_words(simulation.simulated_through)} ago. #{done.any? ? done.join(', ') : 'Nothing happened'}.#{late}"
+  end
+
   def last_rule_run(run)
     return "Rules not run yet" if run.nil?
 

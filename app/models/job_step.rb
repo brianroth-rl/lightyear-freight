@@ -39,8 +39,9 @@ class JobStep
     logged.include?("docked") ? %w[deliver] : %w[dock deliver]
   end
 
-  def initialize(job, name, occurred_at: Time.current, note: {})
+  def initialize(job, name, occurred_at: Time.current, note: {}, invoiced_on: nil)
     @job = job
+    @invoiced_on = invoiced_on
     @name = name
     @occurred_at = to_minute(occurred_at)
     source = name == "cancel" ? :dispatcher : :pilot
@@ -66,7 +67,7 @@ class JobStep
       job.update!(job_changes)
       job.events.create!(kind: step.event, description:, occurred_at:)
       note.save! if note.body.present?
-      job.create_delivery_invoice! if name == "deliver" && job.invoice.nil?
+      job.create_delivery_invoice!(issued_on: @invoiced_on || Date.current) if name == "deliver" && job.invoice.nil?
       true
     end
   end

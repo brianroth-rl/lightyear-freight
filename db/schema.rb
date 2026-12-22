@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000011) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000012) do
   create_table "accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -147,6 +147,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000011) do
     t.date "paid_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "payment_undone_at"
     t.index ["job_id"], name: "index_invoices_on_job_id", unique: true
     t.index ["number"], name: "index_invoices_on_number", unique: true
   end
@@ -319,6 +320,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000011) do
     t.text "instructions", null: false
     t.integer "planned_count", null: false
     t.json "results", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "simulations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.boolean "enabled", default: false, null: false
+    t.datetime "switched_on_at"
+    t.datetime "simulated_through"
+    t.integer "pickups", default: 0, null: false
+    t.integer "deliveries", default: 0, null: false
+    t.integer "payments", default: 0, null: false
+    t.text "problem"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end

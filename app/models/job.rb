@@ -123,8 +123,7 @@ class Job < ApplicationRecord
     [freight, tariff_line, *charges.order(:id).map { |charge| InvoiceLine.new(charge.slice(:charge_type, :description, :amount)) }].compact
   end
 
-  def create_delivery_invoice!
-    issued_on = Date.current
+  def create_delivery_invoice!(issued_on: Date.current)
     create_invoice!(
       number: reference.sub("LF", "INV"), issued_on:, due_on: issued_on + customer.payment_terms_days,
       lines: delivery_lines
