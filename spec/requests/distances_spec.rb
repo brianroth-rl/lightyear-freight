@@ -138,7 +138,7 @@ RSpec.describe "Distances" do
     expect(page.at_css("#star-map").key?("open")).to be(false)
   end
 
-  it "lists the nearest places on a destination's page" do
+  it "lists the nearby systems on a system's page" do
     get "/destinations/naboo?tab=nearest"
     rows = page.css("#nearest tbody tr").map { |row| row.css("td").map { |cell| cell.text.strip } }
     expect(rows).to eq([["Scarif", "10,000", "2.4 days", "Direct"], ["Kessel", "30,000", "3.2 days", "Scarif"]])

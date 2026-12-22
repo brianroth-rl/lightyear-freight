@@ -1,6 +1,6 @@
 <%# Drawn from the saved positions and lanes. The numbers are pixels on the original map. %>
 <div class="overflow-x-auto">
-  <svg viewBox="90 430 1470 1180" class="mx-auto mt-2 w-full min-w-xl max-w-3xl" role="group" aria-label="Star map of every destination and lane">
+  <svg viewBox="90 430 1470 1180" class="mx-auto mt-2 w-full min-w-xl max-w-3xl" role="group" aria-label="Star map of every system and lane">
     <g class="stroke-base-content/40" stroke-width="3">
       <% star_map.lanes.each do |one, other| %>
         <line x1="<%= one.map_x %>" y1="<%= one.map_y %>" x2="<%= other.map_x %>" y2="<%= other.map_y %>" />

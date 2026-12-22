@@ -59,7 +59,7 @@ RSpec.describe "Destinations" do
     expect(found(q: { in_progress: "1" })).to eq(["Ord Mantell"])
     expect(response.body).to include(">Clear<")
     expect(found(q: { in_progress: "1", region_eq: "Outer Rim" })).to be_empty
-    expect(response.body).to include("Show every destination")
+    expect(response.body).to include("Show every system")
   end
 
   it "sorts by every heading, both ways", :aggregate_failures do
@@ -162,13 +162,13 @@ RSpec.describe "Destinations" do
     end
 
     it "has a tab for each section, and starts with the jobs", :aggregate_failures do
-      { nil => "Jobs", "nonsense" => "Jobs", "nearest" => "Nearest places", "tariff" => "Tariff" }.each do |tab, name|
+      { nil => "Jobs", "nonsense" => "Jobs", "nearest" => "Nearby systems", "tariff" => "Tariff" }.each do |tab, name|
         get destination_path(mantell, tab:)
         details = Nokogiri::HTML(response.body).at_css("#details")
-        expect(details.css("nav a").map(&:text)).to eq(["Jobs", "Nearest places", "Tariff"])
+        expect(details.css("nav a").map(&:text)).to eq(["Jobs", "Nearby systems", "Tariff"])
         expect(details.css("nav a[aria-current=page]").map(&:text)).to eq([name])
         expect([details.text.include?("No jobs yet."), details.text.include?("No lanes lead here yet."), details.text.include?("No tariff here.")])
-          .to eq(["Jobs", "Nearest places", "Tariff"].map { |each| each == name })
+          .to eq(["Jobs", "Nearby systems", "Tariff"].map { |each| each == name })
       end
       expect(Nokogiri::HTML(response.body).css("#details nav a").pluck("href")).to include("/destinations/ord-mantell?tab=nearest#details")
     end

@@ -1,3 +1,4 @@
+# The pages call these star systems. A destination is where a job is going.
 class DestinationsController < ApplicationController
   include TableSearch
 
@@ -6,7 +7,7 @@ class DestinationsController < ApplicationController
     reference_or_cargo_or_customer_name_or_pilot_name_cont status_eq pilot_id_eq promised_at_gteq promised_at_by late
   ].freeze
   # The tab in the address => its name on the page.
-  TABS = { "jobs" => "Jobs", "nearest" => "Nearest places", "tariff" => "Tariff" }.freeze
+  TABS = { "jobs" => "Jobs", "nearest" => "Nearby systems", "tariff" => "Tariff" }.freeze
 
   def index
     @search = table_search(Destination.all, filters: FILTERS, sort: "name asc")
