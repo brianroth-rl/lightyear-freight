@@ -172,8 +172,8 @@ cancellation. If nothing was typed, the note leaves the reason out, with no plac
 **Suggest description**, on the invoice's charge form, works the same way. Claude reads the job's notes
 and writes one plain line for the customer to see.
 
-Adding a charge to an invoice also puts a note on the job, written by System. Claude never sees these notes in reviews,
-labels or drafts, because they say what we did rather than what happened.
+Adding a charge to an invoice also puts a note on the job, written by System. Claude never sees these notes in reviews
+or drafts, because they say what we did rather than what happened.
 
 ## Measuring Claude
 
@@ -223,5 +223,4 @@ We stop after each stage so it can be tried and read.
 
 Late-job causes, customers at risk, repeat causes, and "ask about the business".
 
-The next feature, which looks for patterns in two years of history, is in [PRICING_SPEC.md](PRICING_SPEC.md).
 Booking a job by chatting with Claude is in [BOOKING_SPEC.md](BOOKING_SPEC.md).

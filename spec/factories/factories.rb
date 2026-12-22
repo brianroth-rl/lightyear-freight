@@ -128,28 +128,4 @@ FactoryBot.define do
     instructions { "Find unbilled charges." }
     planned_count { 1 }
   end
-
-  factory :job_label do
-    job
-    model { "claude-haiku-5-5" }
-    prompt_version { Labelling::Prompt.version }
-    notes_digest { JobLabel.digest(job) }
-    events { [] }
-    response { {} }
-    input_tokens { 1_000 }
-    output_tokens { 100 }
-    cost_usd { 0.0002 }
-  end
-
-  factory :label_run do
-    model { "claude-haiku-5-5" }
-    planned_count { 3 }
-  end
-
-  factory :label_score_run do
-    model { "claude-haiku-5-5" }
-    prompt_version { "abcd1234" }
-    instructions { "Label the notes." }
-    planned_count { 1 }
-  end
 end

@@ -22,7 +22,6 @@
           <li><%= nav_link "Customers", customers_path, active: controller_name.in?(%w[customers invoices invoice_lines payment_reminders]) %></li>
           <li><%= nav_link "Pilots", pilots_path, active: controller_name == "pilots" %></li>
           <li><%= nav_link "Destinations", destinations_path, active: controller_name.in?(%w[destinations tariffs]) %></li>
-          <li><%= nav_link "Pricing", pricing_path, active: controller_name == "pricing" %></li>
           <li><%= link_to "Sidekiq", "/sidekiq" %></li>
         </ul>
       </nav>

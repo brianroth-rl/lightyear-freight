@@ -42,15 +42,6 @@ RSpec.describe "A job's tariff" do
     expect(Issue.find_by!(kind: "missing_invoice").amount).to eq(1_720)
   end
 
-  it "isn't counted as our income, but a late payment costs us on all of it", :aggregate_failures do
-    invoice = job.create_delivery_invoice!
-    invoice.update!(due_on: 10.days.ago, issued_on: 40.days.ago)
-    cost = Pricing::JobCost.new(job.reload, [])
-
-    expect(cost.revenue).to eq(1_600)
-    expect(cost.late_payment).to eq(1_720 * Pricing::LATE_PAYMENT_RATE * 10 / Pricing::LATE_PAYMENT_DAYS)
-  end
-
   it "is shown to reviews as already billed, and never reported", :aggregate_failures do
     in_progress = create(:job, :in_transit, destination: "Kessel", tariff_rate: 7.5, tariff_amount: 120)
     prompt = UnbilledCharges::Prompt.new(in_progress)

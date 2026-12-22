@@ -4,8 +4,7 @@ module Seeds
   # Adds two years of older jobs to the company that Generator builds. It only adds, so it is
   # safe to run on a database that is already in use.
   #
-  # `plan` decides everything without touching the database, including what really happened on
-  # each job. That truth is the answer key for labelling notes. `call` saves the rest of it.
+  # `plan` decides everything without touching the database, and `call` saves it.
   class History
     RANDOM_SEED = 4242
     JOB_COUNT = 1_000
@@ -20,7 +19,7 @@ module Seeds
     ORDINARY_MAX_MASS = 400
     UNLOADING_HOURS = 1
 
-    Entry = Data.define(:job, :events, :notes, :invoice, :lines, :truth, :templates, :noted)
+    Entry = Data.define(:job, :events, :notes, :invoice, :lines)
 
     def self.settings
       YAML.load_file(Generator::DATA_DIR.join("history.yml"))
@@ -118,8 +117,7 @@ module Seeds
       names = { pilot: pilot.name, ship: pilot.ship_name, contact: customer.contact_name, origin: job[:origin], destination: }
       Entry.new(
         job:, events: events_for(job, times), notes: notes_for(templates, happening, names, job),
-        invoice: invoice_for(job, customer, happening), lines: lines_for(job, happening), truth: happening[:truth],
-        templates:, noted: happening[:note].nil? || templates.include?(happening[:note])
+        invoice: invoice_for(job, customer, happening), lines: lines_for(job, happening)
       )
     end
 
@@ -155,8 +153,7 @@ module Seeds
       amount = FeeSchedule.price("docking_wait", hours).amount
       {
         gap: hours + UNLOADING_HOURS, note: pick(notes), hours:,
-        charge: (["docking_wait", amount] if amount.positive? && problem.fetch("bill", true)),
-        truth: { "event" => problem["event"], "cause" => problem["cause"], "quantity" => hours }
+        charge: (["docking_wait", amount] if amount.positive? && problem.fetch("bill", true))
       }
     end
 
@@ -164,12 +161,11 @@ module Seeds
       quantity = event["hours"] || event["quantity"]
       {
         gap: event["gap"] || (event["hours"] + UNLOADING_HOURS), note: event, hours: event["hours"],
-        charge: [event["charge_type"], FeeSchedule.price(event["charge_type"], quantity).amount],
-        truth: { "event" => event["event"], "cause" => event["cause"], "quantity" => quantity }
+        charge: [event["charge_type"], FeeSchedule.price(event["charge_type"], quantity).amount]
       }
     end
 
-    # Nobody wrote down what happened, so there is nothing to label.
+    # Nobody wrote down what happened.
     def disaster(note)
       { gap: note["gap"], note: }
     end

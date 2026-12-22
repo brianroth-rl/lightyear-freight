@@ -27,7 +27,7 @@ bad_station:
     - {source: pilot, body: "%{hours} in the %{destination} holding pattern. The station blamed the tides. It is in space."}
 
 # Ordinary one-off events, which we remembered to bill. `unclear` means the note doesn't really say
-# who was to blame, so it isn't used to score labels.
+# who was to blame.
 billed_events:
   - {event: waiting, cause: customer, hours: 4.0, charge_type: docking_wait, unclear: true, source: pilot, body: "Nobody had told the receiving crew I was coming. %{hours} until someone found the key to the bay."}
   - {event: waiting, cause: station, hours: 5.0, charge_type: docking_wait, source: pilot, body: "Power cut on the station. Sat outside %{destination} for %{hours} with the lights off. Quite peaceful."}

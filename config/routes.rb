@@ -6,15 +6,11 @@ Rails.application.routes.draw do
 
   resources :issues, only: %i[show update]
   resources :rule_runs, only: :create
-  resources :customers, only: %i[index show] do
-    get :pricing, to: "pricing#show"
-  end
+  resources :customers, only: %i[index show]
   resources :pilots, only: %i[index show]
   resources :destinations, only: %i[index show] do
     resources :tariffs, only: %i[create edit update destroy]
   end
-  get :pricing, to: "pricing#index"
-  resources :label_runs, only: :create
   resources :bookings, only: %i[create show update destroy] do
     resource :chat, only: %i[show create update], controller: "booking_chats"
   end

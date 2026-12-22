@@ -123,13 +123,7 @@ RSpec.describe "Invoices" do
     end
 
     it "keeps its note out of what Claude reads", :aggregate_failures do
-      create(:job_label, job:, notes_digest: JobLabel.digest(job))
       add
-      job.reload
-      expect(job.label).to be_current(job)
-      expect(JobLabel.jobs_to_label).to be_empty
-      expect(Labelling::Prompt.new(job).job_details).not_to include("charge of 300")
-
       post job_reviews_path(job)
       expect(flash[:alert]).to include("no notes for Claude to read")
       expect(job.reviews).to be_empty

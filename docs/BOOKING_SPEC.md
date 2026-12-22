@@ -101,8 +101,6 @@ Weight explained nearly all of the price in our data, so past jobs are chosen by
 December 2026, the length of the trip then adds to the suggestion or takes off it, as described in
 [DISTANCE_SPEC.md](DISTANCE_SPEC.md).
 
-If the customer is on the Pricing page's flagged list, the booking says so, but the suggestion doesn't change.
-
 ## Data
 
 | Model | What it holds |
@@ -154,4 +152,4 @@ bookings afterwards and never creates a job.
 ## Later, not now
 
 Customers booking for themselves, adding customers by chat, changing or canceling a job by chat, reading an
-inbox, and live updates on the review and label pages, which reload themselves today.
+inbox, and live updates on the review pages, which reload themselves today.

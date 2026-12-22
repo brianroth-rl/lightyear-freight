@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000004) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000005) do
   create_table "auto_review_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.boolean "enabled", default: false, null: false
     t.decimal "daily_limit_usd", precision: 6, scale: 2, default: "0.25", null: false
@@ -173,21 +173,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000004) do
     t.index ["job_id"], name: "index_job_events_on_job_id"
   end
 
-  create_table "job_labels", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "job_id", null: false
-    t.string "model", null: false
-    t.string "prompt_version", null: false
-    t.string "notes_digest", null: false
-    t.json "events", null: false
-    t.json "response", null: false
-    t.integer "input_tokens", null: false
-    t.integer "output_tokens", null: false
-    t.decimal "cost_usd", precision: 10, scale: 6
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["job_id"], name: "index_job_labels_on_job_id", unique: true
-  end
-
   create_table "jobs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "reference", null: false
     t.bigint "customer_id", null: false
@@ -214,28 +199,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000004) do
     t.index ["pilot_id"], name: "index_jobs_on_pilot_id"
     t.index ["reference"], name: "index_jobs_on_reference", unique: true
     t.index ["status"], name: "index_jobs_on_status"
-  end
-
-  create_table "label_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.integer "status", default: 0, null: false
-    t.string "model", null: false
-    t.integer "planned_count", null: false
-    t.integer "labelled_count", default: 0, null: false
-    t.integer "failed_count", default: 0, null: false
-    t.decimal "cost_usd", precision: 10, scale: 6, default: "0.0", null: false
-    t.string "error"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
-  create_table "label_score_runs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "model", null: false
-    t.string "prompt_version", null: false
-    t.text "instructions", null: false
-    t.integer "planned_count", null: false
-    t.json "results", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "lanes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -351,7 +314,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000004) do
   add_foreign_key "issues", "reviews"
   add_foreign_key "job_charges", "jobs"
   add_foreign_key "job_events", "jobs"
-  add_foreign_key "job_labels", "jobs"
   add_foreign_key "jobs", "customers"
   add_foreign_key "jobs", "pilots"
   add_foreign_key "lanes", "destinations", column: "from_id"

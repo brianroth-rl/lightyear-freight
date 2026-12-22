@@ -91,31 +91,7 @@ To fill in customer details in a database from before they existed, which change
 docker compose exec app rake history:load
 ```
 
-The answer key is in `db/seeds/history.yml`. The plan for using it is in
-[docs/PRICING_SPEC.md](docs/PRICING_SPEC.md).
-
-### Labeling the notes
-
-Claude reads the notes on each past job and records what went wrong, who caused it and for how long.
-Both commands show an estimate and ask before spending anything.
-
-| To | Run |
-|---|---|
-| Score the labels on 135 jobs | `docker compose exec app rake claude:score_labels` |
-| Score them with another model | `docker compose exec app rake claude:score_labels MODEL=claude-opus-5-5` |
-| List earlier label scores (free) | `docker compose exec app rake claude:label_scores` |
-| Label 10 jobs, to try it | `docker compose exec app rake claude:label LIMIT=10` |
-| Label every job that needs it | `docker compose exec app rake claude:label` |
-
-Labeling can be stopped and run again, and it carries on with the jobs that are left. The model is
-`label_model` in `config/initializers/claude.rb`, and the prompt is `app/prompts/label_notes.md.erb`.
-Changing the prompt makes every label out of date.
-
-### Pricing
-
-The Pricing page compares what each customer really costs us with what their trips should cost. It uses
-no AI beyond the labels. The rates and rules are in `app/services/pricing.rb`. Its **Label notes** button
-does the same as `rake claude:label`, in the background.
+The answer key is in `db/seeds/history.yml`.
 
 ## Good to know
 

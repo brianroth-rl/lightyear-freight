@@ -9,7 +9,6 @@ class Job < ApplicationRecord
   has_many :reviews, dependent: :destroy
   has_one :invoice, dependent: :destroy
   has_one :booking, dependent: :destroy
-  has_one :label, class_name: "JobLabel", dependent: :destroy
 
   enum :status, { scheduled: 0, in_transit: 1, delivered: 2, cancelled: 3 }
 

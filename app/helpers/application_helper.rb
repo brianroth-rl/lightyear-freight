@@ -87,4 +87,8 @@ module ApplicationHelper
   def nav_link(text, path, active:)
     link_to text, path, class: class_names("menu-active": active), aria: { current: ("page" if active) }
   end
+
+  def percent(value)
+    "#{number_with_precision(value, precision: 1, strip_insignificant_zeros: true)}%"
+  end
 end

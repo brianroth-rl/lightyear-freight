@@ -73,10 +73,6 @@
       </div>
     </section>
 
-    <% if @job.label %>
-      <%= render "label", label: @job.label %>
-    <% end %>
-
     <section id="notes" class="card border border-base-300 bg-base-100">
       <div class="card-body">
         <% writing = @note.errors.any? || @draft || @draft_error %>

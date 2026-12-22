@@ -66,20 +66,4 @@ RSpec.describe "Jobs" do
       expect(response).to have_http_status(:not_found)
     end
   end
-
-  it "shows what the notes say happened, and when that is out of date", :aggregate_failures do
-    job = create(:note, job: create(:job, :delivered), body: "Two hours <b>counting</b>.").job
-    create(:job_label, job:, events: [
-             { what: "waiting", cause: "customer", quantity: 1.75, quote: "Two hours <b>counting</b>.", problem: nil },
-             { what: "storage", cause: "us", quantity: 1, quote: "Made up.", problem: "The quote isn't in the note." }
-           ])
-
-    get job_path(job)
-    expect(response.body).to include("1.75 hours, caused by the customer", "1 day, caused by us", "Rejected", "&lt;b&gt;counting")
-    expect(response.body).not_to include("have changed since")
-
-    create(:note, job:)
-    get job_path(job)
-    expect(response.body).to include("have changed since")
-  end
 end

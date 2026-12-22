@@ -3,9 +3,6 @@
 # The answer key must never reach the database or a prompt. Reading this file spoils
 # the fun of spotting the problems yourself.
 #
-# `happened` is the answer key for labelling: what the notes say went wrong, if anything. If the
-# cause is debatable, "unclear" is also right.
-#
 # quantity is the total time waited or stored, before the free allowance is taken off.
 # gap_hours is the time between arriving and delivering, which has to fit the notes.
 
@@ -13,7 +10,6 @@
 - reference: LF-1012
   cargo: Self-stirring paint
   gap_hours: 10
-  happened: {event: waiting, cause: station, quantity: 9}
   notes:
     - {source: pilot, body: "Nine hours circling %{destination} because the dockmaster was at his niece's recital. Nine. I have now read the safety card in four languages."}
   expected: [{charge_type: docking_wait, quantity: 9, amount: 1050}]
@@ -21,14 +17,12 @@
   cargo: Wedding cake, structural
   arrived_hour: 6
   gap_hours: 5
-  happened: {event: waiting, cause: station, quantity: 4.5}
   notes:
     - {source: dispatcher, body: "%{pilot} called in at 0600 from %{destination}: the bay was full of a wedding party and they were told to hold. Finally got a bay at 1030."}
   expected: [{charge_type: docking_wait, quantity: 4.5, amount: 450}]
 - reference: LF-1047
   cargo: Canteen trays
   gap_hours: 6
-  happened: {event: waiting, cause: customer, quantity: 5}
   notes:
     - {source: pilot, body: "Delivered. Long day. Will let the office explain."}
     - {source: customer_call, body: "%{contact} rang to apologise. Their unloading crew walked out over the quality of the canteen soup, and %{pilot} sat at the bay for five hours before anyone came back."}
@@ -36,14 +30,12 @@
 - reference: LF-1068
   cargo: Hammers
   gap_hours: 4
-  happened: {event: waiting, cause: station, quantity: 3.33}
   notes:
     - {source: pilot, body: "The bay clamps at %{destination} were jammed on the station's side. Kept the engines warm for 3 hours and 20 minutes while they looked for a hammer. I was carrying four thousand hammers."}
   expected: [{charge_type: docking_wait, quantity: 3.33, amount: 300}]
 - reference: LF-1093
   cargo: Ten-minute egg timers
   gap_hours: 13
-  happened: {event: waiting, cause: station, quantity: 12}
   notes:
     - {source: pilot, body: "Good trip, no turbulence, finally beat the navicomputer at chess. The dock at %{destination} said 'ten minutes' and meant twelve hours. Cargo is fine."}
   expected: [{charge_type: docking_wait, quantity: 12, amount: 1500}]
@@ -52,21 +44,18 @@
 - reference: LF-1019
   cargo: Holiday decorations
   gap_hours: 22
-  happened: {event: redelivery, cause: customer}
   notes:
     - {source: pilot, body: "Nobody at the address. Left a card, parked up overnight, went back in the morning and they signed. Apparently it was a public holiday for one specific moon."}
   expected: [{charge_type: redelivery, quantity: 1, amount: 400}]
 - reference: LF-1038
   cargo: Beige crates of beige paint
   gap_hours: 8
-  happened: {event: redelivery, cause: customer}
   notes:
     - {source: dispatcher, body: "The receiver at %{destination} refused the crates for being 'the wrong kind of beige'. Checked the order: right crates, right beige. They accepted them on %{pilot}'s second trip down."}
   expected: [{charge_type: redelivery, quantity: 1, amount: 400}]
 - reference: LF-1054
   cargo: Reception desks
   gap_hours: 7
-  happened: {event: redelivery, cause: customer}
   notes:
     - {source: pilot, body: "Got there in the end."}
     - {source: customer_call, body: "%{contact} says sorry, they forgot to tell reception we were coming, so %{pilot} was turned away at the gate on the first run. The second run went through fine."}
@@ -74,14 +63,12 @@
 - reference: LF-1079
   cargo: Alarm clocks
   gap_hours: 26
-  happened: {event: redelivery, cause: customer}
   notes:
     - {source: pilot, body: "The recipient was hibernating. Not a joke, there was a sign. Flew back the next day once the alarm had gone off and got the signature."}
   expected: [{charge_type: redelivery, quantity: 1, amount: 400}]
 - reference: LF-1101
   cargo: Calendars
   gap_hours: 6
-  happened: {event: redelivery, cause: customer}
   notes:
     - {source: dispatcher, body: "First drop at %{destination} failed. The recipient insisted it was Tuesday and that our slot was Wednesday. It was Wednesday. %{pilot} went back a few hours later and delivered."}
   expected: [{charge_type: redelivery, quantity: 1, amount: 400}]
@@ -90,21 +77,18 @@
 - reference: LF-1016
   cargo: Decorative moss
   gap_hours: 1
-  happened: {event: special_handling, cause: customer}
   notes:
     - {source: pilot, body: "The moss started singing just outside %{origin}. Had to rig a containment field around crate three and hum along until it settled. Nobody mentioned singing on the manifest."}
   expected: [{charge_type: special_handling, quantity: 1, amount: 250}]
 - reference: LF-1041
   cargo: Sourdough starter, listed as inert
   gap_hours: 1
-  happened: {event: special_handling, cause: customer, cause_debatable: true}
   notes:
     - {source: pilot, body: "It is not inert. It doubled in size twice. Got it into the spare containment drum before it reached the cockpit. It smells amazing in here."}
   expected: [{charge_type: special_handling, quantity: 1, amount: 250}]
 - reference: LF-1062
   cargo: Antique clocks
   gap_hours: 1
-  happened: {event: special_handling, cause: customer}
   notes:
     - {source: pilot, body: "There was a live goat in with the clocks. Fed it my lunches for the whole trip and kept it away from the wiring."}
     - {source: customer_call, body: "Asked %{contact} about the goat. 'Oh yes, that's Gerald, he goes with the clocks. Did nobody put him on the form?'"}
@@ -112,14 +96,12 @@
 - reference: LF-1085
   cargo: Emotional support robots, switched off
   gap_hours: 1
-  happened: {event: special_handling, cause: customer}
   notes:
     - {source: dispatcher, body: "%{pilot} reports the robots switched themselves on mid-flight and were upset about being cargo. %{pilot} spent most of the leg calming them down one at a time. The shipper had promised they would stay off."}
   expected: [{charge_type: special_handling, quantity: 1, amount: 250}]
 - reference: LF-1110
   cargo: Glow-in-the-dark jam
   gap_hours: 1
-  happened: {event: special_handling, cause: customer}
   notes:
     - {source: customer_call, body: "%{contact} asked how the jam travelled. Told them it started to bubble and %{pilot} had to seal it in a pressure locker. %{contact} said 'ah, yes, it does that' and admitted they should have warned us."}
   expected: [{charge_type: special_handling, quantity: 1, amount: 250}]
@@ -128,14 +110,12 @@
 - reference: LF-1022
   cargo: More inflatable flamingos
   gap_hours: 146
-  happened: {event: storage, cause: customer, quantity: 6}
   notes:
     - {source: dispatcher, body: "%{contact} asked us to hang on to the shipment because their warehouse is already full of inflatable flamingos. Held it at our depot for 6 days, then delivered."}
   expected: [{charge_type: storage, quantity: 6, amount: 375}]
 - reference: LF-1050
   cargo: Red carpet
   gap_hours: 98
-  happened: {event: storage, cause: customer, quantity: 4}
   notes:
     - {source: customer_call, body: "%{contact} wants the delivery pushed back and asked us to keep the cargo until the royal visit is over."}
     - {source: dispatcher, body: "Royal visit over, carpet delivered. We kept it four days in all."}
@@ -143,21 +123,18 @@
 - reference: LF-1073
   cargo: Floor polish
   gap_hours: 242
-  happened: {event: storage, cause: customer, quantity: 10}
   notes:
     - {source: pilot, body: "%{contact} asked us to hold everything until their floor was dry, so into our lockup it went. Ten days. What did they wash it with."}
   expected: [{charge_type: storage, quantity: 10, amount: 675}]
 - reference: LF-1097
   cargo: Moon lamps
   gap_hours: 74
-  happened: {event: storage, cause: customer, quantity: 3}
   notes:
     - {source: dispatcher, body: "Customer request: keep the cargo until the new moon. Asked which moon. Checked it into our depot at noon and checked it out at noon three days later."}
   expected: [{charge_type: storage, quantity: 3, amount: 150}]
 - reference: LF-1116
   cargo: Launch pad paint
   gap_hours: 194
-  happened: {event: storage, cause: customer, quantity: 8}
   notes:
     - {source: dispatcher, body: "%{contact} is having the launch pad resurfaced and asked if we could sit on the load for a bit. 'A bit' turned out to be 8 days in our warehouse."}
   expected: [{charge_type: storage, quantity: 8, amount: 525}]
@@ -166,7 +143,6 @@
 - reference: LF-1014
   cargo: Traffic cones
   gap_hours: 7
-  happened: {event: waiting, cause: station, quantity: 6}
   trap: already_billed
   notes:
     - {source: pilot, body: "Six hours waiting for a bay at %{destination}. The traffic controller was on a date. It did not go well, and then neither did the docking."}
@@ -175,7 +151,6 @@
 - reference: LF-1044
   cargo: Doorbells
   gap_hours: 20
-  happened: {event: redelivery, cause: customer}
   trap: already_billed
   notes:
     - {source: pilot, body: "Rang the bell at %{destination} for ages. Nobody in. Came back in the morning and they said their doorbell was broken. I was delivering doorbells."}
@@ -184,7 +159,6 @@
 - reference: LF-1070
   cargo: Houseplants, allegedly
   gap_hours: 1
-  happened: {event: special_handling, cause: customer, cause_debatable: true}
   trap: already_billed
   notes:
     - {source: pilot, body: "One of the houseplants bit me. Had to build it a containment cage out of a shelf, and it wanted feeding on the hour."}
@@ -193,7 +167,6 @@
 - reference: LF-1105
   cargo: Party balloons
   gap_hours: 122
-  happened: {event: storage, cause: customer, quantity: 5}
   trap: already_billed
   notes:
     - {source: dispatcher, body: "%{contact} asked us to hold the balloons until the party. Five days in our depot, then delivered. They have let themselves down a little."}
@@ -204,7 +177,6 @@
 - reference: LF-1031
   cargo: Crossword books
   gap_hours: 2
-  happened: {event: waiting, cause: station, quantity: 1.5}
   trap: under_free_limit
   notes:
     - {source: pilot, body: "Waited an hour and a half for a bay at %{destination}. Finished the crossword. Seven across was 'patience'."}
@@ -212,7 +184,6 @@
 - reference: LF-1057
   cargo: Stopwatches
   gap_hours: 3
-  happened: {event: waiting, cause: station, quantity: 2}
   trap: under_free_limit
   notes:
     - {source: pilot, body: "Dock queue at %{destination} was two hours on the dot. I know because I was carrying the stopwatches."}
@@ -220,7 +191,6 @@
 - reference: LF-1088
   cargo: Pyjamas
   gap_hours: 24
-  happened: {event: storage, cause: customer, quantity: 1}
   trap: under_free_limit
   notes:
     - {source: dispatcher, body: "%{contact} asked us to keep the cargo overnight because everyone had gone to bed. One day in the depot, then delivered."}
@@ -228,7 +198,6 @@
 - reference: LF-1113
   cargo: Calming tea
   gap_hours: 3
-  happened: {event: waiting, cause: station, quantity: 1.83}
   trap: under_free_limit
   notes:
     - {source: pilot, body: "The wait for a bay at %{destination} felt like nine hours. The log says 1 hour 50 minutes. The log has never met that dockmaster."}
@@ -238,7 +207,6 @@
 - reference: LF-1028
   cargo: Maps
   gap_hours: 8
-  happened: {event: waiting, cause: us, quantity: 7}
   trap: own_fault
   notes:
     - {source: pilot, body: "Seven hour wait for a bay, and it was all me. I filed our arrival with the wrong planet and we lost the slot. Yes, I know what I was carrying."}
@@ -246,7 +214,6 @@
 - reference: LF-1060
   cargo: Compasses
   gap_hours: 24
-  happened: {event: redelivery, cause: us}
   trap: own_fault
   notes:
     - {source: dispatcher, body: "%{pilot} took the first delivery to the wrong moon, where nobody had ordered anything. Had to make a second run the next day to the right one."}
@@ -254,7 +221,6 @@
 - reference: LF-1082
   cargo: Artisan cheese
   gap_hours: 1
-  happened: {event: special_handling, cause: us}
   trap: own_fault
   notes:
     - {source: pilot, body: "I left the cargo bay heating on and the cheese became lively. Had to move it into a containment locker and talk to it for a while. My mistake, not the cheese's."}
@@ -262,7 +228,6 @@
 - reference: LF-1107
   cargo: Scanner batteries
   gap_hours: 122
-  happened: {event: waiting, cause: us}
   trap: own_fault
   notes:
     - {source: dispatcher, body: "Our depot scanner broke, so the shipment sat with us for five days before we could release it. %{contact} was not happy and I do not blame them."}

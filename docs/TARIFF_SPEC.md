@@ -52,8 +52,6 @@ Example: 1,600 credits to a destination at 7.5 percent is a tariff of 120, so th
 - **Adding charges by hand:** "Tariff" isn't in the list of charge types, so it can't be added twice.
 - **Uninvoiced deliveries:** the amount on the home page includes the tariff.
 - **Suggested price:** unchanged. It goes by the freight price of past jobs, without tariffs.
-- **Pricing page:** a tariff isn't counted as income, because we only pass it on. A late payment still costs us
-  on the whole invoice, because we have already paid the tariff.
 - **Scores:** the instructions for reviews and booking change, so their current scores will be out of date.
 
 ## Reading an announcement

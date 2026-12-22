@@ -100,8 +100,7 @@ The rate is the same whatever the cargo weighs. Charging by weight as well would
 ## What else it affects
 
 - **Claude:** the booking instructions change in stages 2 and 3, so the booking scores will be out of date.
-- **Reviews and note labels:** no change. They look for charges after delivery, and distance isn't one.
-- **Pricing page:** no change to how it works.
+- **Reviews:** no change. They look for charges after delivery, and distance isn't one.
 - **A fresh setup:** the sample jobs keep their random trip times and prices, so it behaves like the data we have now.
 
 ## Data

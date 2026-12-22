@@ -48,53 +48,6 @@ namespace :claude do
     end
   end
 
-  desc "Label the notes on past jobs that need it. Spends money, so it asks first. LIMIT=10 does only 10."
-  task label: :environment do
-    model = choose_model.call(Rails.configuration.x.claude.label_model)
-    waiting = JobLabel.jobs_to_label
-    jobs = ENV["LIMIT"].present? ? waiting.first(Integer(ENV["LIMIT"])) : waiting
-    abort "Every job with notes is already labeled." if jobs.empty?
-
-    ask_first.call("makes #{jobs.size} calls", model, Scoring::LabelEstimate.new(model).describe(jobs.size))
-
-    done = 0
-    cost = 0
-    errors = []
-    Labelling::LabelJobs.new(model:).call(jobs) do |job, reply|
-      cost += reply.cost_usd.to_f
-      reply.error ? errors << "#{job.reference}: #{reply.error}" : done += 1
-      puts "#{done} of #{jobs.size}" if reply.error.nil? && (done % 50).zero?
-    end
-
-    puts "Labeled #{done} jobs for #{Scoring::Report.dollars(cost)}. #{waiting.size - done} still to do."
-    puts "Failed calls:", errors if errors.any?
-  end
-
-  desc "Score Claude's labels on 135 past jobs. Spends money, so it asks first. MODEL=... tries another model."
-  task score_labels: :environment do
-    model = choose_model.call(Rails.configuration.x.claude.label_model)
-    abort "The history isn't loaded. Run rake history:load first." unless Job.exists?(reference: "LF-0001")
-
-    score = Scoring::RunLabelScore.new(model:)
-    warn_about_notes.call(score.changed_jobs)
-    ask_first.call("makes #{score.size} calls", model, Scoring::LabelEstimate.new(model).describe(score.size))
-
-    run = score.call { |result| print(result["outcome"] == "right" ? "." : "X") }
-    puts "", "", Scoring::LabelReport.new(run), "", "Recent runs", Scoring::LabelReport.history(LabelScoreRun.last(10))
-  end
-
-  desc "List earlier label score runs, or show one in full with RUN=id. Free."
-  task label_scores: :environment do
-    if ENV["RUN"].present?
-      run = LabelScoreRun.find(ENV["RUN"])
-      puts Scoring::LabelReport.new(run), "", "Instructions (version #{run.prompt_version})", "", run.instructions
-    elsif LabelScoreRun.none?
-      puts "No label score runs yet."
-    else
-      puts Scoring::LabelReport.history(LabelScoreRun.all)
-    end
-  end
-
   desc "Score Claude on 12 sample booking requests. Spends money, so it asks first. MODEL=... tries another model."
   task score_bookings: :environment do
     model = choose_model.call(Rails.configuration.x.claude.model)

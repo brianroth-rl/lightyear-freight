@@ -135,11 +135,9 @@ RSpec.describe "Bookings" do
     end
   end
 
-  it "warns about a record weight and a customer who costs us money, but allows both", :aggregate_failures do
-    figures = instance_double(Pricing::Figures, flagged?: true)
-    allow(Pricing::Report).to receive(:new).and_return(instance_double(Pricing::Report, customer: [figures, figures]))
+  it "warns about a record weight, but allows it" do
     submit(mass_tonnes: "401")
     follow_redirect!
-    expect(response.body).to include("heavier than anything we", "The record is 400 metric tons", "costs us more than their price covers")
+    expect(response.body).to include("heavier than anything we", "The record is 400 metric tons")
   end
 end
