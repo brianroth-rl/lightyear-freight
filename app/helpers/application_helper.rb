@@ -95,8 +95,13 @@ module ApplicationHelper
     with_invoice_link(note.body, invoice&.number) { |part| with_credit_symbols(part) }
   end
 
+  # A page's heading, with the same words above it in Aurebesh. The stylesheet draws those, so they are never read out or copied.
+  def page_title(text)
+    tag.h1(text, class: "page-title", data: { aurebesh: text })
+  end
+
   def nav_link(text, path, active:)
-    link_to text, path, class: class_names("menu-active": active), aria: { current: ("page" if active) }
+    link_to text, path, class: class_names("nav-aurebesh", "menu-active": active), aria: { current: ("page" if active) }, data: { aurebesh: text }
   end
 
   def percent(value)

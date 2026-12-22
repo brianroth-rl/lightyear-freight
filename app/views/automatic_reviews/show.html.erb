@@ -1,7 +1,7 @@
 <% content_for :title, "Automatic reviews" %>
 <div>
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-2xl font-semibold">Automatic reviews</h1>
+    <%= page_title "Automatic reviews" %>
     <% on = @setting.enabled_in_database %>
     <span class="badge badge-soft <%= on ? "badge-success" : "badge-ghost" %>"><%= on ? "On" : "Off" %></span>
   </div>
@@ -11,7 +11,7 @@
   </p>
 </div>
 
-<section class="card max-w-2xl border border-base-300 bg-base-100">
+<section class="card console max-w-2xl">
   <div class="card-body">
     <h2 class="card-title">Settings</h2>
     <%= form_with model: @setting, url: automatic_reviews_path, method: :patch, class: "space-y-4" do |form| %>
@@ -37,14 +37,14 @@
 </section>
 
 <% if @auto_reviews.any? %>
-  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+  <div class="console overflow-x-auto">
     <table class="table">
       <thead><tr><th>Job</th><th>Customer</th><th>Due</th><th>Result</th><th class="text-right">Cost</th></tr></thead>
       <tbody>
         <% @auto_reviews.each do |auto_review| %>
           <% job = auto_review.job %>
           <tr class="hover:bg-base-200">
-            <td class="whitespace-nowrap"><%= link_to job.reference, job_path(job), class: "link link-primary link-hover" %></td>
+            <td class="whitespace-nowrap"><%= link_to job.reference, job_path(job), class: "link link-info link-hover" %></td>
             <td><%= link_to job.customer.name, account_path(job.customer), class: "link link-hover" %></td>
             <td class="whitespace-nowrap"><%= stardate(auto_review.due_at) %></td>
             <td><%= link_to_if auto_review.review, auto_review_outcome(auto_review), auto_review.review && review_path(auto_review.review), class: "link link-hover" %></td>
@@ -56,5 +56,5 @@
   </div>
   <%= render "shared/pager", records: @auto_reviews, noun: "automatic review" %>
 <% else %>
-  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">No automatic reviews yet.</p>
+  <div class="console crawl-view"><p class="crawl">No automatic reviews yet.</p></div>
 <% end %>

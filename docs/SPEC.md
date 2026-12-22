@@ -204,9 +204,12 @@ Modelled on lead-ingestion-publication-service.
 - **Versions:** Ruby 4.0.10, Rails 8.1, Sidekiq 8.1 (free edition)
 - **Ports:** app on 3001, MySQL on 3308, bound to this machine only, so both apps can run at once
 - **Config:** `.env` for harmless local defaults; `.env.development`, ignored by Git, for `ANTHROPIC_API_KEY`
-- **Pages:** ERB styled with Tailwind CSS 4 and the daisyUI component library, in a dark theme. No CDN
-  or Node. Only the booking page uses JavaScript: Turbo, from its gem, and one small file. Tailwind comes from the `tailwindcss-rails` gem, and the daisyUI
-  files are kept in this repo. CSS rebuilds inside the `app` container, so there is no extra container.
+- **Pages:** ERB styled with Tailwind CSS 4 and the daisyUI component library, in our own dark Star Wars theme.
+  Aurebesh lettering is only decoration: the same words are always there in English, and screen readers skip it.
+  No CDN or Node. Pages with something live, such as bookings and drafting a note, use Turbo, from its gem, and small
+  scripts of ours. Every page has one that shows the jump to hyperspace while a slow page loads. Tailwind comes from the
+  `tailwindcss-rails` gem, and the daisyUI files and the font are kept in this repo. CSS rebuilds inside the `app`
+  container, so there is no extra container.
 - **Claude:** the official `anthropic` gem, called from small classes in `app/services`:
   one builds the prompt, one makes the call, one checks the answer. The prompt has its own file.
 - **Jobs:** Active Job on Sidekiq. The Claude job does not retry itself; the manager clicks Review again.

@@ -1,6 +1,6 @@
 <%# locals: (booking:) %>
 <% setup = booking.chat_setup || BookingChat::Prompt.setup %>
-<section class="card border border-base-300 bg-base-100">
+<section class="card console">
   <div class="card-body">
     <h2 class="card-title">Behind the scenes</h2>
     <p class="text-sm text-base-content/70">Every message sent to <%= setup["model"] %> and everything it sent back, in order.</p>

@@ -3,14 +3,243 @@
   themes: night --default;
 }
 
-/* A quiet starfield for the navigation bar. */
+/* Aurebesh is only ever decoration. The same words are always there in English. */
+@font-face {
+  font-family: "Aurebesh";
+  src: url("AurebeshAF-Canon.otf") format("opentype");
+  font-display: swap;
+}
+
+@theme {
+  --font-aurebesh: "Aurebesh", sans-serif;
+}
+
+/* Our colors: space black, the yellow of the opening titles, and hologram blue. Yellow is for titles and main buttons,
+   blue for links and maps, and orange and red for problems. */
+@layer base {
+  [data-theme="holonet"] {
+    color-scheme: dark;
+    --color-base-100: oklch(18% 0.022 250);
+    --color-base-200: oklch(12.5% 0.016 255);
+    --color-base-300: oklch(29% 0.038 240);
+    --color-base-content: oklch(90% 0.012 230);
+    --color-primary: oklch(91% 0.185 103);
+    --color-primary-content: oklch(18% 0.04 103);
+    --color-secondary: oklch(76% 0.11 285);
+    --color-secondary-content: oklch(16% 0.03 285);
+    --color-accent: oklch(76% 0.15 345);
+    --color-accent-content: oklch(16% 0.03 345);
+    --color-neutral: oklch(27% 0.03 250);
+    --color-neutral-content: oklch(90% 0.012 230);
+    --color-info: oklch(81% 0.115 215);
+    --color-info-content: oklch(16% 0.03 215);
+    --color-success: oklch(80% 0.15 160);
+    --color-success-content: oklch(16% 0.03 160);
+    --color-warning: oklch(78% 0.15 62);
+    --color-warning-content: oklch(17% 0.03 62);
+    --color-error: oklch(71% 0.18 22);
+    --color-error-content: oklch(15% 0.03 22);
+    --radius-selector: 0.2rem;
+    --radius-field: 0.2rem;
+    --radius-box: 0.3rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+  }
+}
+
+/* A quiet starfield, behind everything. */
 @utility starfield {
   background-image:
-    radial-gradient(1px 1px at 12% 30%, white, transparent),
-    radial-gradient(1px 1px at 27% 70%, white, transparent),
-    radial-gradient(1.5px 1.5px at 41% 22%, white, transparent),
-    radial-gradient(1px 1px at 58% 60%, white, transparent),
-    radial-gradient(1.5px 1.5px at 73% 35%, white, transparent),
-    radial-gradient(1px 1px at 88% 75%, white, transparent);
-  background-size: 260px 64px;
+    radial-gradient(1px 1px at 12% 30%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1px 1px at 27% 72%, rgb(255 255 255 / 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 41% 18%, rgb(190 230 255 / 0.5), transparent),
+    radial-gradient(1px 1px at 58% 56%, rgb(255 255 255 / 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 73% 35%, rgb(255 240 200 / 0.4), transparent),
+    radial-gradient(1px 1px at 90% 84%, rgb(255 255 255 / 0.45), transparent);
+  background-size: 420px 380px;
+}
+
+/* A panel on a ship's console. Two corners are cut off, or rounded in browsers that can't cut them. */
+@utility console {
+  position: relative;
+  border: 1px solid color-mix(in oklab, var(--color-info) 32%, transparent);
+  border-radius: 1.1rem 0.15rem;
+  corner-shape: bevel;
+  background-color: var(--color-base-100);
+  background-image: linear-gradient(160deg, color-mix(in oklab, var(--color-info) 7%, transparent), transparent 40%);
+  box-shadow: 0 0 1.25rem -0.6rem var(--color-info);
+
+  /* The panel's name in its corner. The empty text after the slash keeps screen readers from saying it twice. */
+  &[aria-label]::after {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.7rem;
+    font: 0.6rem/1 var(--font-aurebesh);
+    letter-spacing: 0.12em;
+    color: color-mix(in oklab, var(--color-info) 65%, transparent);
+    pointer-events: none;
+    content: attr(aria-label);
+    content: attr(aria-label) / "";
+  }
+
+  /* A panel that starts with a picture has no room for it. */
+  &:has(> img:first-child)::after {
+    display: none;
+  }
+}
+
+@utility page-title {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+
+  &::before {
+    display: block;
+    margin-bottom: 0.3rem;
+    font: 0.9rem/1 var(--font-aurebesh);
+    letter-spacing: 0.14em;
+    text-transform: none;
+    color: color-mix(in oklab, var(--color-info) 80%, transparent);
+    content: attr(data-aurebesh);
+    content: attr(data-aurebesh) / "";
+  }
+}
+
+/* The menu's links, with the Aurebesh under each one. */
+@utility nav-aurebesh {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+
+  /* Left out on phones, where the menu needs the room. */
+  &::after {
+    display: none;
+    @media (width >= 40rem) {
+      display: block;
+    }
+    font: 0.55rem/1 var(--font-aurebesh);
+    letter-spacing: 0.1em;
+    opacity: 0.65;
+    content: attr(data-aurebesh);
+    content: attr(data-aurebesh) / "";
+  }
+}
+
+/* Empty lists, like the opening titles. The text rises into place once and stays. */
+@utility crawl-view {
+  perspective: 13rem;
+  overflow: hidden;
+  padding: 2.5rem 1rem;
+}
+
+@utility crawl {
+  max-width: 24rem;
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--color-primary);
+  transform: rotateX(38deg);
+  transform-origin: 50% 100%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: crawl 2.2s ease-out;
+  }
+}
+
+@keyframes crawl {
+  from { transform: rotateX(38deg) translateY(7rem); opacity: 0; }
+}
+
+/* The star map glows, and the ships on it pulse. */
+@utility hologram {
+  filter: drop-shadow(0 0 0.35rem color-mix(in oklab, var(--color-info) 55%, transparent));
+}
+
+@utility ship-beacon {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: beacon 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes beacon {
+  50% { opacity: 0.25; }
+}
+
+/* In the utilities layer, because daisyUI's own rules are in it and would win otherwise. */
+@layer utilities {
+  .table :where(thead) th {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-info) 85%, transparent);
+  }
+
+  .btn {
+    border-radius: 0.55rem 0.12rem;
+    corner-shape: bevel;
+  }
+
+  .btn-primary {
+    box-shadow: 0 0 0.9rem -0.35rem var(--color-primary);
+  }
+
+  .menu .menu-active {
+    background-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
+    color: var(--color-primary);
+  }
+
+  /* A small light on every status. */
+  .badge-soft::before {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: currentColor;
+    box-shadow: 0 0 0.4rem currentColor;
+    content: "";
+  }
+}
+
+/* The jump to hyperspace, shown by hyperspace.js while a slow page loads. */
+.hyperspace {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hyperspace {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+    animation: hyperspace-in 0.4s ease-in both;
+  }
+
+  .hyperspace::before {
+    position: absolute;
+    inset: -60%;
+    background: repeating-conic-gradient(from 0deg, transparent 0deg 3.1deg, rgb(190 230 255 / 0.55) 3.3deg 3.45deg, transparent 3.6deg 7deg, rgb(255 255 255 / 0.4) 7.1deg 7.2deg, transparent 7.3deg 11deg);
+    mask-image: radial-gradient(circle, transparent 8%, black 45%);
+    animation: hyperspace-streak 0.9s ease-in infinite;
+    content: "";
+  }
+}
+
+@keyframes hyperspace-in {
+  from { opacity: 0; }
+}
+
+@keyframes hyperspace-streak {
+  from { transform: scale(0.6); opacity: 0.2; }
+  to { transform: scale(1.7); opacity: 1; }
 }

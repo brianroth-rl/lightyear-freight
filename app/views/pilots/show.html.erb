@@ -2,7 +2,7 @@
 <%= render "summary", pilot: @pilot, plan: @plan %>
 
 <%# The tabs lead to #details, so choosing one doesn't go back up to the summary. %>
-<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Plan and jobs">
+<section id="details" class="card console scroll-mt-4" aria-label="Plan and jobs">
   <div class="card-body gap-5">
     <nav class="tabs tabs-border" aria-label="Plan and jobs">
       <% { "plan" => "Plan (#{@plan.stops.size})", "jobs" => "Jobs" }.each do |tab, name| %>

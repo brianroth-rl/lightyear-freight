@@ -1,5 +1,5 @@
 <%# locals: (jobs:, search:, show_customer: true, show_seller: true, show_pilot: true) %>
-<div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+<div class="console overflow-x-auto">
   <table class="table">
     <thead>
       <tr>
@@ -16,7 +16,7 @@
     <tbody>
       <% jobs.each do |job| %>
         <tr class="hover:bg-base-200">
-          <td class="whitespace-nowrap"><%= link_to job.reference, job_path(job), class: "link link-primary link-hover font-medium" %></td>
+          <td class="whitespace-nowrap"><%= link_to job.reference, job_path(job), class: "link link-info link-hover font-medium" %></td>
           <% if show_customer %><td><%= link_to job.customer.name, account_path(job.customer), class: "link link-hover" %></td><% end %>
           <td>
             <%= job.cargo %>

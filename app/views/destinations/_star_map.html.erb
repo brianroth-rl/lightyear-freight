@@ -1,17 +1,38 @@
 <%# Drawn from the saved positions and lanes. The numbers are pixels on the original map. %>
+<% ships = ships_on_map %>
 <div class="overflow-x-auto">
-  <svg viewBox="90 430 1470 1180" class="mx-auto mt-2 w-full min-w-xl max-w-3xl" role="group" aria-label="Star map of every system and lane">
-    <g class="stroke-base-content/40" stroke-width="3">
+  <svg viewBox="90 430 1470 1180" class="hologram mx-auto mt-2 w-full min-w-xl max-w-3xl" role="group" aria-label="Star map of every system and lane">
+    <defs>
+      <pattern id="map-grid" width="105" height="105" patternUnits="userSpaceOnUse" x="90" y="430">
+        <path d="M105 0H0V105" fill="none" class="stroke-info/15" stroke-width="2" />
+      </pattern>
+    </defs>
+    <rect x="90" y="430" width="1470" height="1180" fill="url(#map-grid)" />
+    <g class="stroke-info/50" stroke-width="3">
       <% star_map.lanes.each do |one, other| %>
         <line x1="<%= one.map_x %>" y1="<%= one.map_y %>" x2="<%= other.map_x %>" y2="<%= other.map_y %>" />
       <% end %>
     </g>
     <% star_map.destinations.each do |place| %>
-      <% x, y, anchor = star_map_label(place, 20) %>
+      <% x, y, anchor = star_map_label(place, 24) %>
       <%= link_to destination_path(place), class: "group" do %>
-        <circle cx="<%= place.map_x %>" cy="<%= place.map_y %>" r="9" class="fill-primary" />
-        <text x="<%= x %>" y="<%= y %>" text-anchor="<%= anchor %>" font-size="26" class="fill-base-content group-hover:underline"><%= place.name %></text>
+        <circle cx="<%= place.map_x %>" cy="<%= place.map_y %>" r="17" fill="none" class="stroke-info/40 group-hover:stroke-primary" stroke-width="2" />
+        <circle cx="<%= place.map_x %>" cy="<%= place.map_y %>" r="8" class="fill-info group-hover:fill-primary" />
+        <text x="<%= x %>" y="<%= y %>" text-anchor="<%= anchor %>" font-size="26" class="fill-base-content group-hover:fill-primary group-hover:underline"><%= place.name %></text>
+      <% end %>
+    <% end %>
+    <% ships.each do |job, x, y, heading| %>
+      <% label = "#{job.pilot.name} with #{job.reference}, #{job.origin} to #{job.destination}" %>
+      <%= link_to job_path(job), "aria-label": label, data: { ship: job.reference } do %>
+        <title><%= label %></title>
+        <circle cx="<%= x %>" cy="<%= y %>" r="26" class="ship-beacon fill-primary/25" />
+        <path d="M18 0L-13 12L-6 0L-13 -12Z" transform="translate(<%= x %> <%= y %>) rotate(<%= heading %>)" class="fill-primary" />
       <% end %>
     <% end %>
   </svg>
 </div>
+<% if ships.any? %>
+  <p class="mt-2 text-center text-sm text-base-content/70">
+    <span class="text-primary" aria-hidden="true">➤</span> <%= pluralize(ships.size, "ship") %> in transit. Choose one to see its job.
+  </p>
+<% end %>

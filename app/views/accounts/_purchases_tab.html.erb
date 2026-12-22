@@ -4,5 +4,5 @@
   <%= render "jobs/table", jobs: @jobs, search: @search, show_customer: false %>
   <%= render "shared/pager", records: @jobs, noun: "job" %>
 <% else %>
-  <p class="p-8 text-center text-base-content/70"><%= filtered?(@search) ? "No jobs match these filters." : "No purchases yet." %></p>
+  <div class="crawl-view"><p class="crawl"><%= filtered?(@search) ? "No jobs match these filters." : "No purchases yet." %></p></div>
 <% end %>

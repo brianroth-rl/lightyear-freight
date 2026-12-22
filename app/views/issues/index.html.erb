@@ -1,6 +1,6 @@
 <% content_for :title, "Items requiring attention" %>
 <div class="flex flex-wrap items-center justify-between gap-4">
-  <h1 class="text-2xl font-semibold">Items requiring attention</h1>
+  <%= page_title "Items requiring attention" %>
   <div class="flex items-center gap-4">
     <div class="text-sm text-base-content/70 sm:text-right">
       <p><%= last_rule_run(@last_run) %></p>
@@ -31,7 +31,7 @@
        ["Late deliveries", @open_counts.fetch("late_job", 0)],
        ["Jobs at risk", @open_counts.fetch("at_risk", 0)]
      ].each do |label, value| %>
-    <div class="rounded-box border border-base-300 bg-base-100 p-4">
+    <div class="console p-4">
       <dt class="text-sm text-base-content/70"><%= label %></dt>
       <dd class="mt-1 text-2xl font-semibold tabular-nums"><%= value %></dd>
     </div>
@@ -45,7 +45,7 @@
 </nav>
 
 <% if @issues.any? %>
-  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+  <div class="console overflow-x-auto">
     <table class="table">
       <thead>
         <tr><th>Issue</th><th>Job</th><th>Customer</th><th>Evidence</th><th class="text-right">Amount</th><th><span class="sr-only">Action</span></th></tr>
@@ -66,7 +66,7 @@
   </div>
   <%= render "shared/pager", records: @issues, noun: "issue" %>
 <% else %>
-  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+  <div class="console crawl-view"><p class="crawl">
     <% if @status != "open" %>
       No <%= @status %> issues.
     <% elsif @last_run %>
@@ -74,5 +74,5 @@
     <% else %>
       Run the rules to look for problems.
     <% end %>
-  </p>
+  </p></div>
 <% end %>

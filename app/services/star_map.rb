@@ -52,6 +52,20 @@ class StarMap
     Route.new(stops:, distance: distance.round)
   end
 
+  # Where a ship is on the map once it has flown this share of its route, as [x, y, the way it is heading in degrees].
+  def position(stops, share)
+    places = destinations.index_by(&:name).values_at(*stops)
+    return if places.size < 2 || places.any?(&:nil?)
+
+    legs = places.each_cons(2).map { |one, other| [one, other, Math.hypot(other.map_x - one.map_x, other.map_y - one.map_y)] }
+    left = legs.sum(&:last) * share.clamp(0, 1)
+    one, other, length = legs.find { |leg| (left -= leg.last) <= 0 } || legs.last
+    done = 1 + (left.clamp(-length, 0) / length)
+    across = other.map_x - one.map_x
+    down = other.map_y - one.map_y
+    [(one.map_x + (across * done)).round, (one.map_y + (down * done)).round, (Math.atan2(down, across) * 180 / Math::PI).round]
+  end
+
   # Routes to the closest places, nearest first.
   def nearest(name, count = 5)
     distances(name).except(name).min_by(count, &:last).map { |place, _| route(name, place) }

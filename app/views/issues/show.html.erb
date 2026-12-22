@@ -2,7 +2,7 @@
 <% content_for :title, "Issue on #{job.reference}" %>
 <div>
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-2xl font-semibold">Issue on <%= job.reference %></h1>
+    <%= page_title "Issue on #{job.reference}" %>
     <%= issue_kind_badge(@issue) %>
   </div>
   <p class="mt-1 text-base-content/70">
@@ -10,7 +10,7 @@
   </p>
 </div>
 
-<section class="card border border-base-300 bg-base-100">
+<section class="card console">
   <div class="card-body">
     <h2 class="card-title">What we found</h2>
     <% if @issue.unbilled_charge? %>
@@ -27,14 +27,14 @@
       </p>
     <% end %>
     <p class="flex flex-wrap gap-4">
-      <%= link_to "See the whole job", job_path(job), class: "link link-primary" %>
-      <%= link_to "See invoice #{job.invoice.number}", invoice_path(job.invoice), class: "link link-primary" if job.invoice %>
-      <%= link_to "Change pilot", edit_job_pilot_path(job), class: "link link-primary" if @issue.at_risk? && job.scheduled? %>
+      <%= link_to "See the whole job", job_path(job), class: "link link-info" %>
+      <%= link_to "See invoice #{job.invoice.number}", invoice_path(job.invoice), class: "link link-info" if job.invoice %>
+      <%= link_to "Change pilot", edit_job_pilot_path(job), class: "link link-info" if @issue.at_risk? && job.scheduled? %>
     </p>
   </div>
 </section>
 
-<section class="card border border-base-300 bg-base-100">
+<section class="card console">
   <div class="card-body">
     <h2 class="card-title">Your decision</h2>
     <% if @issue.open? %>

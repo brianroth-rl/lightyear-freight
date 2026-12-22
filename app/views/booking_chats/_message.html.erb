@@ -2,7 +2,7 @@
 <%# The results of lookups aren't shown here, only that Claude looked. They are behind the scenes. %>
 <% if message.typed %>
   <div id="<%= dom_id(message) %>" class="chat chat-end">
-    <div class="chat-bubble chat-bubble-primary whitespace-pre-line break-words"><span class="sr-only">You: </span><%= message.typed %></div>
+    <div class="chat-bubble chat-bubble-info whitespace-pre-line break-words"><span class="sr-only">You: </span><%= message.typed %></div>
   </div>
 <% elsif message.assistant? && message.usable? %>
   <div id="<%= dom_id(message) %>" class="space-y-3">

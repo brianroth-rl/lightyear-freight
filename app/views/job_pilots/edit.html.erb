@@ -1,7 +1,7 @@
 <% content_for :title, "Change pilot: #{@job.reference}" %>
 <div>
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-2xl font-semibold">Change pilot: <%= @job.reference %></h1>
+    <%= page_title "Change pilot: #{@job.reference}" %>
     <%= job_status_badge(@job) %>
   </div>
   <p class="mt-1 text-base-content/70">
@@ -9,7 +9,7 @@
   </p>
 </div>
 
-<section class="card max-w-2xl border border-base-300 bg-base-100">
+<section class="card console max-w-2xl">
   <div class="card-body">
     <p>Now with <%= link_to @job.pilot.name, pilot_path(@job.pilot), class: "link" %>.</p>
     <% choices = PilotChoices.new(Pilot.active.where.not(id: @job.pilot_id), weight: @job.mass_tonnes, in_time: @job.method(:in_time?)) do |pilot|

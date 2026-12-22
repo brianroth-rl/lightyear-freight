@@ -11,7 +11,7 @@
       <% entries.each do |entry| %>
         <li class="relative">
           <% if entry.is_a?(JobEvent) %>
-            <span class="absolute top-1.5 -left-[1.6rem] size-3 rounded-full <%= entry.delayed? ? "bg-warning" : "bg-primary" %>" aria-hidden="true"></span>
+            <span class="absolute top-1.5 -left-[1.6rem] size-3 rounded-full <%= entry.delayed? ? "bg-warning" : "bg-info" %>" aria-hidden="true"></span>
             <p class="font-medium <%= "text-warning" if entry.delayed? %>"><%= entry.description %></p>
             <p class="text-sm text-base-content/70"><%= stardate(entry.occurred_at) %></p>
           <% else %>

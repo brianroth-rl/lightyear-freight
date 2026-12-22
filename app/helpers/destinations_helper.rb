@@ -43,6 +43,16 @@ module DestinationsHelper
     [place.map_x + (left ? -gap : gap), place.map_y + (gap * down), left ? "end" : "start"]
   end
 
+  # Each job being flown, with where its ship is on the map. A late one waits just short of where it's going.
+  def ships_on_map
+    Job.in_transit.includes(:pilot).order(:id).filter_map do |job|
+      route = job.travel_route(star_map) or next
+      share = (Time.current - job.picked_up_at) / (job.travel_hours || route.travel_hours).hours
+      position = star_map.position(route.stops, share.clamp(0.03, 0.97))
+      [job, *position] if position
+    end
+  end
+
   # Shown straight from the Star Wars wiki, like the pilots. We don't keep a copy.
   def destination_picture(place)
     image_tag place.picture_url,

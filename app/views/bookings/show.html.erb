@@ -6,21 +6,21 @@
 <%= turbo_stream_from @booking %>
 
 <div>
-  <h1 class="text-2xl font-semibold">Book a job</h1>
+  <%= page_title "Book a job" %>
   <p class="mt-1 text-base-content/70">
     Tell Claude about it, or fill in the form. Changes are saved as you go, and nothing is scheduled until you book it.
   </p>
 </div>
 
 <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-  <section class="card border border-base-300 bg-base-100">
+  <section class="card console">
     <div class="card-body">
       <h2 class="card-title">Chat with Claude</h2>
       <%= render "booking_chats/chat", booking: @booking %>
     </div>
   </section>
 
-  <section class="card border border-base-300 bg-base-100">
+  <section class="card console">
     <div class="card-body">
       <h2 class="card-title">Booking</h2>
       <%= render "form", booking: @booking %>

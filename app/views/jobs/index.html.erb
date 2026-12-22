@@ -1,7 +1,7 @@
 <% content_for :title, "Jobs" %>
 <div class="flex flex-wrap items-center justify-between gap-4">
   <div class="flex items-center gap-4">
-    <h1 class="text-2xl font-semibold">Jobs</h1>
+    <%= page_title "Jobs" %>
     <%= button_to "Book a job", bookings_path, class: "btn btn-primary btn-sm" %>
   </div>
   <nav class="tabs tabs-box" aria-label="Filter jobs by status">
@@ -22,7 +22,7 @@
   <%= render "table", jobs: @jobs, search: @search %>
   <%= render "shared/pager", records: @jobs, noun: "job" %>
 <% else %>
-  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+  <div class="console crawl-view"><p class="crawl">
     No jobs here. The galaxy is quiet. <%= link_to "Show every job", jobs_path, class: "link" %>
-  </p>
+  </p></div>
 <% end %>

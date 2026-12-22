@@ -1,5 +1,5 @@
 <%# locals: (pilot:, plan:) %>
-<section class="card border border-base-300 bg-base-100" aria-label="Summary">
+<section class="card console" aria-label="Summary">
   <div class="card-body gap-6">
     <div class="flex flex-col gap-5 sm:flex-row">
       <% if pilot.picture_url.present? %>
@@ -14,7 +14,7 @@
       <% end %>
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-3">
-          <h1 class="text-2xl font-semibold"><%= pilot.name %></h1>
+          <%= page_title pilot.name %>
           <%= pilot_status_badge(pilot) %>
         </div>
         <p>Flies <%= pilot.ship_name.match?(/\A[aeiou]/i) ? "an" : "a" %> <strong><%= pilot.ship_name %></strong><%= ", call sign “#{pilot.call_sign}”" if pilot.call_sign %></p>

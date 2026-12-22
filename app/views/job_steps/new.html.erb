@@ -1,7 +1,7 @@
 <% content_for :title, "#{@step.label}: #{@job.reference}" %>
 <div>
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-2xl font-semibold"><%= @step.label %>: <%= @job.reference %></h1>
+    <%= page_title "#{@step.label}: #{@job.reference}" %>
     <%= job_status_badge(@job) %>
   </div>
   <p class="mt-1 text-base-content/70">
@@ -9,7 +9,7 @@
   </p>
 </div>
 
-<section class="card max-w-2xl border border-base-300 bg-base-100">
+<section class="card console max-w-2xl">
   <div class="card-body">
     <%= form_with url: job_steps_path(@job), class: "space-y-4", data: { turbo: true } do %>
       <%= hidden_field_tag :name, @step.name, id: nil %>

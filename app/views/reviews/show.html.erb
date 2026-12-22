@@ -5,13 +5,13 @@
 <% end %>
 
 <div>
-  <h1 class="text-2xl font-semibold">Claude's review of <%= job.reference %></h1>
+  <%= page_title "Claude's review of #{job.reference}" %>
   <p class="mt-1 text-base-content/70">
     <%= job.cargo %>, reviewed <%= stardate(@review.created_at) %> · <%= link_to "Back to the job", job_path(job, tab: "reviews"), class: "link" %>
   </p>
 </div>
 
-<section class="card border border-base-300 bg-base-100">
+<section class="card console">
   <div class="card-body">
     <% if @review.pending? %>
       <div class="flex items-center gap-3" role="status">
@@ -44,7 +44,7 @@
             <p class="mt-2"><%= finding["explanation"] %></p>
             <% issue = @review.issues.find { |candidate| candidate.charge_type == finding["charge_type"] } unless finding["problem"] %>
             <% if issue %>
-              <p class="mt-2"><%= link_to "Go to the issue", issue_path(issue), class: "link link-primary" %></p>
+              <p class="mt-2"><%= link_to "Go to the issue", issue_path(issue), class: "link link-info" %></p>
             <% end %>
           </li>
         <% end %>

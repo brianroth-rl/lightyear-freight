@@ -16,7 +16,7 @@
   <% if reviews.any? %>
     <ul class="space-y-1 text-sm">
       <% reviews.each do |review| %>
-        <li><%= link_to stardate(review.created_at), review_path(review), class: "link link-primary" %>: <%= review_summary(review) %><%= " (automatic)" if review.id == job.auto_review&.review_id %></li>
+        <li><%= link_to stardate(review.created_at), review_path(review), class: "link link-info" %>: <%= review_summary(review) %><%= " (automatic)" if review.id == job.auto_review&.review_id %></li>
       <% end %>
     </ul>
   <% end %>

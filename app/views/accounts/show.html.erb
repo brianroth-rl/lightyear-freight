@@ -1,7 +1,7 @@
 <% content_for :title, @account.name %>
 <%= render "summary", account: @account %>
 
-<section class="card border border-base-300 bg-base-100" aria-label="Account details">
+<section class="card console" aria-label="Account details">
   <div class="card-body gap-5">
     <nav class="tabs tabs-border" aria-label="Account details">
       <% @tabs.each do |tab| %>

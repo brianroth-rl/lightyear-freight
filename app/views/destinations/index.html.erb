@@ -1,9 +1,9 @@
 <% content_for :title, "Star systems" %>
-<h1 class="text-2xl font-semibold">Star systems</h1>
+<%= page_title "Star systems" %>
 
 <%# Closed once the table is being filtered, sorted or paged, so the table isn't pushed down each time. %>
 <% if star_map.destinations.any? %>
-  <%= tag.details id: "star-map", class: "rounded-box border border-base-300 bg-base-100 p-4", open: params.values_at(:q, :page).none? do %>
+  <%= tag.details id: "star-map", class: "console p-4", open: params.values_at(:q, :page).none? do %>
     <summary class="cursor-pointer font-semibold">Star map</summary>
     <%= render "star_map" %>
   <% end %>
@@ -29,7 +29,7 @@
 <% end %>
 
 <% if @destinations.any? %>
-  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+  <div class="console overflow-x-auto">
     <table class="table">
       <thead>
         <tr>
@@ -49,7 +49,7 @@
         <% @destinations.each do |destination| %>
           <% name = destination.name %>
           <tr class="hover:bg-base-200">
-            <td class="whitespace-nowrap"><%= link_to name, destination_path(destination), class: "link link-primary link-hover font-medium" %></td>
+            <td class="whitespace-nowrap"><%= link_to name, destination_path(destination), class: "link link-info link-hover font-medium" %></td>
             <td class="whitespace-nowrap"><%= destination.region %></td>
             <td><%= destination.known_for %></td>
             <% SystemCharge.kinds.each_key do |kind| %>
@@ -66,7 +66,7 @@
   </div>
   <%= render "shared/pager", records: @destinations, noun: "system" %>
 <% else %>
-  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/70">
+  <div class="console crawl-view"><p class="crawl">
     No systems here. <%= link_to "Show every system", destinations_path, class: "link" %>
-  </p>
+  </p></div>
 <% end %>

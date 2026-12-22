@@ -1,5 +1,5 @@
 <%# locals: (destination:) %>
-<section class="card overflow-hidden border border-base-300 bg-base-100" aria-label="Summary">
+<section class="card console overflow-hidden" aria-label="Summary">
   <% if destination.scenery_url.present? %>
     <%= image_tag destination.scenery_url, alt: "Scenery on #{destination.name}", referrerpolicy: "no-referrer", class: "h-44 w-full bg-base-300 object-cover sm:h-64" %>
   <% end %>
@@ -10,7 +10,7 @@
       <% end %>
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-3">
-          <h1 class="text-2xl font-semibold"><%= destination.name %></h1>
+          <%= page_title destination.name %>
           <span class="badge badge-soft badge-info whitespace-nowrap"><%= destination.region %></span>
         </div>
         <% if destination.about %><p class="max-w-prose text-base-content/70"><%= destination.about %></p><% end %>

@@ -1,7 +1,7 @@
 <% content_for :title, @job.reference %>
 <div>
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-2xl font-semibold"><%= @job.reference %></h1>
+    <%= page_title @job.reference %>
     <%= job_status_badge(@job) %>
     <%= late_badge(@job) %>
   </div>
@@ -44,7 +44,7 @@
 
 <%# The tabs lead to #details, so choosing one doesn't go back up to the summary. %>
 <% tab = @tab || "activity" %>
-<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Activity, invoice and reviews">
+<section id="details" class="card console scroll-mt-4" aria-label="Activity, invoice and reviews">
   <div class="card-body gap-5">
     <nav class="tabs tabs-border" aria-label="Activity, invoice and reviews">
       <% job_tabs(@job).each do |name, label| %>

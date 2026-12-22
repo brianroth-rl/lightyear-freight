@@ -2,7 +2,7 @@
 <%= render "summary", destination: @destination %>
 
 <%# The tabs lead to #details, so choosing one doesn't go back up to the pictures. %>
-<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Jobs, nearby systems and system charges">
+<section id="details" class="card console scroll-mt-4" aria-label="Jobs, nearby systems and system charges">
   <div class="card-body gap-5">
     <nav class="tabs tabs-border" aria-label="Jobs, nearby systems and system charges">
       <% DestinationsController::TABS.each do |tab, name| %>
