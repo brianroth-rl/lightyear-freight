@@ -1,14 +1,23 @@
 module PilotsHelper
   # Pilots for a dropdown, with what helps to choose between them.
-  # Such as "Ric Olie: Light freight, flying now, 2 scheduled".
-  def pilot_choices(pilots)
+  # Such as "Ric Olie: Light freight up to 250 metric tons, flying now, 2 scheduled".
+  # Pilots who can't carry the weight can't be chosen, unless they already are.
+  def pilot_choices(pilots, weight: nil, chosen: nil)
     flying = Job.in_transit.group(:pilot_id).count
     scheduled = Job.scheduled.group(:pilot_id).count
     pilots.order(:name).map do |pilot|
       waiting = scheduled[pilot.id]
-      facts = [pilot.licence, flying[pilot.id] ? "flying now" : "not flying", ("#{waiting} scheduled" if waiting)]
-      ["#{pilot.name}: #{facts.compact_blank.join(', ')}", pilot.id]
+      facts = [license_text(pilot), flying[pilot.id] ? "flying now" : "not flying", ("#{waiting} scheduled" if waiting)]
+      too_heavy = weight && !pilot.can_carry?(weight) && pilot.id != chosen
+      ["#{pilot.name}: #{facts.compact_blank.join(', ')}", pilot.id, { disabled: too_heavy.presence }.compact]
     end
+  end
+
+  # Such as "Light freight up to 250 metric tons"
+  def license_text(pilot)
+    return if pilot.licence.nil?
+
+    "#{pilot.licence} #{pilot.weight_limit ? "up to #{pilot.weight_limit} metric tons" : 'of any weight'}"
   end
 
   PILOT_STATUS_BADGES = { "active" => "badge-success", "on_leave" => "badge-info", "grounded" => "badge-error" }.freeze

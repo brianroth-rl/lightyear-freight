@@ -105,6 +105,7 @@ module Seeds
       happening = draft[:disaster] ? disaster(draft[:disaster]) : happening_for(draft, destination)
       pilot = pick(@pilots)
       mass = random.rand(2..plant.fetch("max_mass", ORDINARY_MAX_MASS))
+      pilot = Generator.pilot_for(mass, picked: pilot, pilots: @pilots, number: reference[/\d+/].to_i)
       job = {
         reference:, customer_id: customer.id, pilot_id: pilot.id, origin: customer.home_system, destination:,
         cargo: pick(@cargo), mass_tonnes: mass, status: "delivered",

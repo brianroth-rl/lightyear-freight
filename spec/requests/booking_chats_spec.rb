@@ -45,7 +45,7 @@ RSpec.describe "Booking chats" do
 
     expect(booking).to have_attributes(chat_status: "idle", cargo: "Socks", destination: "Kessel", mass_tonnes: 40, quoted_price: 1_400)
     expect(live.pluck("target")).to include("chat_messages", "chat_live", "chat_cost", "field_cargo", "field_destination", "field_quoted_price")
-    expect(live.pluck("target")).not_to include("field_pilot_id")
+    expect(live.pluck("target")).not_to include("field_customer_id")
 
     expect(booking.messages.in_order.map(&:role)).to eq(%w[user assistant user assistant])
     chat = page.at_css("#chat_messages").text.squish

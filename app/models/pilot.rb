@@ -1,13 +1,26 @@
 class Pilot < ApplicationRecord
   include DeliversJobs
 
+  # Each kind of license => the most it covers, in metric tons. nil means any weight.
+  LICENSES = { "Heavy freight" => nil, "Light freight" => 250, "Secure freight" => 250, "Passenger" => 100 }.freeze
+
   has_many :jobs, dependent: :restrict_with_error
 
   enum :status, { active: 0, on_leave: 1, grounded: 2 }
 
   validates :name, :ship_name, presence: true, uniqueness: true
+  validates :licence, inclusion: { in: LICENSES.keys }, allow_nil: true
 
   scope :flying, -> { where(id: Job.in_transit.select(:pilot_id)) }
+
+  # In metric tons, or nil if there is none.
+  def weight_limit
+    LICENSES[licence]
+  end
+
+  def can_carry?(mass_tonnes)
+    weight_limit.nil? || mass_tonnes <= weight_limit
+  end
 
   # These let the pilots table sort by numbers that aren't columns.
   ransacker(:jobs_count, type: :integer) { Arel.sql("(SELECT COUNT(*) FROM jobs WHERE jobs.pilot_id = pilots.id)") }

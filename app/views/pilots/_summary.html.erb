@@ -40,7 +40,7 @@
       <% [
            ["Species", pilot.species],
            ["Homeworld", pilot.homeworld],
-           ["License", pilot.licence],
+           ["License", license_text(pilot)],
            ["Flight hours", pilot.flight_hours && number_with_delimiter(pilot.flight_hours)],
            ["Comlink", pilot.phone],
            ["Joined", pilot.joined_on&.strftime("%B %Y")]

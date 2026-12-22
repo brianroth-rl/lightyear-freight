@@ -11,9 +11,8 @@ class JobPilotsController < ApplicationController
       RuleChecksJob.perform_later("change")
       redirect_to job_path(@job), notice: "#{@job.pilot.name} will fly this job now."
     when :started then refuse_started
-    else
-      @problem = "Choose a different pilot who is active."
-      render :edit, status: :unprocessable_entity
+    when :too_heavy then refuse("That pilot's license doesn't cover #{@job.mass_tonnes} metric tons.")
+    else refuse("Choose a different pilot who is active.")
     end
   end
 
@@ -22,6 +21,11 @@ class JobPilotsController < ApplicationController
   def set_job
     @job = Job.find_by!(reference: params[:job_id])
     refuse_started unless @job.scheduled?
+  end
+
+  def refuse(problem)
+    @problem = problem
+    render :edit, status: :unprocessable_entity
   end
 
   def refuse_started

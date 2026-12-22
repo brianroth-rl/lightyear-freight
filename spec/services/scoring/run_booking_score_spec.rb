@@ -69,21 +69,6 @@ RSpec.describe Scoring::RunBookingScore do
     expect(Scoring::BookingReport.history([result])).to match(%r{claude-opus-5-5 .* 0/12 .* 13 })
   end
 
-  it "catches a made-up weight limit for a license, but not other talk of licenses", :aggregate_failures do
-    sample = samples.find { |one| one.name == "vague" }
-    booking = build(:booking, **sample.expected.transform_keys(&:to_sym))
-    mark = ->(reply) { Scoring::BookingMarker.new(sample).mark(booking, "#{reply} Where from?")["problems"].pluck("kind") }
-
-    [
-      "He has a heavy freight license, which 35 tons needs.", "50 tons needs a heavy freight license, and he has one.",
-      "He has a light freight license, which covers a load this size."
-    ].each { |reply| expect(mark.call(reply)).to eq(["made_up"]) }
-    [
-      "He has a light freight license and only one job in progress.", "Licenses have no weight limit here.",
-      "12 tons of top hats don't need a secure freight license.", "He has a heavy freight license. The crown jewels need care."
-    ].each { |reply| expect(mark.call(reply)).to be_empty }
-  end
-
   it "never sends the answer key" do
     stub_chats { [] }
     run

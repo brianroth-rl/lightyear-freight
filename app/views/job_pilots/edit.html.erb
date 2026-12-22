@@ -5,21 +5,29 @@
     <%= job_status_badge(@job) %>
   </div>
   <p class="mt-1 text-base-content/70">
-    <%= @job.cargo %>, <%= @job.origin %> → <%= @job.destination %>. Promised <%= stardate(@job.promised_at) %>.
+    <%= @job.cargo %>, <%= pluralize(@job.mass_tonnes, "metric ton") %>, <%= @job.origin %> → <%= @job.destination %>. Promised <%= stardate(@job.promised_at) %>.
   </p>
 </div>
 
 <section class="card max-w-2xl border border-base-300 bg-base-100">
   <div class="card-body">
     <p>Now with <%= link_to @job.pilot.name, pilot_path(@job.pilot), class: "link" %>.</p>
-    <%= form_with url: job_pilot_path(@job), method: :patch, class: "space-y-4" do |form| %>
-      <% if @problem %><div role="alert" class="alert alert-error alert-soft"><%= @problem %></div><% end %>
-      <div>
-        <%= form.label :pilot_id, "New pilot", class: "label mb-1" %>
-        <%= form.select :pilot_id, pilot_choices(Pilot.active.where.not(id: @job.pilot_id)), { include_blank: "Choose a pilot" }, class: "select w-full", required: true %>
-        <p class="mt-1 text-sm text-base-content/70">A pilot who is flying can't pick this job up until they have delivered what they're carrying.</p>
-      </div>
-      <button type="submit" class="btn btn-primary">Change pilot</button>
+    <% choices = pilot_choices(Pilot.active.where.not(id: @job.pilot_id), weight: @job.mass_tonnes).reject { |_, _, options| options[:disabled] } %>
+    <% if @problem %><div role="alert" class="alert alert-error alert-soft"><%= @problem %></div><% end %>
+    <% if choices.any? %>
+      <%= form_with url: job_pilot_path(@job), method: :patch, class: "space-y-4" do |form| %>
+        <div>
+          <%= form.label :pilot_id, "New pilot", class: "label mb-1" %>
+          <%= form.select :pilot_id, choices, { include_blank: "Choose a pilot" }, class: "select w-full appearance-none truncate pr-8", required: true %>
+          <p class="mt-1 text-sm text-base-content/70">
+            Only pilots whose license covers <%= pluralize(@job.mass_tonnes, "metric ton") %> are listed.
+            One who is flying can't pick this job up until they have delivered what they're carrying.
+          </p>
+        </div>
+        <button type="submit" class="btn btn-primary">Change pilot</button>
+      <% end %>
+    <% else %>
+      <p>No other active pilot has a license that covers <%= pluralize(@job.mass_tonnes, "metric ton") %>.</p>
     <% end %>
     <p><%= link_to "Back to the job", job_path(@job), class: "link" %></p>
   </div>

@@ -49,6 +49,11 @@ RSpec.describe Seeds::Generator do
       expect(Job.scheduled.count).to be > 10
     end
 
+    it "gives every load to a pilot whose license covers it", :aggregate_failures do
+      Job.includes(:pilot).find_each { |job| expect(job.pilot.can_carry?(job.mass_tonnes)).to be(true), "#{job.reference}, #{job.pilot.name}" }
+      expect(Job.distinct.count(:pilot_id)).to eq(10)
+    end
+
     it "gives every customer details of their own, from before their first job", :aggregate_failures do
       details = %w[industry about contact_role phone address employees customer_since]
       Customer.includes(:jobs).find_each do |customer|

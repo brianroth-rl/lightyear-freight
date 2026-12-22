@@ -6,7 +6,8 @@ module BookingsHelper
 
   # Adds the fields whose notes have to be shown again when these change.
   def with_dependent_fields(fields)
-    fields.intersect?(PRICE_DEPENDS_ON) ? fields | ["quoted_price"] : fields
+    fields |= ["quoted_price"] if fields.intersect?(PRICE_DEPENDS_ON)
+    fields.include?("mass_tonnes") ? fields | ["pilot_id"] : fields
   end
 
   # Such as ", with 678 credits added for distance"

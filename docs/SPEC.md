@@ -92,6 +92,10 @@ A pilot carries one job at a time, so a job can't be picked up while its pilot h
 time when they were still delivering one. They can have any number scheduled. While a job is scheduled its
 pilot can be changed, which puts a note on the job.
 
+A pilot's license limits what they can be given, in metric tons: any weight for heavy freight, 250 for light and secure
+freight, and 100 for passenger. This is checked when a job is booked and when its pilot is changed. Jobs booked before the
+rule, in December 2026, go ahead as they are.
+
 Steps can't be undone. The invoice is issued the day the step is saved, and is due after the
 customer's payment terms. It covers the quoted price and any additional charges; finding anything else is
 what Review is for.

@@ -22,8 +22,9 @@ module BookingChat
            { search: { type: "string" } }),
       tool("past_jobs", "A customer's latest jobs: cargo, weight, route, price, and whether each was late.",
            { customer_id: { type: "integer" } }),
-      tool("pilots", "Our active pilots, the most available first, with ship, license, how many jobs each has in progress, " \
-                     "and whether they are flying one of them now."),
+      tool("pilots", "Our active pilots, the most available first, with ship, license, the most weight it covers, how many jobs each " \
+                     "has in progress, and whether they are flying one of them now. Once the booking has a weight, pilots who can't take " \
+                     "it are left out."),
       tool("suggest_price", "Our suggested price for a weight, based on past jobs. Distance changes the price, so give the origin and " \
                             "destination if you know both.",
            { weight_metric_tons: { type: "integer" }, origin: { type: "string" }, destination: { type: "string" } },
@@ -106,10 +107,12 @@ module BookingChat
       in_progress = Job.where(status: %i[scheduled in_transit]).group(:pilot_id).count
       flying = Job.in_transit.distinct.pluck(:pilot_id)
       last_due = Job.where.not(status: :cancelled).group(:pilot_id).maximum(:promised_at)
-      available = Pilot.active.sort_by { |pilot| [in_progress.fetch(pilot.id, 0), last_due[pilot.id].to_i, pilot.name] }
+      weight = @booking.mass_tonnes.to_i
+      available = Pilot.active.select { |pilot| pilot.can_carry?(weight) }.sort_by { |pilot| [in_progress.fetch(pilot.id, 0), last_due[pilot.id].to_i, pilot.name] }
       available.map do |pilot|
         {
           id: pilot.id, name: pilot.name, ship: pilot.ship_name, license: pilot.licence,
+          weight_limit_metric_tons: pilot.weight_limit || "none",
           jobs_in_progress: in_progress.fetch(pilot.id, 0), flying_now: flying.include?(pilot.id)
         }
       end

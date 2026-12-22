@@ -47,6 +47,15 @@ module Seeds
       missing.size
     end
 
+    # The pilot who was picked, or another whose license covers the load. The number decides who, instead of chance,
+    # so the rest of the company stays the same.
+    def self.pilot_for(mass, picked:, pilots:, number:)
+      return picked if picked.can_carry?(mass)
+
+      able = pilots.select { |pilot| pilot.can_carry?(mass) }
+      able[number % able.size]
+    end
+
     def initialize(today: Date.current)
       @today = today
       @random = Random.new(RANDOM_SEED)
@@ -84,6 +93,7 @@ module Seeds
       reference = "LF-#{number}"
       scenario = scenarios[reference]
       job = build_job(reference, scenario)
+      job.pilot = self.class.pilot_for(job.mass_tonnes, picked: job.pilot, pilots: @pilots, number:)
 
       if CANCELLED.include?(number)
         schedule(job, pickup_day(position))
@@ -123,9 +133,10 @@ module Seeds
       job.promised_at = at(pickup_on + random.rand(4..7), 18)
     end
 
-    # A pilot carries one job at a time, so each of these goes to somebody who isn't flying yet.
+    # A pilot carries one job at a time, so each of these goes to somebody who isn't flying yet and can take the load.
     def send_off(job, overdue:)
-      job.pilot = pick(@pilots - flying)
+      lighten(job) if least_able(job.mass_tonnes).empty?
+      job.pilot = pick(least_able(job.mass_tonnes))
       flying << job.pilot
       picked_up_at = at(today - random.rand(3..4), random.rand(6..16))
       job.update!(
@@ -134,6 +145,19 @@ module Seeds
         promised_at: at(overdue ? today - 1 : today + random.rand(1..4), 18)
       )
       add_event(job, :picked_up, "Loaded at #{job.origin}", picked_up_at)
+    end
+
+    # The free pilots with the lowest limit that will do, which leaves the others for heavier loads.
+    def least_able(mass)
+      able = (@pilots - flying).select { |pilot| pilot.can_carry?(mass) }
+      able.group_by { |pilot| pilot.weight_limit || Float::INFINITY }.min_by(&:first)&.last.to_a
+    end
+
+    # When everybody who could take the load is flying, makes it as heavy as somebody free can take, at 12 credits a ton less.
+    def lighten(job)
+      lighter = (@pilots - flying).map(&:weight_limit).max
+      job.quoted_price -= (job.mass_tonnes - lighter) * 12 / 50 * 50
+      job.mass_tonnes = lighter
     end
 
     def flying

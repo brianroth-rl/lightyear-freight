@@ -95,7 +95,7 @@ RSpec.describe "Bookings" do
     end
 
     it "saves it and sends back only what it affects", :aggregate_failures do
-      expect(autosave(mass_tonnes: "41")).to eq(%w[booking_errors field_mass_tonnes field_quoted_price])
+      expect(autosave(mass_tonnes: "41")).to eq(%w[booking_errors field_mass_tonnes field_quoted_price field_pilot_id])
       expect(autosave(cargo: "Odd socks")).to eq(%w[booking_errors field_cargo])
       expect(booking.reload).to have_attributes(mass_tonnes: 41, cargo: "Odd socks", hand_set: %w[mass_tonnes cargo])
       autosave(cargo: "")

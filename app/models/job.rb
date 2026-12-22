@@ -59,12 +59,14 @@ class Job < ApplicationRecord
     Job.in_transit.where(pilot_id:).where.not(id:).order(:picked_up_at, :id).to_a
   end
 
-  # Gives a scheduled job to another pilot, with a note saying so. Returns :changed, :invalid or :started.
+  # Gives a scheduled job to another pilot, with a note saying so. Returns :changed, :invalid, :too_heavy or
+  # :started.
   # The lock stops the pilot being changed while the job is being picked up.
   def change_pilot(new_pilot)
     with_lock do
       next :started unless scheduled?
       next :invalid if new_pilot.nil? || !new_pilot.active? || new_pilot == pilot
+      next :too_heavy unless new_pilot.can_carry?(mass_tonnes)
 
       body = "Pilot changed from #{pilot.name} to #{new_pilot.name}"
       update!(pilot: new_pilot)

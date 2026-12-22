@@ -26,6 +26,7 @@ RSpec.describe Seeds::History do
     expect(Job.where.not(id: added).order(:id).map(&:attributes)).to eq(before)
     records = added.includes(:customer, :pilot, :notes, :events, invoice: :lines).to_a
     expect(records).to all(be_valid)
+    expect(records.reject { |job| job.pilot.can_carry?(job.mass_tonnes) }.map(&:reference)).to be_empty
     expect(records.flat_map(&:notes) + records.flat_map(&:events) + records.map(&:invoice) + records.flat_map { |job| job.invoice.lines })
       .to all(be_valid)
     records.each do |job|

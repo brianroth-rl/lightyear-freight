@@ -37,7 +37,7 @@ RSpec.describe "Changing a job's pilot" do
     create(:job, :in_transit, pilot: flying)
     2.times { create(:job, pilot: flying) }
     get edit_job_pilot_path(job)
-    expect(page.css("select[name=pilot_id] option").map(&:text)).to eq(["Choose a pilot", "Panaka: flying now, 2 scheduled", "Ric Olie: Light freight, not flying"])
+    expect(page.css("select[name=pilot_id] option").map(&:text)).to eq(["Choose a pilot", "Panaka: flying now, 2 scheduled", "Ric Olie: Light freight up to 250 metric tons, not flying"])
   end
 
   it "changes the pilot and leaves a note that Claude doesn't read", :aggregate_failures do
@@ -57,6 +57,21 @@ RSpec.describe "Changing a job's pilot" do
     end
     expect(job.reload.pilot).to eq(busy)
     expect(job.notes).to be_empty
+  end
+
+  it "offers only pilots whose license covers the load", :aggregate_failures do
+    job.update!(mass_tonnes: 251)
+    get edit_job_pilot_path(job)
+    expect(page.at_css("select[name=pilot_id]")).to be_nil
+    expect(response.body).to include("No other active pilot has a license that covers 251 metric tons.")
+    patch job_pilot_path(job), params: { pilot_id: free.id }
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(page.at_css("[role=alert]").text).to include("license doesn't cover 251 metric tons")
+    expect(job.reload.pilot).to eq(busy)
+
+    create(:pilot, name: "Borvo", licence: "Heavy freight")
+    get edit_job_pilot_path(job)
+    expect(page.css("select[name=pilot_id] option").map(&:text)).to eq(["Choose a pilot", "Borvo: Heavy freight of any weight, not flying"])
   end
 
   it "leaves a job alone once it has been picked up", :aggregate_failures do

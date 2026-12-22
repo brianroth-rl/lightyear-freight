@@ -29,6 +29,8 @@ class Booking < ApplicationRecord
   validate :goes_somewhere
   # Time passes and pilots go on leave, so these are checked again when the job is booked.
   validate :promised_in_the_future, if: -> { promised_at && (promised_at_changed? || validation_context == :book) }
+  # Only when booking, so the weight and the pilot can be changed in either order. Until then the form warns.
+  validate :pilot_can_carry_it, on: :book
   validate :pilot_is_active, if: -> { pilot && (pilot_id_changed? || validation_context == :book) }
 
   validates :customer, :pilot, :cargo, :mass_tonnes, :origin, :destination, :promised_at, :quoted_price, presence: true, on: :book
@@ -93,6 +95,10 @@ class Booking < ApplicationRecord
     earliest.present? && promised_at.present? && promised_at < earliest
   end
 
+  def too_heavy_for_pilot?
+    pilot.present? && mass_tonnes.present? && !pilot.can_carry?(mass_tonnes)
+  end
+
   # The rate the destination charges today, or nil.
   def tariff_rate
     Tariff.rate_for(destination) if destination
@@ -126,6 +132,12 @@ class Booking < ApplicationRecord
 
   def promised_in_the_future
     errors.add(:promised_at, "has to be in the future") unless promised_at.future?
+  end
+
+  def pilot_can_carry_it
+    return unless too_heavy_for_pilot?
+
+    errors.add(:pilot, "can't carry #{mass_tonnes} metric tons. #{pilot.name}'s license covers up to #{pilot.weight_limit}")
   end
 
   def pilot_is_active
