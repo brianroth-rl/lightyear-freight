@@ -174,7 +174,7 @@ class Job < ApplicationRecord
   def tariff_line
     return unless tariff_amount.to_i.positive?
 
-    InvoiceLine.new(charge_type: :tariff, description: "Tariff, #{destination}, #{Tariff.format_rate(tariff_rate)}", amount: tariff_amount)
+    InvoiceLine.new(charge_type: :tariff, description: "Tariff, #{destination}, #{SystemCharge.tariff_text(tariff_rate)}", amount: tariff_amount)
   end
 
   def delivered_after_pickup

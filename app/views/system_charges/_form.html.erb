@@ -1,0 +1,27 @@
+<%# locals: (destination:, charge:) %>
+<%= form_with model: [destination, charge], class: "space-y-4" do |form| %>
+  <% if charge.errors.any? %>
+    <div role="alert" class="alert alert-error alert-soft"><%= charge.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <% unless charge.persisted? %>
+    <div>
+      <%= form.label :kind, "Charge", class: "label mb-1" %>
+      <%= form.select :kind, { "Tariff, per metric ton delivered here" => "tariff", "Docking fee, for each delivery here" => "docking_fee",
+                               "Transit fee, for each job passing through" => "transit_fee" }, {}, class: "select w-full" %>
+    </div>
+  <% end %>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= form.label :amount, "Amount, in credits#{" per metric ton" if charge.persisted? && charge.tariff?}", class: "label mb-1" %>
+      <%= form.number_field :amount, min: 0, max: SystemCharge::MOST_FOR_FEES, step: 0.01, value: (charge.persisted? && charge.errors.none? ? SystemCharge.plain(charge.amount) : charge.amount_before_type_cast),
+                                     class: "input w-full", required: true %>
+      <p class="mt-1 text-sm text-base-content/70">Fees are in whole credits. Use 0 to end a charge.</p>
+    </div>
+    <div>
+      <%= form.label :starts_on, "Start date", class: "label mb-1" %>
+      <%= form.date_field :starts_on, min: Date.current, class: "input w-full", required: true %>
+      <p class="mt-1 text-sm text-base-content/70">You can change the amount until the day it starts.</p>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary"><%= charge.persisted? ? "Save" : "Add charge" %></button>
+<% end %>

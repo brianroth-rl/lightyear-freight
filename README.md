@@ -93,7 +93,7 @@ from before those existed, run `docker compose exec app rake db:migrate destinat
 docker compose exec -e CONFIRM=replace app rake company:replace
 ```
 
-This deletes every customer, job, invoice, booking and review. It keeps pilots, star systems, lanes, tariffs, sellers and
+This deletes every customer, job, invoice, booking and review. It keeps pilots, star systems, lanes, system charges, sellers and
 the automatic review settings.
 
 ## Good to know

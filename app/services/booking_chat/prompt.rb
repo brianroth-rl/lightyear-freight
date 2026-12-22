@@ -39,8 +39,8 @@ module BookingChat
       amount = booking.tariff_amount
       change = booking.tariff_change
       {
-        rate_percent: rate.to_f, tariff_credits: amount, price_with_tariff_credits: amount && (booking.quoted_price + amount),
-        changes_before_promised_time: change && { rate_percent: change.rate.to_f, starts_on: change.starts_on.iso8601 }
+        credits_per_metric_ton: rate.to_f, tariff_credits: amount, price_with_tariff_credits: amount && booking.quoted_price && (booking.quoted_price + amount),
+        changes_before_promised_time: change && { credits_per_metric_ton: change.amount.to_f, starts_on: change.starts_on.iso8601 }
       }.compact
     end
 

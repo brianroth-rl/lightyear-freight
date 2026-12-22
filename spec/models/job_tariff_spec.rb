@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "A job's tariff" do
-  let(:job) { create(:job, :delivered, destination: "Kessel", quoted_price: 1_600, tariff_rate: 7.5, tariff_amount: 120) }
+  let(:job) { create(:job, :delivered, destination: "Kessel", quoted_price: 1_600, mass_tonnes: 40, tariff_rate: 3, tariff_amount: 120) }
 
   it "goes on the invoice after the freight, before other charges, and is in the total", :aggregate_failures do
     create(:job_charge, job:, amount: 50)
@@ -9,7 +9,7 @@ RSpec.describe "A job's tariff" do
     lines = invoice.lines.sort_by(&:id)
 
     expect(lines.first(2).map { |line| [line.charge_type, line.description, line.amount] }).to eq(
-      [["freight", "Freight, Vega to Kessel", 1_600], ["tariff", "Tariff, Kessel, 7.5%", 120]]
+      [["freight", "Freight, Vega to Kessel", 1_600], ["tariff", "Tariff, Kessel, 3 credits per metric ton", 120]]
     )
     expect(lines.map(&:charge_type)).to eq(%w[freight tariff bribe])
     expect(invoice.total).to eq(1_770)
@@ -21,9 +21,9 @@ RSpec.describe "A job's tariff" do
   end
 
   it "rounds to the nearest credit, with halves up", :aggregate_failures do
-    expect(Tariff.amount(1_000, 0.05)).to eq(1)
-    expect(Tariff.amount(1_000, 0.04)).to eq(0)
-    expect(Tariff.amount(333, 7.5)).to eq(25)
+    expect(SystemCharge.tariff_for(1, 0.5)).to eq(1)
+    expect(SystemCharge.tariff_for(1, 0.49)).to eq(0)
+    expect(SystemCharge.tariff_for(33, 7.25)).to eq(239)
   end
 
   it "can't be added to an invoice by hand", :aggregate_failures do
@@ -46,7 +46,7 @@ RSpec.describe "A job's tariff" do
     in_progress = create(:job, :in_transit, destination: "Kessel", tariff_rate: 7.5, tariff_amount: 120)
     prompt = UnbilledCharges::Prompt.new(in_progress)
 
-    expect(prompt.job_details).to include('"charge_type": "tariff"', '"description": "Tariff, Kessel, 7.5%"')
+    expect(prompt.job_details).to include('"charge_type": "tariff"', '"description": "Tariff, Kessel, 7.5 credits per metric ton"')
     expect(prompt.instructions).to include("never report a tariff")
     expect(FeeSchedule::CHARGE_TYPES).not_to include("tariff")
   end

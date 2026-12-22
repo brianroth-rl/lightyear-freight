@@ -27,8 +27,8 @@ RSpec.describe "Destinations" do
     create(:job, origin: "Naboo", destination: "Kessel", status: :cancelled)
     found
 
-    expect(row("Kessel")).to eq(["Kessel", "Outer Rim", "Spice mining", "None", "6", "2", "1,205", "66.7%"])
-    expect(row("Naboo")).to eq(["Naboo", "Mid Rim", "Plasma and art", "None", "0", "0", "0", "None yet"])
+    expect(row("Kessel")).to eq(["Kessel", "Outer Rim", "Spice mining", "None", "None", "None", "6", "2", "1,205", "66.7%"])
+    expect(row("Naboo")).to eq(["Naboo", "Mid Rim", "Plasma and art", "None", "None", "None", "0", "0", "0", "None yet"])
   end
 
   it "opens a place with a hyphen in its name, and lets it be booked before any job has been there", :aggregate_failures do
@@ -51,11 +51,11 @@ RSpec.describe "Destinations" do
     expect(found(q: { name_or_known_for_cont: "spice" })).to eq(["Kessel"])
     expect(found(q: { region_eq: "Mid Rim" })).to eq(["Naboo", "Ord Mantell"])
     expect(found(q: { in_progress: "1" })).to eq(["Ord Mantell"])
-    create(:tariff, destination: naboo, rate: 0)
-    create(:tariff, destination: kessel, rate: 3, starts_on: Date.tomorrow)
-    create(:tariff, destination: mantell, rate: 7.25)
-    expect(found(q: { with_tariff: "1" })).to eq(["Ord Mantell"])
-    expect(row("Ord Mantell")).to include("7.25%")
+    create(:system_charge, destination: naboo, amount: 0)
+    create(:system_charge, destination: kessel, amount: 3, starts_on: Date.tomorrow)
+    create(:system_charge, destination: mantell, amount: 7.25)
+    expect(found(q: { with_charges: "1" })).to eq(["Ord Mantell"])
+    expect(row("Ord Mantell")).to include("7.25 credits")
     expect(found(q: { in_progress: "1" })).to eq(["Ord Mantell"])
     expect(response.body).to include(">Clear<")
     expect(found(q: { in_progress: "1", region_eq: "Outer Rim" })).to be_empty
@@ -73,16 +73,20 @@ RSpec.describe "Destinations" do
     2.times { create(:job, :in_transit, destination: "Naboo") }
     create(:job, destination: "Ord Mantell", status: :cancelled)
 
-    create(:tariff, destination: kessel, rate: 10)
-    create(:tariff, destination: mantell, rate: 9.5)
+    create(:system_charge, destination: kessel, amount: 10)
+    create(:system_charge, destination: mantell, amount: 9.5)
+    create(:system_charge, destination: kessel, kind: :docking_fee, amount: 80)
+    create(:system_charge, destination: naboo, kind: :docking_fee, amount: 90)
+    create(:system_charge, destination: mantell, kind: :transit_fee, amount: 20)
+    create(:system_charge, destination: naboo, kind: :transit_fee, amount: 30)
 
-    { name: %w[Kessel Naboo Ord], tariff: %w[Naboo Ord Kessel], region: %w[Kessel Ord Naboo], known_for: %w[Naboo Ord Kessel], jobs_count: %w[Naboo Ord Kessel],
+    { name: %w[Kessel Naboo Ord], tariff: %w[Naboo Ord Kessel], docking_fee: %w[Ord Kessel Naboo], transit_fee: %w[Kessel Ord Naboo], region: %w[Kessel Ord Naboo], known_for: %w[Naboo Ord Kessel], jobs_count: %w[Naboo Ord Kessel],
       in_progress_count: %w[Ord Kessel Naboo], tons_delivered: %w[Ord Kessel Naboo], on_time: %w[Kessel Ord Naboo] }.each do |column, order|
       expect(found(q: { s: "#{column} asc" }).map { |name| name.split.first }).to eq(order), column.to_s
       expect(found(q: { s: "#{column} desc" }).map { |name| name.split.first }).to eq(order.reverse), column.to_s
     end
     sorts = Nokogiri::HTML(response.body).css("thead a").map { |link| link["href"][/s%5D=(\w+)/, 1] }
-    expect(sorts).to eq(%w[name region known_for tariff jobs_count in_progress_count tons_delivered on_time])
+    expect(sorts).to eq(%w[name region known_for tariff docking_fee transit_fee jobs_count in_progress_count tons_delivered on_time])
   end
 
   it "shows 10 to a page, and ignores nonsense in the address", :aggregate_failures do
@@ -162,13 +166,13 @@ RSpec.describe "Destinations" do
     end
 
     it "has a tab for each section, and starts with the jobs", :aggregate_failures do
-      { nil => "Jobs", "nonsense" => "Jobs", "nearest" => "Nearby systems", "tariff" => "Tariff" }.each do |tab, name|
+      { nil => "Jobs", "nonsense" => "Jobs", "nearest" => "Nearby systems", "charges" => "System charges" }.each do |tab, name|
         get destination_path(mantell, tab:)
         details = Nokogiri::HTML(response.body).at_css("#details")
-        expect(details.css("nav a").map(&:text)).to eq(["Jobs", "Nearby systems", "Tariff"])
+        expect(details.css("nav a").map(&:text)).to eq(["Jobs", "Nearby systems", "System charges"])
         expect(details.css("nav a[aria-current=page]").map(&:text)).to eq([name])
-        expect([details.text.include?("No jobs yet."), details.text.include?("No lanes lead here yet."), details.text.include?("No tariff here.")])
-          .to eq(["Jobs", "Nearby systems", "Tariff"].map { |each| each == name })
+        expect([details.text.include?("No jobs yet."), details.text.include?("No lanes lead here yet."), details.text.include?("No charges here.")])
+          .to eq(["Jobs", "Nearby systems", "System charges"].map { |each| each == name })
       end
       expect(Nokogiri::HTML(response.body).css("#details nav a").pluck("href")).to include("/destinations/ord-mantell?tab=nearest#details")
     end

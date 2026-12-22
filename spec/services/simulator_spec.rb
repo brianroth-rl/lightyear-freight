@@ -108,12 +108,12 @@ RSpec.describe Simulator do
       before = Job.maximum(:id)
       away = Pilot.first
       away.update!(status: :on_leave)
-      Destination.find_each { |place| place.tariffs.create!(rate: 10, starts_on: start.to_date) }
+      Destination.find_each { |place| place.system_charges.create!(kind: :tariff, amount: 2.5, starts_on: start.to_date) }
       travel_to(start + 1.month)
       simulation.run
       booked = Job.where("id > ?", before)
       expect(booked.where(pilot: away)).to be_empty
-      expect(booked.map { |job| job.tariff_amount - (job.quoted_price * 0.1).round }).to all(eq(0))
+      expect(booked.map { |job| job.tariff_amount - (job.mass_tonnes * 2.5).round }).to all(eq(0))
       ends = Job.in_progress.where.not(pilot: away).group_by(&:pilot_id).transform_values { |jobs| jobs.map { |job| (job.picked_up_at || job.planned_pickup_at) + job.travel_hours.hours }.max }
       expect(ends.size).to eq(Pilot.active.count)
       expect(ends.values).to all(be > 2.weeks.from_now)

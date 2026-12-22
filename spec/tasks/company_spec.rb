@@ -10,7 +10,7 @@ RSpec.describe "rake company:replace" do
     create(:booking, origin: "Naboo", destination: "Kessel")
   end
   let!(:job) { create(:job, reference: "LF-1012", customer: create(:customer, name: "Meteor Muffins")) }
-  let!(:tariff) { create(:tariff) }
+  let!(:charge) { create(:system_charge) }
 
   def run_task(confirm: nil)
     allow(ENV).to receive(:[]).and_call_original
@@ -39,7 +39,7 @@ RSpec.describe "rake company:replace" do
     expect([Booking.count, Review.count]).to eq([0, 0])
     expect(pilot.reload.phone).to eq("555-9999")
     expect(seller.reload).to have_attributes(contact_name: "Mine")
-    expect([tariff.reload.rate, AutoReviewSetting.all.map(&:attributes)]).to eq([tariff.rate, settings])
+    expect([charge.reload.amount, AutoReviewSetting.all.map(&:attributes)]).to eq([charge.amount, settings])
     expect(Issue.open.count).to be_positive
     expect(PaymentReminder.count).to eq(Invoice.overdue.count)
   end

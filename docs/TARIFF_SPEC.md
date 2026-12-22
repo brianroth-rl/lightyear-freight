@@ -1,6 +1,7 @@
 # Tariffs: spec
 
-Status: **approved by Brian on 2026-12-20**. Stages 1 and 2 are built. Stage 3 is shelved: Brian decided on 2026-12-20 not to build it for now. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-20**. Stages 1 and 2 are built. Stage 3 is shelved: Brian decided on 2026-12-20 not to build it for now. Tariffs became one of three
+[system charges](SYSTEM_CHARGES_SPEC.md) on 2026-12-22, in credits per metric ton. This is kept as a record of what was agreed before.
 
 ## Purpose
 

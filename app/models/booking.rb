@@ -133,7 +133,7 @@ class Booking < ApplicationRecord
       spot.save_following
       job = Job.create!(
         reference: Job.next_reference, customer:, seller:, pilot:, cargo:, quantity:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
-        tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate),
+        tariff_rate: rate, tariff_amount: rate && SystemCharge.tariff_for(mass_tonnes, rate),
         distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours,
         planned_pickup_at: spot.pickup_at, pilot_assigned_at: Time.current, distance_price: way && SuggestedPrice.distance_part(way.distance)
       )
@@ -170,20 +170,20 @@ class Booking < ApplicationRecord
     pilot.present? && mass_tonnes.present? && !pilot.can_carry?(mass_tonnes)
   end
 
-  # The rate the destination charges today, or nil.
+  # What the destination charges for each metric ton today, or nil.
   def tariff_rate
-    Tariff.rate_for(destination) if destination
+    SystemCharge.amount_for(destination, :tariff) if destination
   end
 
   def tariff_amount
     rate = tariff_rate
-    Tariff.amount(quoted_price, rate) if rate && quoted_price
+    SystemCharge.tariff_for(mass_tonnes, rate) if rate && mass_tonnes
   end
 
   # A different rate coming in after today but before the promised time. The job won't pay it.
   def tariff_change
-    change = Tariff.change_before(destination, promised_at) if destination && promised_at
-    change if change && (change.rate.positive? ? change.rate : nil) != tariff_rate
+    change = SystemCharge.change_before(destination, :tariff, promised_at) if destination && promised_at
+    change if change && (change.amount.positive? ? change.amount : nil) != tariff_rate
   end
 
   # What the form tells the manager about the tariff, to compare when they book.

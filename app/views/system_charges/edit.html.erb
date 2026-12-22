@@ -1,0 +1,9 @@
+<% title = @charge.persisted? ? "Change a #{@charge.kind.humanize(capitalize: false)}" : "Add a system charge" %>
+<% content_for :title, title %>
+<div>
+  <h1 class="text-2xl font-semibold"><%= title %></h1>
+  <p class="mt-1 text-base-content/70"><%= link_to "Back to #{@destination.name}", destination_path(@destination, tab: "charges", anchor: "details"), class: "link" %></p>
+</div>
+<section class="card max-w-2xl border border-base-300 bg-base-100">
+  <div class="card-body"><%= render "form", destination: @destination, charge: @charge %></div>
+</section>

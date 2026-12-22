@@ -21,7 +21,7 @@
           <li><%= nav_link "Jobs", jobs_path, active: controller_name.in?(%w[jobs bookings booking_chats job_steps notes reviews]) %></li>
           <li><%= nav_link "Accounts", accounts_path, active: controller_name.in?(%w[accounts invoices invoice_lines payment_reminders]) %></li>
           <li><%= nav_link "Pilots", pilots_path, active: controller_name == "pilots" %></li>
-          <li><%= nav_link "Star systems", destinations_path, active: controller_name.in?(%w[destinations tariffs]) %></li>
+          <li><%= nav_link "Star systems", destinations_path, active: controller_name.in?(%w[destinations system_charges]) %></li>
           <li><%= link_to "Sidekiq", "/sidekiq" %></li>
         </ul>
       </nav>

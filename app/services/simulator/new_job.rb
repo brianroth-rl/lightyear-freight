@@ -102,8 +102,8 @@ class Simulator
     end
 
     def tariff(order, at)
-      rate = Tariff.rate_for(order[:destination], on: at.to_date)
-      { tariff_rate: rate, tariff_amount: rate && Tariff.amount(order[:quoted_price], rate) }
+      rate = SystemCharge.amount_for(order[:destination], :tariff, on: at.to_date)
+      { tariff_rate: rate, tariff_amount: rate && SystemCharge.tariff_for(order[:mass_tonnes], rate) }
     end
   end
 end

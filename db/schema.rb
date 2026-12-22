@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000013) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000014) do
   create_table "accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -337,13 +337,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000013) do
     t.integer "new_jobs", default: 0, null: false
   end
 
-  create_table "tariffs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "system_charges", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "destination_id", null: false
-    t.decimal "rate", precision: 5, scale: 2, null: false
+    t.decimal "amount", precision: 8, scale: 2, null: false
     t.date "starts_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["destination_id", "starts_on"], name: "index_tariffs_on_destination_id_and_starts_on", unique: true
+    t.integer "kind", default: 0, null: false
+    t.index ["destination_id", "kind", "starts_on"], name: "index_system_charges_on_destination_id_and_kind_and_starts_on", unique: true
   end
 
   add_foreign_key "auto_reviews", "jobs"
@@ -368,5 +369,5 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000013) do
   add_foreign_key "notes", "jobs"
   add_foreign_key "payment_reminders", "invoices"
   add_foreign_key "reviews", "jobs"
-  add_foreign_key "tariffs", "destinations"
+  add_foreign_key "system_charges", "destinations"
 end

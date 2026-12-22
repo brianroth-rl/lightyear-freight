@@ -10,7 +10,7 @@ Rails.application.routes.draw do
   resources :accounts, only: %i[index show]
   resources :pilots, only: %i[index show]
   resources :destinations, only: %i[index show] do
-    resources :tariffs, only: %i[create edit update destroy]
+    resources :system_charges, only: %i[create edit update destroy]
   end
   resources :bookings, only: %i[create show update destroy] do
     resource :chat, only: %i[show create update], controller: "booking_chats"

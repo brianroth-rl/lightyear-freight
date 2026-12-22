@@ -2,9 +2,9 @@
 <%= render "summary", destination: @destination %>
 
 <%# The tabs lead to #details, so choosing one doesn't go back up to the pictures. %>
-<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Jobs, nearby systems and tariff">
+<section id="details" class="card scroll-mt-4 border border-base-300 bg-base-100" aria-label="Jobs, nearby systems and system charges">
   <div class="card-body gap-5">
-    <nav class="tabs tabs-border" aria-label="Jobs, nearby systems and tariff">
+    <nav class="tabs tabs-border" aria-label="Jobs, nearby systems and system charges">
       <% DestinationsController::TABS.each do |tab, name| %>
         <%= link_to name, destination_path(@destination, tab:, anchor: "details"), class: class_names("tab", "tab-active": @tab == tab),
                                                                                     aria: { current: ("page" if @tab == tab) } %>

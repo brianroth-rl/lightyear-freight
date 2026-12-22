@@ -54,7 +54,7 @@ class BookingsController < ApplicationController
     case @booking.book(seen_tariff: params.fetch(:seen_tariff, "none"))
     when :tariff_changed
       rate = @booking.tariff_rate
-      now = rate ? "is now #{Tariff.format_rate(rate)}" : "has ended"
+      now = rate ? "is now #{SystemCharge.tariff_text(rate)}" : "has ended"
       @booking.errors.add(:base, "The tariff to #{@booking.destination} #{now}. Check the total, then book the job")
       render :show, status: :unprocessable_entity
     when :booked then redirect_to job_path(@booking.job), notice: "Job #{@booking.job.reference} booked."

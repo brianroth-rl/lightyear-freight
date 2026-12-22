@@ -34,7 +34,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Item | Something an account sells: its name and what one weighs, in kilograms |
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
 | Destination | A system we deliver to: name, region, and details such as terrain, main port, and pictures and facts from Wookieepedia. Jobs match it by name |
-| Tariff | What a destination charges on deliveries: a rate and the day it starts. See [TARIFF_SPEC.md](TARIFF_SPEC.md) |
+| SystemCharge | What a star system charges: a tariff, a docking fee or a transit fee, with its amount and the day it starts. See [SYSTEM_CHARGES_SPEC.md](SYSTEM_CHARGES_SPEC.md) |
 | Job | Customer, seller, pilot, origin, destination, cargo, mass, quoted price, tariff rate and amount fixed at booking, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
@@ -70,7 +70,7 @@ Nothing is billable if Lightyear Freight or its pilot caused the problem.
 1. **Home:** open issues: jobs at risk first, then the largest amount; issues with no amount follow, oldest first
 2. **Accounts:** list, and a page with a summary panel above tabs for the items it sells, its purchases (the jobs it pays for) and its invoices
 3. **Pilots:** list, and a page with a summary panel above the pilot's jobs
-4. **Star systems** (destinations in the code): list, and a page with a summary panel, and tabs for the jobs delivering there, nearby systems and the tariff rates
+4. **Star systems** (destinations in the code): list, and a page with a summary panel, and tabs for the jobs delivering there, nearby systems and the system charges
 5. **Jobs:** list with a **Book a job** button and any unfinished bookings, and a page with the timeline, notes, invoice and a **Review** button. Until delivery, the
    invoice section shows what will be billed so far. The forms for notes and charges stay closed until needed
 6. **Invoice:** charges, dates and who it is billed to; every mention of an invoice links here.

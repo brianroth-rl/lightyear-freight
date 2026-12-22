@@ -29,9 +29,10 @@ FactoryBot.define do
     due_at { Time.current }
   end
 
-  factory :tariff do
+  factory :system_charge do
     destination
-    rate { 5 }
+    kind { :tariff }
+    amount { 5 }
     starts_on { Date.current }
   end
 

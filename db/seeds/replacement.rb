@@ -2,7 +2,7 @@ require_relative "generator"
 
 module Seeds
   # Swaps the accounts, jobs and everything about them for a fresh history. It keeps the pilots, star systems, lanes,
-  # tariffs, sellers and their items, and the automatic review settings. All or nothing: a failure changes nothing.
+  # system charges, sellers and their items, and the automatic review settings. All or nothing: a failure changes nothing.
   class Replacement
     # In an order that never leaves a record pointing at one that has gone.
     REPLACED = [

@@ -23,8 +23,8 @@
     <span>Jobs in progress only</span>
   </label>
   <label class="flex h-10 items-center gap-2">
-    <%= f.check_box :with_tariff, { class: "checkbox checkbox-sm", checked: @search.with_tariff.present?, include_hidden: false }, "1" %>
-    <span>With a tariff only</span>
+    <%= f.check_box :with_charges, { class: "checkbox checkbox-sm", checked: @search.with_charges.present?, include_hidden: false }, "1" %>
+    <span>With charges only</span>
   </label>
 <% end %>
 
@@ -36,7 +36,9 @@
           <%= sortable_heading @search, "System", :name %>
           <%= sortable_heading @search, "Region", :region %>
           <%= sortable_heading @search, "Known for", :known_for %>
-          <%= sortable_heading @search, "Tariff", :tariff, class: "text-right" %>
+          <%= sortable_heading @search, "Tariff per ton", :tariff, class: "text-right" %>
+          <%= sortable_heading @search, "Docking fee", :docking_fee, class: "text-right" %>
+          <%= sortable_heading @search, "Transit fee", :transit_fee, class: "text-right" %>
           <%= sortable_heading @search, "Jobs", :jobs_count, class: "text-right" %>
           <%= sortable_heading @search, "In progress", :in_progress_count, class: "text-right" %>
           <%= sortable_heading @search, "Metric tons delivered", :tons_delivered, class: "text-right" %>
@@ -50,7 +52,9 @@
             <td class="whitespace-nowrap"><%= link_to name, destination_path(destination), class: "link link-primary link-hover font-medium" %></td>
             <td class="whitespace-nowrap"><%= destination.region %></td>
             <td><%= destination.known_for %></td>
-            <td class="text-right tabular-nums"><%= current_tariff(destination) %></td>
+            <% SystemCharge.kinds.each_key do |kind| %>
+              <td class="text-right tabular-nums"><%= current_charge(destination, kind) %></td>
+            <% end %>
             <td class="text-right tabular-nums"><%= @job_counts.fetch(name, 0) %></td>
             <td class="text-right tabular-nums"><%= @in_progress_counts.fetch(name, 0) %></td>
             <td class="text-right tabular-nums"><%= number_with_delimiter(@tons_delivered.fetch(name, 0)) %></td>

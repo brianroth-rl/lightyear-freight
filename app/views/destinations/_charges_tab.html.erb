@@ -1,0 +1,38 @@
+<%# locals: (destination:) %>
+<% rows = charge_history(destination) %>
+<div id="system-charges" class="space-y-4">
+  <%= render layout: "shared/section_with_form", locals: { title: "What #{destination.name} charges", button: "Add charge", id: "add-charge", open: false } do %>
+    <%= render "system_charges/form", destination:, charge: SystemCharge.new %>
+  <% end %>
+  <% if rows.any? %>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Charge</th><th>Amount</th><th>From</th><th>Until</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          <% rows.each do |charge, ends_on, state| %>
+            <tr class="<%= "text-base-content/70" if state == "Past" %>">
+              <td class="whitespace-nowrap font-medium"><%= charge.kind.humanize %></td>
+              <td class="tabular-nums"><%= charge_amount(charge) %></td>
+              <td class="whitespace-nowrap"><%= short_date(charge.starts_on) %></td>
+              <td class="whitespace-nowrap"><%= ends_on ? short_date(ends_on) : "Further notice" %></td>
+              <td><span class="badge badge-soft <%= { "Current" => "badge-success", "Coming" => "badge-info", "Past" => "badge-ghost" }[state] %>"><%= state %></span></td>
+              <td>
+                <% unless charge.locked? %>
+                  <div class="flex justify-end gap-2">
+                    <%= link_to "Change", edit_destination_system_charge_path(destination, charge), class: "btn btn-sm" %>
+                    <%= button_to "Delete", destination_system_charge_path(destination, charge), method: :delete, class: "btn btn-ghost btn-sm" %>
+                  </div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-base-content/70">No charges here.</p>
+  <% end %>
+  <p class="text-sm text-base-content/70">
+    The tariff on the day a job is booked is fixed on that job and added to its invoice. Docking and transit fees are only listed here for now.
+  </p>
+</div>

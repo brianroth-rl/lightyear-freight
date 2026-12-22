@@ -29,7 +29,7 @@
            ["Delivered on time", (share = destination.on_time_percent) ? "#{share}%" : "None yet"],
            ["Metric tons delivered", number_with_delimiter(destination.jobs.delivered.sum(:mass_tonnes))],
            ["Billed", credits(destination.amount_billed)],
-           ["Tariff", current_tariff(destination)]
+           ["Tariff per metric ton", current_charge(destination, :tariff)]
          ].each do |label, value| %>
         <div>
           <dt class="text-sm text-base-content/70"><%= label %></dt>
