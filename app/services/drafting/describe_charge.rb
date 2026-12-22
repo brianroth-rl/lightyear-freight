@@ -8,10 +8,12 @@ module Drafting
       @model = model
     end
 
-    def call
+    # With a LiveBox, the text is shown there while Claude writes it.
+    def call(box: nil)
       raise ClaudeCall::Failed, "Choose the type of charge first." if FeeSchedule::CHARGE_TYPES.exclude?(@line.charge_type)
 
-      result = ClaudeCall.new(ChargePrompt.new(@line, @invoice), model: @model, answer: DescriptionAnswer).call
+      on_text = ->(json) { box.show(LiveBox.read(json, :description)) } if box
+      result = ClaudeCall.new(ChargePrompt.new(@line, @invoice), model: @model, answer: DescriptionAnswer).call(on_text:)
       description = result.answer.description.squish
       raise ClaudeCall::Failed, "Claude sent back an empty description. Try again." if description.blank?
 

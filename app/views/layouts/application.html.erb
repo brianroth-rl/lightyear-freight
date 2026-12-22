@@ -9,7 +9,7 @@
     <%= stylesheet_link_tag "tailwind" %>
     <%= yield :head %>
   </head>
-  <%# Turbo is loaded only on live pages, and there it handles only what asks for it. %>
+  <%# Turbo is loaded only on pages with something live, and there it handles only what asks for it. %>
   <body class="min-h-screen bg-base-200" data-turbo="false">
     <header class="starfield border-b border-base-300 bg-base-300">
       <nav class="navbar mx-auto max-w-6xl px-4" aria-label="Main">

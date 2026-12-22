@@ -1,7 +1,7 @@
-# For forms with a note in them: the "Draft with Claude" button fills in the note and shows the form
-# again. Nothing is saved until the manager saves it.
+# For forms with a note in them, and a "Draft with Claude" button that fills it in.
 module NoteDrafting
   extend ActiveSupport::Concern
+  include LiveDrafting
 
   private
 
@@ -10,10 +10,6 @@ module NoteDrafting
   end
 
   def draft_note(note, page:, step: nil)
-    @draft = Drafting::DraftNote.new(note, step:).call
-    render page
-  rescue ClaudeCall::Failed => e
-    @draft_error = e.message
-    render page, status: :unprocessable_entity
+    show_draft(page:, fields: "notes/draft", box: "notes/live_body") { |box| Drafting::DraftNote.new(note, step:).call(box:) }
   end
 end

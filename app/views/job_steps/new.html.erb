@@ -11,7 +11,7 @@
 
 <section class="card max-w-2xl border border-base-300 bg-base-100">
   <div class="card-body">
-    <%= form_with url: job_steps_path(@job), class: "space-y-4" do %>
+    <%= form_with url: job_steps_path(@job), class: "space-y-4", data: { turbo: true } do %>
       <%= hidden_field_tag :name, @step.name, id: nil %>
       <% if @step.errors.any? %>
         <div role="alert" class="alert alert-error alert-soft"><%= @step.errors.full_messages.to_sentence %></div>

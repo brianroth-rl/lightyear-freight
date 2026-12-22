@@ -1,16 +1,20 @@
 <%# locals: (form:, body_required: true) %>
-<%= render "shared/draft_status" %>
-<div class="grid gap-4 sm:grid-cols-2">
-  <div>
-    <%= form.label :source, "From", class: "label mb-1" %>
-    <%= form.select :source, Note.written_sources.map { |source| [source.humanize, source] }, {}, class: "select w-full" %>
+<%# A finished draft replaces all of these. %>
+<% draft_token = SecureRandom.hex %>
+<div id="draft_fields" class="space-y-4">
+  <%= render "shared/draft_status", draft_token: %>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= form.label :source, "From", class: "label mb-1" %>
+      <%= form.select :source, Note.written_sources.map { |source| [source.humanize, source] }, {}, class: "select w-full" %>
+    </div>
+    <div>
+      <%= form.label :author_name, "Written by", class: "label mb-1" %>
+      <%= form.text_field :author_name, class: "input w-full", required: body_required %>
+    </div>
   </div>
   <div>
-    <%= form.label :author_name, "Written by", class: "label mb-1" %>
-    <%= form.text_field :author_name, class: "input w-full", required: body_required %>
+    <%= form.label :body, body_required ? "What happened?" : "What happened? (optional)", class: "label mb-1" %>
+    <div id="draft_<%= draft_token %>" data-draft-box><%= form.text_area :body, rows: 4, maxlength: 5000, class: "textarea w-full", required: body_required %></div>
   </div>
-</div>
-<div>
-  <%= form.label :body, body_required ? "What happened?" : "What happened? (optional)", class: "label mb-1" %>
-  <%= form.text_area :body, rows: 4, maxlength: 5000, class: "textarea w-full", required: body_required %>
 </div>

@@ -1,0 +1,5 @@
+<%= turbo_stream.replace "draft_fields" do %>
+  <%= fields :note, model: @note || @step.note do |form| %>
+    <%= render partial: "notes/fields", formats: :html, locals: { form:, body_required: @step.nil? || @step.note_required } %>
+  <% end %>
+<% end %>

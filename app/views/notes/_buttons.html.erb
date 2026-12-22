@@ -1,8 +1,8 @@
 <%# locals: (save:) %>
 <%# Saving comes first, because pressing Enter in a field clicks the first button. %>
 <div class="flex flex-wrap items-center gap-3">
-  <button type="submit" class="btn btn-primary"><%= save %></button>
-  <button type="submit" name="draft" value="1" formnovalidate class="btn btn-outline">Draft with Claude</button>
+  <button type="submit" class="btn btn-primary" data-turbo="false"><%= save %></button>
+  <button type="submit" name="draft" value="1" formnovalidate class="btn btn-outline" data-turbo-submits-with="Claude is writing…">Draft with Claude</button>
 </div>
 <p class="text-sm text-base-content/70">
   Claude writes the note for you to check. Type what happened first, such as “ion storm, six hours”, and it will use that.

@@ -1,0 +1,20 @@
+<%# locals: (form:) %>
+<%# A finished suggestion replaces all of these. %>
+<% draft_token = SecureRandom.hex %>
+<div id="draft_fields" class="space-y-4">
+  <%= render "shared/draft_status", draft_token: %>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= form.label :charge_type, "Type", class: "label mb-1" %>
+      <%= form.select :charge_type, FeeSchedule::CHARGE_TYPES.map { |type| [type.humanize, type] }, {}, class: "select w-full" %>
+    </div>
+    <div>
+      <%= form.label :amount, "Amount, in credits", class: "label mb-1" %>
+      <%= form.number_field :amount, min: 1, max: 1_000_000, step: 1, class: "input w-full", required: true %>
+    </div>
+  </div>
+  <div>
+    <%= form.label :description, "Description (optional)", class: "label mb-1" %>
+    <div id="draft_<%= draft_token %>" data-draft-box><%= form.text_field :description, maxlength: 255, class: "input w-full", placeholder: "Docking wait, 9 hours" %></div>
+  </div>
+</div>

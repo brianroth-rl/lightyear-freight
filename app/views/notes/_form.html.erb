@@ -1,5 +1,5 @@
 <%# locals: (job:, note:) %>
-<%= form_with model: [job, note], url: job_notes_path(job, anchor: "add-note"), class: "space-y-4" do |form| %>
+<%= form_with model: [job, note], url: job_notes_path(job, anchor: "add-note"), class: "space-y-4", data: { turbo: true } do |form| %>
   <% if note.errors.any? %>
     <div role="alert" class="alert alert-error alert-soft"><%= note.errors.full_messages.to_sentence %></div>
   <% end %>

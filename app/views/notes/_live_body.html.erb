@@ -1,0 +1,3 @@
+<%# locals: (text:) %>
+<%# Takes the place of the note's text box while Claude is writing in it. %>
+<textarea rows="4" class="textarea w-full" readonly aria-label="Claude's draft so far"><%= "\n#{text}" %></textarea>

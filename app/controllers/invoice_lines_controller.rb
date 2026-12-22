@@ -1,4 +1,6 @@
 class InvoiceLinesController < ApplicationController
+  include LiveDrafting
+
   before_action :set_invoice_and_line
 
   def create
@@ -27,14 +29,12 @@ class InvoiceLinesController < ApplicationController
     redirect_to invoice_path(@invoice), alert: "This invoice is paid, so charges can't be added."
   end
 
-  # Fills in the description and shows the form again. Nothing is saved.
+  # Fills in the description. Nothing is saved.
   def suggest_description
     return refuse_paid if @invoice.paid?
 
-    @draft = Drafting::DescribeCharge.new(@line, @invoice).call
-    render "invoices/show"
-  rescue ClaudeCall::Failed => e
-    @draft_error = e.message
-    render "invoices/show", status: :unprocessable_entity
+    show_draft(page: "invoices/show", fields: "draft", box: "invoices/live_description") do |box|
+      Drafting::DescribeCharge.new(@line, @invoice).call(box:)
+    end
   end
 end

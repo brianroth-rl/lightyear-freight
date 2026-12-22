@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "draft_fields" do %>
+  <%= fields :invoice_line, model: @line do |form| %><%= render partial: "invoices/charge_fields", formats: :html, locals: { form: } %><% end %>
+<% end %>

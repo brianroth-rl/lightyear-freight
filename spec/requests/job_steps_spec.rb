@@ -88,6 +88,13 @@ RSpec.describe "Job steps" do
       expect(job.reload).to be_scheduled
     end
 
+    it "replaces only the note's fields when there is JavaScript", :aggregate_failures do
+      stub_claude_stream([{ type: "text", text: { note: "Loaded." }.to_json }])
+      post job_steps_path(job), params: { name: "pick_up", step: { occurred_at: 1.hour.ago }, note: { source: "pilot", body: "" }, draft: "1", draft_token: "c" * 32 }, as: :turbo_stream
+      expect(response.body).to include('target="draft_fields"', "Loaded.", 'name="note[body]"')
+      expect(response.body).not_to include("occurred_at")
+    end
+
     it "says what went wrong and keeps what was typed", :aggregate_failures do
       stub_claude_error(500, "Overloaded")
       submit("cancel", note: { source: "dispatcher", body: "Changed their mind" }, draft: "1")

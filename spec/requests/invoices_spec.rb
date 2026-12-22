@@ -149,6 +149,12 @@ RSpec.describe "Invoices" do
         expect(response.body).to include('value="Storage at your request, 5 days"', "Claude wrote this draft for $0.0140", '<option selected="selected" value="storage">')
       end
 
+      it "replaces only the fields when there is JavaScript", :aggregate_failures do
+        stub_claude_stream([{ type: "text", text: { description: "Storage, 5 days" }.to_json }])
+        post invoice_lines_path(invoice), params: { draft: "1", draft_token: "b" * 32, invoice_line: { charge_type: "storage", description: "", amount: "75" } }, as: :turbo_stream
+        expect(response.body).to include('target="draft_fields"', 'value="Storage, 5 days"', 'value="75"', "Claude wrote this draft")
+      end
+
       it "explains a problem and keeps what was typed", :aggregate_failures do
         stub_claude_error(500, "Overloaded")
         post invoice_lines_path(invoice), params: { draft: "1", invoice_line: { charge_type: "storage", description: "Cold store", amount: "75" } }

@@ -35,9 +35,10 @@ class ClaudeCall
   end
 
   # Yields the raw response as soon as it arrives, so it is kept even if the answer is unusable.
-  def call
+  # `on_text` is given the answer so far, as unfinished JSON, each time more of it arrives.
+  def call(on_text: nil)
     explain_errors do
-      message = claude_client.messages.create(**request)
+      message = on_text ? stream(on_text) : claude_client.messages.create(**request)
       result = build_result(message)
       yield result if block_given?
       check_finished(message)
@@ -46,6 +47,12 @@ class ClaudeCall
   end
 
   private
+
+  def stream(on_text)
+    stream = claude_client.messages.stream(**request)
+    stream.each { |event| on_text.call(event.snapshot) if event.type == :text }
+    stream.accumulated_message
+  end
 
   def build_result(message)
     usage = message.usage

@@ -1,8 +1,22 @@
-<%# What happened when the manager asked Claude for a draft, if they just did. %>
+<%# locals: (draft_token:) %>
+<%# What the "Draft with Claude" and "Suggest description" buttons need, and what happened after the last click. %>
+<% content_for :head do %>
+  <%= javascript_include_tag "turbo.min", type: "module" %>
+  <%= javascript_include_tag "draft", type: "module" %>
+<% end %>
+<%= turbo_stream_from(*Drafting::LiveBox.stream_name(draft_token)) %>
+<%= hidden_field_tag :draft_token, draft_token, id: nil %>
+<%# draft.js shows one of these. %>
+<div role="status">
+  <p data-draft-writing hidden>
+    <span class="loading loading-dots loading-sm mr-2 align-middle"></span>Claude is reading the job. The text appears below as it's written.
+  </p>
+</div>
+<p data-draft-lost hidden role="alert" class="alert alert-error alert-soft">The connection was lost before the draft was finished. Your text is unchanged.</p>
 <% if @draft_error %>
-  <div role="alert" class="alert alert-error alert-soft"><%= @draft_error %></div>
+  <div role="alert" data-draft-result class="alert alert-error alert-soft"><%= @draft_error %></div>
 <% elsif @draft %>
-  <div role="status" class="alert alert-info alert-soft">
+  <div role="status" data-draft-result class="alert alert-info alert-soft">
     Claude wrote this draft<%= " for #{number_to_currency(@draft.cost_usd, precision: 4)}" if @draft.cost_usd %>. Check it before you save it.
   </div>
 <% end %>
