@@ -57,7 +57,7 @@ These are invented, so Claude can only know them because we tell it.
 |---|---|
 | Docking wait | First 2 hours free, then 150 credits per hour, rounded up to a full hour |
 | Redelivery | 400 credits when the recipient is absent or refuses a correct delivery |
-| Special handling | 250 credits when cargo needs unplanned containment, feeding or calming |
+| Special handling | 250 credits when cargo needs unplanned containment, cooling or making safe |
 | Storage | 75 credits per day after the first day, when the customer asks us to hold cargo |
 | Bribe | What we paid someone to let the job go ahead, billed at cost |
 | Docking fee | What a station or port charged us for using a dock, billed at cost |

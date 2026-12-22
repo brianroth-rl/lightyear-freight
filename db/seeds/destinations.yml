@@ -1,5 +1,5 @@
 # The systems we deliver to. The places are from Star Wars. The remarks in `about` are written for this app.
-# Every system in systems.yml and every destination in history.yml has to be here.
+# Every account's home system has to be here.
 # The facts and pictures come from Wookieepedia. A fact is left out when it gives none. Where it gives several, for
 # different times, one was chosen. The pictures belong to their owners, so they are for personal use only.
 # map_x and map_y are the center of each planet on the star map, in pixels from its top left corner. The map is 2000 wide.

@@ -1,361 +1,486 @@
-# customer_for_months is counted back from the day you seed, like every other date.
-- name: "Martian Ice Cream Exporters"
-  industry: Food and drink
-  about: "Makes ice cream in 14 flavors, nine of them red. Everything ships frozen."
-  contact_name: "Ashley Ferry"
-  contact_role: Export Manager
-  phone: 555-0101
-  address: "Cold Store 3, Frostbite Wharf"
-  employees: 86
-  customer_for_months: 91
-- name: "Gravity Returns Ltd"
-  industry: Logistics and storage
-  about: "Handles returns for online shops. Whatever goes up comes back through its warehouse."
-  contact_name: "Ms. Kalyn Senger"
-  contact_role: Returns Coordinator
-  phone: 555-0102
-  address: "Unit 9, Downward Way"
-  employees: 41
-  customer_for_months: 48
-- name: "The Beige Emporium"
-  industry: Home and garden
-  about: "Sells paint, rugs and curtains in 212 shades of beige. Takes color matching very seriously."
-  contact_name: "Amb. Sergio Cummings"
-  contact_role: Head Buyer
-  phone: 555-0103
-  address: "14 Neutral Parade"
-  employees: 23
-  customer_for_months: 132
-- name: "Nebula Noodle Company"
-  industry: Food and drink
-  about: "Supplies dried noodles and broth to restaurants on forty stations."
-  contact_name: "Holley Price"
-  contact_role: Supply Chain Lead
-  phone: 555-0104
-  address: "The Noodle Works, 2 Broth Street"
-  employees: 160
-  customer_for_months: 77
-- name: "Second-Hand Satellites"
-  industry: Technology
-  about: "Buys, repairs and resells retired satellites. Every one comes with a 90-day warranty."
-  contact_name: "Elton Gerhold"
-  contact_role: Owner
-  phone: 555-0105
-  address: "Yard 6, Low Orbit Lane"
-  employees: 12
-  customer_for_months: 39
-- name: "Cosmic Cheese Cooperative"
-  industry: Food and drink
-  about: "A cooperative of 22 dairies that share a maturing cellar and a delivery budget."
-  contact_name: "Melinda Smith"
-  contact_role: Dispatch Manager
-  phone: 555-0106
-  address: "Cellar 1, Rind Road"
-  employees: 54
-  customer_for_months: 118
-- name: "Perfectly Normal Plants"
-  industry: Home and garden
-  about: "Grows houseplants for offices. Every plant is perfectly normal, and the label says so."
-  contact_name: "Rodolfo Armstrong"
-  contact_role: Greenhouse Manager
-  phone: 555-0107
-  address: "Greenhouse 7, Fern Terrace"
-  employees: 19
-  customer_for_months: 33
-- name: "Zero-G Furniture Outlet"
-  industry: Home and garden
-  about: "Discount furniture for homes without gravity. Straps are included."
-  contact_name: "Florentino Towne DC"
-  contact_role: Warehouse Manager
-  phone: 555-0108
-  address: "Hangar 12, Floating Mile"
-  employees: 72
-  customer_for_months: 64
-- name: "Quantum Socks (Pairs Not Guaranteed)"
-  industry: Clothing and beauty
-  about: "Sells socks by subscription. Customers learn the color when they open the box."
-  contact_name: "Glory Crist"
-  contact_role: Operations Manager
-  phone: 555-0109
-  address: "Suite 4b, Uncertainty House"
-  employees: 28
-  customer_for_months: 45
-- name: "Orbital Hat Society"
-  industry: Clothing and beauty
-  about: "A members' club that designs, makes and trades formal hats."
-  contact_name: "Felica Murazik"
-  contact_role: Secretary
-  phone: 555-0110
-  address: "The Brim, 1 Crown Circle"
-  employees: 9
-  customer_for_months: 142
-- name: "Big Bang Fireworks"
-  industry: Arts and entertainment
-  about: "Plans and supplies firework displays. Holds a class 1 hazardous goods license."
-  contact_name: "Alden Halvorson"
-  contact_role: Safety Officer
-  phone: 555-0111
-  address: "Bunker 2, Quiet Fields"
-  employees: 47
-  customer_for_months: 83
-- name: "Slow Light Lamps"
-  industry: Home and garden
-  about: "Designs lamps that take a moment to come on. Popular with people who hate mornings."
-  contact_name: "Bud Hartmann"
-  contact_role: Co-founder
-  phone: 555-0112
-  address: "8 Dimmer Row"
-  employees: 15
-  customer_for_months: 52
-- name: "Intergalactic Jam Consortium"
-  industry: Food and drink
-  about: "Speaks for 60 jam makers and buys their freight, fruit and jars together."
-  contact_name: "Yu Rodriguez"
-  contact_role: Logistics Director
-  phone: 555-0113
-  address: "Preserve House, Berry Dock"
-  employees: 118
-  customer_for_months: 104
-- name: "Black Hole Storage Solutions"
-  industry: Logistics and storage
-  about: "Self-storage with a great deal of room. Putting things in is the easy part."
-  contact_name: "Miss Robin Thiel"
+# The accounts that only buy, one in each star system, and what they buy. Names, and what most of them are known for, come
+# from Wookieepedia, the Star Wars wiki. Three have no wiki_url, because they are made up. So are all the contacts, addresses,
+# terms and purchases. Logos are shown straight from the wiki, for personal use only.
+#
+# `orders` is how often it buys compared with the others. `buys` starts with what it buys most.
+# account_for_months counts back from the day you seed, like every other date.
+- name: "Lanai Caretakers"
+  home_system: Ahch-To
+  industry: Local communities
+  about: "Look after the ancient stone huts on Temple Island, and tidy up after visitors who claim to be on a retreat."
+  contact_name: "Mother Ollis"
+  contact_role: Head of Stores
+  phone: 555-0201
+  address: "Landing Rock, Temple Island"
+  payment_terms_days: 30
+  account_for_months: 31
+  wiki_url: "https://starwars.fandom.com/wiki/Lanai"
+  orders: 1
+  buys:
+    - "57-D delivery speeders"
+    - "125-Zr repulsor units"
+    - "Hush-98 comlinks"
+    - "Q4-E quadnoculars"
+- name: "Alderaan Guard"
+  home_system: Alderaan
+  industry: Security and police
+  about: "Protects the House of Organa, the planet's royal family. Asks for everything in white."
+  contact_name: "Sera Brandt"
+  contact_role: Quartermaster
+  phone: 555-0202
+  address: "Palace Armory, Aldera"
+  payment_terms_days: 30
+  account_for_months: 52
+  wiki_url: "https://starwars.fandom.com/wiki/Alderaan_Guard"
+  orders: 3
+  buys:
+    - "DL-44 heavy blaster pistols"
+    - "X-30 precision blaster pistols"
+    - "Electrostaffs"
+    - "Hush-98 comlinks"
+- name: "Chaleydonia City Watch"
+  home_system: Christophsis
+  industry: Security and police
+  about: "Patrols the crystal streets of the capital. Nobody can sneak up on them, and they can't sneak up on anybody."
+  contact_name: "Dov Hallick"
+  contact_role: Watch Captain
+  phone: 555-0203
+  address: "Watch House 1, Crystal Avenue"
+  payment_terms_days: 30
+  account_for_months: 34
+  orders: 2
+  buys:
+    - "VT-33d blaster pistols"
+    - "ACH-14 combat helmets"
+    - "GU-series police droids"
+- name: "Corellian Security Force"
+  home_system: Corellia
+  industry: Security and police
+  about: "The Corellian system's police, usually called CorSec, known for clever officers and a high success rate."
+  contact_name: "Mara Tennick"
+  contact_role: Procurement Officer
+  phone: 555-0204
+  address: "CorSec Stores, Coronet City"
+  payment_terms_days: 30
+  account_for_months: 61
+  wiki_url: "https://starwars.fandom.com/wiki/Corellian_Security_Force"
+  orders: 4
+  buys:
+    - "DL-44 heavy blaster pistols"
+    - "E-11 blaster rifles"
+    - "Buirk'alor-class speeders"
+    - "C-PH patrol speeder bikes"
+- name: "Coruscant Security Force"
+  home_system: Coruscant
+  industry: Security and police
+  about: "Keeps order in a city that covers the whole planet. Every request needs four signatures."
+  contact_name: "Edrin Vole"
+  contact_role: Supply Division Head
+  phone: 555-0205
+  address: "Central Depot, Level 1313 Annex"
+  payment_terms_days: 45
+  account_for_months: 66
+  logo_url: https://static.wikia.nocookie.net/starwars/images/d/d9/TanDivoInsignia-SenateMurders.svg/revision/latest/scale-to-width-down/240
+  wiki_url: "https://starwars.fandom.com/wiki/Coruscant_Security_Force"
+  orders: 5
+  buys:
+    - "GU-series police droids"
+    - "C-PH patrol speeder bikes"
+    - "Force pikes"
+    - "KX-series security droids"
+    - "X-30 precision blaster pistols"
+- name: "Swamp Survey Expedition"
+  home_system: Dagobah
+  industry: Research
+  about: "Maps a swamp that keeps moving. Most of what it orders is to replace what sank."
+  contact_name: "Wen Astley"
+  contact_role: Expedition Leader
+  phone: 555-0206
+  address: "Camp 7, formerly Camp 6"
+  payment_terms_days: 14
+  account_for_months: 27
+  orders: 1
+  buys:
+    - "57-D delivery speeders"
+    - "125-Zr repulsor units"
+    - "Q4-E quadnoculars"
+    - "6-2Aug2 hunting rifles"
+- name: "Nightbrothers"
+  home_system: Dathomir
+  industry: Local communities
+  about: "Zabrak warriors from the far side of the planet. They train hard and break a lot of staffs."
+  contact_name: "Karresh"
+  contact_role: Village Armorer
+  phone: 555-0207
+  address: "The Village, Far Side"
+  payment_terms_days: 14
+  account_for_months: 38
+  logo_url: https://static.wikia.nocookie.net/starwars/images/6/69/Nightbrothers_symbol_-_JFO.svg/revision/latest/scale-to-width-down/240
+  wiki_url: "https://starwars.fandom.com/wiki/Nightbrothers"
+  orders: 2
+  buys:
+    - "Electrostaffs"
+    - "Adventurer slugthrower rifles"
+    - "6-2Aug2 hunting rifles"
+    - "Balutar-class swoops"
+- name: "Bright Tree Village"
+  home_system: Endor
+  industry: Local communities
+  about: "A tribe of Ewoks who live high in the trees. Deliveries are lowered from the ship by rope."
+  contact_name: "Tippet"
+  contact_role: Keeper of the Storehouse
+  phone: 555-0208
+  address: "Third Platform, Bright Tree"
+  payment_terms_days: 30
+  account_for_months: 29
+  wiki_url: "https://starwars.fandom.com/wiki/Bright_Tree_Village"
+  orders: 1
+  buys:
+    - "ACH-14 combat helmets"
+    - "74-Z speeder bikes"
+    - "6-2Aug2 hunting rifles"
+- name: "Sith Eternal"
+  home_system: Exegol
+  industry: Religious orders
+  about: "A secretive cult with very large orders. Its receiving crew communicate mostly by chanting."
+  contact_name: "The Third Acolyte"
+  contact_role: Receiving Acolyte
+  phone: 555-0209
+  address: "Lower Citadel, Loading Crypt"
+  payment_terms_days: 45
+  account_for_months: 33
+  logo_url: https://static.wikia.nocookie.net/starwars/images/3/3e/Sith_Eternal_insignia.svg/revision/latest/scale-to-width-down/240
+  wiki_url: "https://starwars.fandom.com/wiki/Sith_Eternal"
+  orders: 5
+  buys:
+    - "IX4-B laser cannons"
+    - "KX5 laser cannons"
+    - "MG7-A proton torpedoes"
+    - "ANs-7e forward sensors"
+- name: "Commerce Guild"
+  home_system: Felucia
+  industry: Mining and trade
+  about: "A large conglomerate of retailers, miners and service providers. Its debt collection is heavily armored."
+  contact_name: "Osric Pellan"
+  contact_role: Senior Buyer
+  phone: 555-0210
+  address: "Guild Hall, Fungus Quarter"
+  payment_terms_days: 45
+  account_for_months: 57
+  wiki_url: "https://starwars.fandom.com/wiki/Commerce_Guild"
+  orders: 4
+  buys:
+    - "B1-series battle droids"
+    - "E-5 blaster rifles"
+    - "Multi-Troop Transports"
+    - "Armored Assault Tanks"
+    - "AV-7 anti-vehicle cannons"
+- name: "Echo Base"
+  home_system: Hoth
+  industry: Rebels and resistance
+  about: "The Rebel Alliance's base in the ice. Its address was meant to be secret, so please don't write it on the crates."
+  contact_name: "Lt. Jorra Finch"
+  contact_role: Supply Officer
+  phone: 555-0211
+  address: "North Entrance, past the shield doors"
+  payment_terms_days: 30
+  account_for_months: 30
+  wiki_url: "https://starwars.fandom.com/wiki/Echo_Base"
+  orders: 4
+  buys:
+    - "A280 blaster rifles"
+    - "DF.9 turrets"
+    - "DL-44 heavy blaster pistols"
+    - "Q4-E quadnoculars"
+    - "FC-1 flechette launchers"
+- name: "Crystal Cave Wardens"
+  home_system: Ilum
+  industry: Religious orders
+  about: "Guard the crystal caves under the ice. The entrance freezes over, so timing matters."
+  contact_name: "Ansel Rook"
+  contact_role: Senior Warden
+  phone: 555-0212
+  address: "Cave Mouth 2, Ice Wall"
+  payment_terms_days: 30
+  account_for_months: 35
+  orders: 1
+  buys:
+    - "Force pikes"
+    - "Hush-98 comlinks"
+    - "125-Zr repulsor units"
+- name: "Niima Outpost Militia"
+  home_system: Jakku
+  industry: Security and police
+  about: "A constable, two cousins and some volunteers, who keep the peace at a scrapyard in the desert."
+  contact_name: "Tomas Grell"
+  contact_role: Deputy
+  phone: 555-0213
+  address: "Constable's Hut, Niima Outpost"
+  payment_terms_days: 14
+  account_for_months: 28
+  wiki_url: "https://starwars.fandom.com/wiki/Niima_Outpost_Militia"
+  orders: 2
+  buys:
+    - "VT-33d blaster pistols"
+    - "Caltrop-5 chaff guns"
+    - "Adventurer slugthrower rifles"
+    - "ACH-14 combat helmets"
+- name: "Guardians of the Whills"
+  home_system: Jedha
+  industry: Religious orders
+  about: "Warrior monks who protect the Kyber Temple. They trust in the Force, and also in spare staffs."
+  contact_name: "Brother Imre"
+  contact_role: Temple Steward
+  phone: 555-0214
+  address: "Kyber Temple, Jedha City"
+  payment_terms_days: 30
+  account_for_months: 43
+  wiki_url: "https://starwars.fandom.com/wiki/Guardians_of_the_Whills"
+  orders: 2
+  buys:
+    - "Electrostaffs"
+    - "Force pikes"
+    - "Hush-98 comlinks"
+- name: "Kamino Security"
+  home_system: Kamino
+  industry: Security and police
+  about: "Guards the cloning facility at Tipoca City. All the guards look alike, which makes signatures tricky."
+  contact_name: "Lio Sen"
+  contact_role: Facilities Administrator
+  phone: 555-0215
+  address: "Platform 3, Tipoca City"
+  payment_terms_days: 30
+  account_for_months: 46
+  wiki_url: "https://starwars.fandom.com/wiki/Kamino_security"
+  orders: 3
+  buys:
+    - "DF.9 turrets"
+    - "KX-series security droids"
+    - "ANq 3.6 sensor computers"
+- name: "Wookiee Army"
+  home_system: Kashyyyk
+  industry: Military
+  about: "The armed forces of the Wookiees. Phone calls are short, loud and hard to transcribe."
+  contact_name: "Rorrawok"
+  contact_role: Supply Chief
+  phone: 555-0216
+  address: "Kachirho Landing, Main Tree"
+  payment_terms_days: 30
+  account_for_months: 50
+  wiki_url: "https://starwars.fandom.com/wiki/Wookiee_Army"
+  orders: 4
+  buys:
+    - "Z-6 rotary blaster cannons"
+    - "RPS-6 rocket launchers"
+    - "SP.9 mobile artillery"
+    - "LX-4 proton mines"
+- name: "Pyke Syndicate"
+  home_system: Kessel
+  industry: Crime and bounties
+  about: "Runs the spice trade from the mines of Kessel. Pays in full, and prefers not to receive receipts."
+  contact_name: "Vessik Oram"
+  contact_role: Logistics Associate
+  phone: 555-0217
+  address: "Mine Office, Lower Gate"
+  payment_terms_days: 14
+  account_for_months: 40
+  logo_url: https://static.wikia.nocookie.net/starwars/images/0/0a/Pyke_syndicate.svg/revision/latest/scale-to-width-down/240
+  wiki_url: "https://starwars.fandom.com/wiki/Pyke_Syndicate"
+  orders: 4
+  buys:
+    - "VT-33d blaster pistols"
+    - "EE-4 carbine rifles"
+    - "ZX miniature flame projectors"
+    - "Class-A thermal detonators"
+- name: "Lothal Resistance Group"
+  home_system: Lothal
+  industry: Rebels and resistance
+  about: "A rebel cell that keeps sabotaging the local Imperial factory. It asks us to describe everything as farm supplies."
+  contact_name: "Hanna Sollis"
+  contact_role: Farm Supplies Coordinator
+  phone: 555-0218
+  address: "Third barn north of Capital City"
+  payment_terms_days: 14
+  account_for_months: 29
+  wiki_url: "https://starwars.fandom.com/wiki/Lothal_resistance_group"
+  orders: 3
+  buys:
+    - "C-25 fragmentation grenades"
+    - "A280 blaster rifles"
+    - "Class-A thermal detonators"
+    - "RPS-6 rocket launchers"
+- name: "Mandalorian Guard"
+  home_system: Mandalore
+  industry: Security and police
+  about: "The police of the peaceful New Mandalorian government, on a planet that finds the idea of peace difficult."
+  contact_name: "Brenn Orsa"
+  contact_role: Equipment Officer
+  phone: 555-0219
+  address: "Guard Stores, Sundari"
+  payment_terms_days: 30
+  account_for_months: 45
+  logo_url: https://static.wikia.nocookie.net/starwars/images/9/9f/Mandalorian_Guard.svg/revision/latest/scale-to-width-down/240
+  wiki_url: "https://starwars.fandom.com/wiki/Mandalorian_Guard"
+  orders: 4
+  buys:
+    - "Electrostaffs"
+    - "JT-12 jetpacks"
+    - "Gian heavy patrol speeders"
+    - "EE-4 carbine rifles"
+- name: "Klegger Corporation"
+  home_system: Mustafar
+  industry: Mining and trade
+  about: "Mines metal from rivers of lava. Buys explosives by the ton, and heat shields by the week."
+  contact_name: "Garrick Tull"
   contact_role: Site Manager
-  phone: 555-0114
-  address: "Bay 0, Horizon Park"
-  employees: 65
-  customer_for_months: 58
-- name: "Tentacle Glove Makers"
-  industry: Clothing and beauty
-  about: "Makes gloves to measure, in sizes from two fingers to thirty-one."
-  contact_name: "Refugia Yost"
-  contact_role: Production Manager
-  phone: 555-0115
-  address: "Workshop 8, Eight Arms Yard"
-  employees: 33
-  customer_for_months: 71
-- name: "Antimatter Antiques"
-  industry: Arts and entertainment
-  about: "Deals in pre-warp furniture, clocks and curiosities. Please don't touch the stock."
-  contact_name: "Lala Rosenbaum IV"
-  contact_role: Proprietor
-  phone: 555-0116
-  address: "3 Careful Lane"
-  employees: 7
-  customer_for_months: 96
-- name: "Royal Moss Gardens"
-  industry: Home and garden
-  about: "Keeps the royal moss collection and sells cuttings to other gardens."
-  contact_name: "Raymond Skiles"
-  contact_role: Head Gardener
-  phone: 555-0117
-  address: "The Gatehouse, Moss Palace"
-  employees: 38
-  customer_for_months: 210
-- name: "Galactic Library Returns Desk"
-  industry: Public and charity
-  about: "Collects overdue books for the Galactic Library. Some are 300 years late."
-  contact_name: "Rep. Bryon McCullough"
-  contact_role: Head of Circulation
-  phone: 555-0118
-  address: "Level B2, Central Library"
-  employees: 140
-  customer_for_months: 187
-- name: "Wormhole Pet Supplies"
-  industry: Animals and farming
-  about: "Sells food, beds and toys for pets with any number of legs."
-  contact_name: "Santiago Mueller"
-  contact_role: Stock Controller
-  phone: 555-0119
-  address: "Unit 21, Burrow Estate"
-  employees: 59
-  customer_for_months: 42
-- name: "The Left Sock Foundation"
-  industry: Public and charity
-  about: "A charity that reunites lost left socks with their owners. Right socks are referred elsewhere."
-  contact_name: "Georgette Mosciski"
-  contact_role: Trustee
-  phone: 555-0120
-  address: "Room 12, Community Hall"
-  employees: 6
-  customer_for_months: 67
-- name: "Supernova Soup Kitchens"
-  industry: Public and charity
-  about: "Runs free kitchens on eleven stations and serves 4,000 bowls a day."
-  contact_name: "Renda Towne LLD"
-  contact_role: Kitchens Coordinator
-  phone: 555-0121
-  address: "Canteen 5, Ladle Square"
-  employees: 95
-  customer_for_months: 89
-- name: "Asteroid Garden Gnomes"
-  industry: Home and garden
-  about: "Hand-paints garden gnomes rated for hard vacuum and light meteor showers."
-  contact_name: "Sen. Gerardo Shields"
-  contact_role: Sales Manager
-  phone: 555-0122
-  address: "The Kiln, Pebble Belt"
-  employees: 17
-  customer_for_months: 55
-- name: "Plasma Candle Company"
-  industry: Home and garden
-  about: "Makes scented candles that burn at 9,000 degrees. Best enjoyed from the next room."
-  contact_name: "Rebbecca Beatty III"
-  contact_role: Operations Manager
-  phone: 555-0123
-  address: "Wick House, 40 Ember Street"
-  employees: 26
-  customer_for_months: 37
-- name: "Interstellar Umbrella Works"
-  industry: Clothing and beauty
-  about: "Makes umbrellas for every kind of rain, including the kind that falls upward."
-  contact_name: "Jenice Bosco I"
-  contact_role: Factory Manager
-  phone: 555-0124
-  address: "Canopy Mill, Drizzle Dock"
-  employees: 44
-  customer_for_months: 126
-- name: "Dark Matter Coffee Roasters"
-  industry: Food and drink
-  about: "Roasts coffee so dark that it can only be detected by its effect on other people."
-  contact_name: "Josh Padberg"
-  contact_role: Head Roaster
-  phone: 555-0125
-  address: "The Roastery, 11 Midnight Way"
-  employees: 31
-  customer_for_months: 49
-- name: "Comet Tail Shampoo"
-  industry: Clothing and beauty
-  about: "Makes hair care for long-distance travelers. Customers are told to repeat every 76 years."
-  contact_name: "Rafaela Schaden"
-  contact_role: Distribution Manager
-  phone: 555-0126
-  address: "Lather Labs, Rinse Road"
-  employees: 52
-  customer_for_months: 61
-- name: "Robots With Feelings Inc"
-  industry: Technology
-  about: "Builds companion robots. Each one spends a week in counselling before it is sold."
-  contact_name: "Sandy Hackett"
-  contact_role: Head of Wellbeing
-  phone: 555-0127
-  address: "Empathy Campus, Building 3"
-  employees: 210
-  customer_for_months: 46
-- name: "Vacuum Cleaners of the Vacuum"
-  industry: Technology
-  about: "Sells and services vacuum cleaners for use in an actual vacuum."
-  contact_name: "Zola Lebsack Sr."
-  contact_role: Regional Manager
-  phone: 555-0128
-  address: "Filter House, Suction Street"
-  employees: 78
-  customer_for_months: 73
-- name: "Hyperspace Harpsichords"
-  industry: Arts and entertainment
-  about: "Builds harpsichords by hand and tunes them again after every jump."
-  contact_name: "Rebecca Tillman"
-  contact_role: Master Tuner
-  phone: 555-0129
-  address: "The Soundboard, Minuet Mews"
-  employees: 11
-  customer_for_months: 155
-- name: "Meteor Muffins"
-  industry: Food and drink
-  about: "Bakes muffins overnight for stations, schools and one very loyal moon."
-  contact_name: "Johnathon Russel"
-  contact_role: Bakery Manager
-  phone: 555-0130
-  address: "Oven 4, Crumb Crescent"
-  employees: 67
-  customer_for_months: 35
-- name: "The Lost Luggage Museum"
-  industry: Arts and entertainment
-  about: "Shows suitcases that nobody claimed. Visitors sometimes leave with their own."
-  contact_name: "Mary Lockman"
-  contact_role: Curator
-  phone: 555-0131
-  address: "Carousel 9, Old Terminal"
-  employees: 24
-  customer_for_months: 112
-- name: "Event Horizon Travel Pillows"
-  industry: Home and garden
-  about: "Makes travel pillows that nobody has ever managed to put down."
-  contact_name: "Yadira Hackett"
-  contact_role: Brand Manager
-  phone: 555-0132
-  address: "Snooze House, Platform 3"
-  employees: 36
-  customer_for_months: 44
-- name: "Lunar Lawn Care"
-  industry: Home and garden
-  about: "Looks after lawns on airless moons, mostly with a rake and optimism."
-  contact_name: "Candyce Lubowitz"
-  contact_role: Fleet Supervisor
-  phone: 555-0133
-  address: "The Shed, Sea of Turf"
-  employees: 29
-  customer_for_months: 57
-- name: "Space Goat Dairy"
-  industry: Animals and farming
-  about: "Keeps 900 goats in low gravity. Milking is done with nets."
-  contact_name: "Ying Dickens"
-  contact_role: Farm Manager
-  phone: 555-0134
-  address: "Long Barn, Hoof Hill"
-  employees: 42
-  customer_for_months: 99
-- name: "Temporal Clock Repair"
-  industry: Technology
-  about: "Repairs clocks, watches and the occasional paradox. Most jobs are ready last Tuesday."
-  contact_name: "Alan Lebsack CPA"
-  contact_role: Chief Horologist
-  phone: 555-0135
-  address: "12 Yesterday Yard"
-  employees: 8
-  customer_for_months: 240
-- name: "Stardust Glitter Wholesale"
-  industry: Arts and entertainment
-  about: "Sells glitter by the ton to party shops, theaters and people with enemies."
-  contact_name: "Tracy Aufderhar VM"
-  contact_role: Wholesale Manager
-  phone: 555-0136
-  address: "Unit 3, Sparkle Park"
-  employees: 21
-  customer_for_months: 40
-- name: "Pulsar Percussion"
-  industry: Arts and entertainment
-  about: "Makes drums and cymbals that keep time to within a billionth of a second."
-  contact_name: "Adena Shields"
-  contact_role: Studio Manager
-  phone: 555-0137
-  address: "The Loud Building, Beat Street"
-  employees: 14
-  customer_for_months: 63
-- name: "Void Wallpaper and Paint"
-  industry: Home and garden
-  about: "Wallpaper and paint for people who like a room to have nothing in it."
-  contact_name: "Eli Keeling"
-  contact_role: Showroom Manager
-  phone: 555-0138
-  address: "The Blank Wall, 100 Empty Street"
-  employees: 48
-  customer_for_months: 81
-- name: "Infinite Spoons"
-  industry: Home and garden
-  about: "Makes spoons. Has never managed to finish a stock count."
-  contact_name: "Jackeline King VM"
-  contact_role: Inventory Manager
-  phone: 555-0139
-  address: "Drawer 1, Ladle Lane"
-  employees: 132
-  customer_for_months: 68
-- name: "Tiny Planet Toy Company"
-  industry: Arts and entertainment
-  about: "Makes model planets and the very small people who live on them."
-  contact_name: "Nichole Conroy III"
-  contact_role: Purchasing Manager
-  phone: 555-0140
-  address: "The Small Factory, Marble Way"
-  employees: 83
-  customer_for_months: 94
+  phone: 555-0220
+  address: "Collection Plant 4, Lava Bank"
+  payment_terms_days: 30
+  account_for_months: 37
+  wiki_url: "https://starwars.fandom.com/wiki/Klegger_Corporation"
+  orders: 2
+  buys:
+    - "LX-4 proton mines"
+    - "125-Zr repulsor units"
+    - "Groundshaker 7 sonic grenades"
+    - "ANq 3.6 sensor computers"
+- name: "Royal Naboo Security Forces"
+  home_system: Naboo
+  industry: Security and police
+  about: "Police the planet and protect its monarch. Everything has to match the palace."
+  contact_name: "Elia Varn"
+  contact_role: Palace Quartermaster
+  phone: 555-0221
+  address: "Theed Hangar, Service Entrance"
+  payment_terms_days: 30
+  account_for_months: 63
+  wiki_url: "https://starwars.fandom.com/wiki/Royal_Naboo_Security_Forces"
+  orders: 4
+  buys:
+    - "Gian heavy patrol speeders"
+    - "X-30 precision blaster pistols"
+    - "DL-44 heavy blaster pistols"
+    - "ANc 2.7 tracking computers"
+- name: "Hutt Clan"
+  home_system: Nal Hutta
+  industry: Crime and bounties
+  about: "Several crime families who agree on very little except the size of the order."
+  contact_name: "Bib Tarkona"
+  contact_role: Majordomo
+  phone: 555-0222
+  address: "Palace Docks, Bilbousa"
+  payment_terms_days: 45
+  account_for_months: 59
+  logo_url: https://static.wikia.nocookie.net/starwars/images/a/a6/Desilijic_clan_vector.svg/revision/latest/scale-to-width-down/240
+  wiki_url: "https://starwars.fandom.com/wiki/Hutt_Clan"
+  orders: 6
+  buys:
+    - "Class-A thermal detonators"
+    - "Z-6 rotary blaster cannons"
+    - "RPS-6 rocket launchers"
+    - "KX-series security droids"
+    - "DL-44 heavy blaster pistols"
+- name: "Bounty Hunters' Guild"
+  home_system: Nevarro
+  industry: Crime and bounties
+  about: "Regulates the bounty hunting trade. Members collect their own orders, and occasionally each other's."
+  contact_name: "Agent Corwin Shaw"
+  contact_role: Guild Agent
+  phone: 555-0223
+  address: "Back booth, Nevarro City cantina"
+  payment_terms_days: 14
+  account_for_months: 48
+  wiki_url: "https://starwars.fandom.com/wiki/Bounty_Hunters'_Guild"
+  orders: 5
+  buys:
+    - "EE-4 carbine rifles"
+    - "JT-12 jetpacks"
+    - "DL-44 heavy blaster pistols"
+    - "Class-A thermal detonators"
+    - "Fang fighters"
+- name: "Free Ryloth Movement"
+  home_system: Ryloth
+  industry: Rebels and resistance
+  about: "Twi'lek fighters who want the Empire off their planet. Delivery points change on the day."
+  contact_name: "Yenna Dusk"
+  contact_role: Supply Runner
+  phone: 555-0224
+  address: "Cave network, ask at the well"
+  payment_terms_days: 14
+  account_for_months: 32
+  wiki_url: "https://starwars.fandom.com/wiki/Free_Ryloth_Movement"
+  orders: 3
+  buys:
+    - "A280 blaster rifles"
+    - "C-25 fragmentation grenades"
+    - "MG5 concussion missile launchers"
+    - "RPS-6 rocket launchers"
+- name: "Imperial Center of Military Research"
+  home_system: Scarif
+  industry: Military
+  about: "A research base on a tropical beach. It is working on something large and won't say what."
+  contact_name: "Lt. Cmdr. Aldous Pryce"
+  contact_role: Requisitions Officer
+  phone: 555-0225
+  address: "Landing Pad 9, Citadel Tower"
+  payment_terms_days: 45
+  account_for_months: 54
+  wiki_url: "https://starwars.fandom.com/wiki/Imperial_Center_of_Military_Research"
+  orders: 5
+  buys:
+    - "E-11 blaster rifles"
+    - "KX-series security droids"
+    - "KX5 laser cannons"
+    - "Viper probe droids"
+    - "ST2 concussion missiles"
+- name: "Mos Eisley Police Authority"
+  home_system: Tatooine
+  industry: Security and police
+  about: "Polices a spaceport with a certain reputation. Always short of helmets, and of police."
+  contact_name: "Sgt. Bray Hollin"
+  contact_role: Station Sergeant
+  phone: 555-0226
+  address: "Police Station, Docking District"
+  payment_terms_days: 30
+  account_for_months: 36
+  wiki_url: "https://starwars.fandom.com/wiki/Mos_Eisley_Police_Authority"
+  orders: 2
+  buys:
+    - "VT-33d blaster pistols"
+    - "C-PH patrol speeder bikes"
+    - "ACH-14 combat helmets"
+    - "GU-series police droids"
+- name: "Utapauan Security Force"
+  home_system: Utapau
+  industry: Security and police
+  about: "The planet's own security force, also called the Dragonriders, who really do ride dragonmounts."
+  contact_name: "Tesk Moru"
+  contact_role: Stable and Stores Master
+  phone: 555-0227
+  address: "Tenth Level, Pau City"
+  payment_terms_days: 30
+  account_for_months: 41
+  wiki_url: "https://starwars.fandom.com/wiki/Utapauan_Security_Force"
+  orders: 3
+  buys:
+    - "Force pikes"
+    - "LJ-50 concussion rifles"
+    - "BARC speeders"
+    - "X-30 precision blaster pistols"
+- name: "Massassi Group"
+  home_system: Yavin 4
+  industry: Rebels and resistance
+  about: "One of the largest rebel cells, based in an ancient temple in the jungle. Good parking, many stairs."
+  contact_name: "Capt. Rena Holt"
+  contact_role: Hangar Quartermaster
+  phone: 555-0228
+  address: "Great Temple, Main Hangar"
+  payment_terms_days: 30
+  account_for_months: 33
+  wiki_url: "https://starwars.fandom.com/wiki/Massassi_Group"
+  orders: 4
+  buys:
+    - "A280 blaster rifles"
+    - "MG7-A proton torpedoes"
+    - "ANc 2.7 tracking computers"
+    - "MG7-A torpedo launchers"

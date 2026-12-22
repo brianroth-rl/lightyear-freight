@@ -1,6 +1,6 @@
 require "rails_helper"
 require "rake"
-require Rails.root.join("db/seeds/history")
+require Rails.root.join("db/seeds/generator")
 
 RSpec.describe "rake destinations:load" do
   before { Rails.application.load_tasks unless Rake::Task.task_defined?("destinations:load") }
@@ -20,7 +20,6 @@ RSpec.describe "rake destinations:load" do
 
   it "covers everywhere the seeds send jobs, each in its own place on the map", :aggregate_failures do
     Seeds::Generator.new.call
-    Seeds::History.new.call
 
     expect(Destination.count).to eq(28)
     expect(Job.pluck(:origin, :destination).flatten.uniq - Destination.pluck(:name)).to be_empty

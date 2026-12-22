@@ -15,7 +15,7 @@ RSpec.describe Scoring::RunScore do
   end
 
   describe "with the real marked jobs" do
-    before { Seeds::Generator.new.call }
+    before { Seeds::Generator.new(older: false).call }
 
     let(:key) { described_class.scenarios.index_by { |scenario| scenario["reference"] } }
 

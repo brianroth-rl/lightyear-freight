@@ -19,7 +19,7 @@ class FeeSchedule
       {
         "docking_wait" => "The first #{DOCKING_FREE_HOURS} hours are free, then #{DOCKING_RATE} credits per hour, rounded up to a full hour.",
         "redelivery" => "#{REDELIVERY_FEE} credits when the recipient is absent or refuses a correct delivery.",
-        "special_handling" => "#{SPECIAL_HANDLING_FEE} credits when cargo needs unplanned containment, feeding or calming.",
+        "special_handling" => "#{SPECIAL_HANDLING_FEE} credits when cargo needs unplanned containment, cooling or making safe.",
         "storage" => "#{STORAGE_RATE} credits per day after the first day, when the customer asks us to hold cargo.",
         "bribe" => "The exact credits we had to pay someone to let the job go ahead.",
         "docking_fee" => "The exact credits a station or port charged us for using a dock. Time spent waiting for a dock is docking_wait instead.",

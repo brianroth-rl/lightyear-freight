@@ -1,6 +1,6 @@
 # The sellers and what is on their lists. Names, products and what each company is known for come from Wookieepedia,
 # the Star Wars wiki. Where they ship from is mostly our choice, and contacts, addresses and terms are made up.
-# Logos are shown straight from the wiki, for personal use only.
+# `orders` and `buys` are for the few that also buy, and mean the same as in customers.yml. Logos are shown straight from the wiki, for personal use only.
 - name: BlasTech Industries
   home_system: Coruscant
   industry: Arms and munitions
@@ -65,6 +65,10 @@
   account_for_months: 39
   logo_url: https://static.wikia.nocookie.net/starwars/images/9/94/Golan_Arms.svg/revision/latest/scale-to-width-down/240
   wiki_url: https://starwars.fandom.com/wiki/Golan_Arms
+  orders: 2
+  buys:
+    - "ANc 2.7 tracking computers"
+    - "MG5 concussion missile launchers"
   items:
     - DF.9 turrets
     - SP.9 mobile artillery
@@ -80,6 +84,10 @@
   payment_terms_days: 30
   account_for_months: 52
   wiki_url: https://starwars.fandom.com/wiki/Arakyd_Industries
+  orders: 2
+  buys:
+    - "ANs-7e forward sensors"
+    - "125-Zr repulsor units"
   items:
     - ST2 concussion missiles
     - Viper probe droids
@@ -116,6 +124,10 @@
   account_for_months: 44
   logo_url: https://static.wikia.nocookie.net/starwars/images/0/01/Baktoid.svg/revision/latest/scale-to-width-down/240
   wiki_url: https://starwars.fandom.com/wiki/Baktoid_Armor_Workshop
+  orders: 3
+  buys:
+    - "KX5 laser cannons"
+    - "ANq 3.6 sensor computers"
   items:
     - B1-series battle droids
     - Armored Assault Tanks
@@ -133,6 +145,11 @@
   payment_terms_days: 30
   account_for_months: 36
   wiki_url: https://starwars.fandom.com/wiki/MandalMotors
+  orders: 3
+  buys:
+    - "ANc 2.7 tracking computers"
+    - "IX4-B laser cannons"
+    - "ANs-7e forward sensors"
   items:
     - Buirk'alor-class speeders
     - Balutar-class swoops
@@ -195,6 +212,10 @@
   payment_terms_days: 30
   account_for_months: 55
   wiki_url: https://starwars.fandom.com/wiki/Aratech_Repulsor_Company
+  orders: 1
+  buys:
+    - "ANs-7e forward sensors"
+    - "Hush-98 comlinks"
   items:
     - 74-Z speeder bikes
     - BARC speeders

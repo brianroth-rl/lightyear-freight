@@ -3,68 +3,126 @@ require Rails.root.join("db/seeds/generator")
 
 RSpec.describe Seeds::Generator do
   let(:today) { Date.new(2026, 12, 19) }
+  let(:everything) { [InvoiceLine, Invoice, Note, JobEvent, Job, Pilot, Item, Account, Lane, Destination] }
 
-  def snapshot
-    Job.includes(:customer, :pilot, :notes, :events, invoice: :lines).order(:reference).map do |job|
+  before { travel_to(today.in_time_zone.change(hour: 9)) }
+
+  def snapshot(jobs = Job.all)
+    jobs.includes(:customer, :seller, :pilot, :notes, :events, invoice: :lines).order(:reference).map do |job|
       [
-        job.attributes.except("id", "customer_id", "pilot_id", "created_at", "updated_at"),
-        job.customer.name, job.customer.contact_name, job.pilot.name, job.pilot.ship_name,
-        job.notes.map(&:body), job.events.map { |event| [event.kind, event.occurred_at] },
-        job.invoice&.paid_on, job.invoice&.lines&.map(&:amount)
+        job.attributes.except("id", "customer_id", "seller_id", "pilot_id", "created_at", "updated_at"),
+        job.customer.name, job.seller.name, job.pilot.name, job.notes.map(&:body),
+        job.events.map { |event| [event.kind, event.occurred_at] }, job.invoice&.paid_on, job.invoice&.lines&.map(&:amount)
       ]
     end
   end
 
-  def clear_everything
-    [InvoiceLine, Invoice, Note, JobEvent, Job, Pilot, Item, Account, Lane, Destination].each(&:delete_all)
-  end
-
-  it "builds exactly the same company every time" do
+  it "builds exactly the same company every time, and the same recent jobs without the older ones", :aggregate_failures do
     described_class.new(today:).call
     first = snapshot
-    clear_everything
+    recent = snapshot(Job.where(reference: "LF-1001"..))
+    everything.each(&:delete_all)
     described_class.new(today:).call
+    expect(snapshot == first).to be(true)
 
-    expect(snapshot).to eq(first)
+    everything.each(&:delete_all)
+    described_class.new(today:, older: false).call
+    expect(snapshot == recent).to be(true)
   end
 
-  context "with the seeds loaded" do
-    before do
-      travel_to(today.in_time_zone.change(hour: 9))
-      described_class.new(today:).call
-    end
+  context "with two years of jobs" do
+    before { described_class.new(today:).call }
 
-    let(:scenarios) { described_class.scenarios }
+    let(:jobs) { Job.includes(:customer, :seller, :pilot, :notes, :events, invoice: :lines).order(:reference).to_a }
 
     it "creates the company described in the spec", :aggregate_failures do
-      expect(Account.count).to eq(52)
-      expect(Account.selling.count).to eq(12)
-      expect(Item.count).to eq(52)
-      expect(Pilot.count).to eq(10)
-      expect(Job.count).to eq(185)
-      expect(Job.distinct.count(:origin)).to be <= 12
+      expect([Account.count, Account.selling.count, Item.count, Pilot.count]).to eq([40, 12, 52, 10])
+      expect(Job.group(:status).count).to eq("delivered" => 1_155, "in_transit" => 8, "scheduled" => 20, "cancelled" => 2)
+      expect(Job.distinct.pluck(:cargo)).to match_array(Item.pluck(:name))
+      expect(Job.distinct.pluck(:destination)).to match_array(Destination.pluck(:name))
+      expect(Job.minimum(:delivered_at)).to be_between(2.years.ago, 23.months.ago)
     end
 
-    it "gives each pilot one job in transit at most, and leaves somebody free", :aggregate_failures do
-      expect(Job.in_transit.group(:pilot_id).count.values).to all(eq(1))
-      expect(Job.in_transit.count).to eq(8)
-      expect(Job.scheduled.count).to be > 10
+    it "makes only sound records", :aggregate_failures do
+      expect(jobs.reject(&:valid?).map(&:reference)).to be_empty
+      expect(jobs.flat_map { |job| job.notes + job.events + [job.invoice, *job.invoice&.lines].compact }.reject(&:valid?)).to be_empty
     end
 
-    it "gives every load to a pilot whose license covers it", :aggregate_failures do
-      Job.includes(:pilot).find_each { |job| expect(job.pilot.can_carry?(job.mass_tonnes)).to be(true), "#{job.reference}, #{job.pilot.name}" }
+    it "pairs each customer with what they buy, from the seller that has it", :aggregate_failures do
+      buys = (described_class.customers + described_class.sellers).to_h { |entry| [entry["name"], entry["buys"]] }
+      weights = described_class.items.values.reduce(:merge)
+      items = Item.includes(:account).to_h { |item| [item.name, item.account] }
+      jobs.each do |job|
+        expect(buys.fetch(job.customer.name)).to include(job.cargo), job.reference
+        expect(job.seller).to eq(items.fetch(job.cargo)), job.reference
+        expect(job.mass_tonnes).to be_between(*weights.fetch(job.cargo)), job.reference
+        expect([job.origin, job.destination]).to eq([job.seller.home_system, job.customer.home_system]), job.reference
+      end
+    end
+
+    it "follows the lanes, for the distance, the time and the price", :aggregate_failures do
+      star_map = StarMap.new
+      jobs.each do |job|
+        route = star_map.route(job.origin, job.destination)
+        expect(job).to have_attributes(distance_light_years: route.distance, route_stops: route.stops, travel_hours: route.travel_hours)
+        expect(job.quoted_price).to be_within(350).of(1_100 + (job.mass_tonnes * 12) + job.distance_price), job.reference
+      end
+      trips = jobs.select(&:delivered?).reject(&:late?).index_with { |job| job.events.find(&:arrived?).occurred_at - job.picked_up_at }
+      expect(trips.reject { |job, time| time <= job.travel_hours.hours }.keys.map(&:reference)).to be_empty
+    end
+
+    it "gives each load to a pilot who may carry it, and never two at once", :aggregate_failures do
+      types = described_class.items.flat_map { |type, items| items.keys.map { |name| [name, type] } }.to_h
+      jobs.each do |job|
+        type = types.fetch(job.cargo)
+        expect(job.pilot.can_carry?(job.mass_tonnes)).to be(true), job.reference
+        expect(described_class.permits.fetch(job.pilot.name)).to include(type), job.reference unless type == "general"
+      end
+      jobs.select(&:picked_up_at).group_by(&:pilot).each_value do |flights|
+        flights.sort_by(&:picked_up_at).each_cons(2) do |one, following|
+          expect(one.delivered_at).to be_present.and(be <= following.picked_up_at), "#{one.reference} and #{following.reference}"
+        end
+      end
       expect(Job.distinct.count(:pilot_id)).to eq(10)
     end
 
-    it "gives every customer details of their own, from before their first job", :aggregate_failures do
-      details = %w[industry about contact_role phone address employees account_since]
-      buyers = Account.where.not(id: Account.selling)
-      buyers.includes(:jobs).find_each do |customer|
-        expect(customer.attributes.slice(*details).values).to all(be_present), customer.name
-        expect(customer.account_since).to be < (today - 2.years), customer.name
+    it "keeps every timeline in order and in the past", :aggregate_failures do
+      jobs.each do |job|
+        times = job.events.sort_by(&:id).map(&:occurred_at)
+        expect(times.any?).to be(job.in_transit? || job.delivered?), job.reference
+        expect(times).to eq(times.sort), job.reference
+        expect(times).to all(be <= Time.current)
+        expect(times.last).to eq(job.delivered_at), job.reference if job.delivered?
       end
-      expect(Account.distinct.count(:phone)).to eq(52)
-      expect(buyers.distinct.count(:industry)).to be_between(5, 10)
+    end
+
+    it "keeps the home page about recent jobs", :aggregate_failures do
+      RuleChecks.new.call
+
+      expect(Issue.open.joins(:job).where(jobs: { reference: ..."LF-1001" })).to be_empty
+      expect(Issue.open.distinct.pluck(:kind)).to match_array(%w[late_job overdue_invoice missing_invoice])
+    end
+
+    it "fills in every name in the notes, and keeps the answer key out", :aggregate_failures do
+      expect(Note.count).to be > 700
+      expect(Note.where("body REGEXP ?", "%\\{|own_fault|already_billed|under_free_limit|docking_wait")).to be_empty
+    end
+  end
+
+  context "with the recent jobs" do
+    before { described_class.new(today:, older: false).call }
+
+    let(:scenarios) { described_class.scenarios }
+
+    it "gives every account details of its own, from before its first job", :aggregate_failures do
+      details = %w[industry about contact_role phone address account_since]
+      Account.find_each do |account|
+        expect(account.attributes.slice(*details).values).to all(be_present), account.name
+        expect(account.account_since).to be < (today - 2.years), account.name
+      end
+      expect(Account.distinct.count(:phone)).to eq(40)
+      expect(Account.where.not(id: Account.selling).distinct.pluck(:home_system)).to match_array(Destination.pluck(:name))
+      expect(Account.where.not(logo_url: nil).pluck(:logo_url)).to all(start_with("https://static.wikia.nocookie.net/starwars/"))
     end
 
     it "gives every pilot details of their own, from before their first job", :aggregate_failures do
@@ -84,34 +142,14 @@ RSpec.describe Seeds::Generator do
       expect(traps.size).to eq(15)
     end
 
-    it "puts every marked job in the database, delivered and invoiced", :aggregate_failures do
+    it "puts every marked job in the database, delivered and invoiced, and never bills a planted charge", :aggregate_failures do
       scenarios.each do |scenario|
         job = Job.find_by!(reference: scenario["reference"])
         expect(job).to be_delivered
+        expect(job.customer.name).to eq(scenario["customer"])
         expect(job.notes.size).to eq(scenario["notes"].size)
         expect(job.invoice.lines.size).to eq(1 + scenario.fetch("invoice_lines", []).size)
-      end
-    end
-
-    it "never bills a planted charge, which would make the answer key wrong", :aggregate_failures do
-      planted = scenarios.select { |scenario| scenario["expected"].any? }
-      lines = InvoiceLine.joins(invoice: :job).where(jobs: { reference: planted.pluck("reference") })
-
-      expect(lines.size).to eq(20)
-      expect(lines).to all(be_freight)
-    end
-
-    it "fills in every name in the notes", :aggregate_failures do
-      expect(Note.count).to be > 100
-      expect(Note.where("body LIKE ?", "%\\%{%")).to be_empty
-    end
-
-    it "keeps every timeline in order and in the past", :aggregate_failures do
-      Job.includes(:events).find_each do |job|
-        times = job.events.sort_by(&:id).map(&:occurred_at)
-        expect(times).to be_present, job.reference unless job.scheduled? || job.cancelled?
-        expect(times).to eq(times.sort), job.reference
-        expect(times).to all(be <= Time.current)
+        expect(job.delivered_at - job.events.find(&:arrived?).occurred_at).to eq(scenario["gap_hours"].hours)
       end
     end
   end

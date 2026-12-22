@@ -1,32 +1,51 @@
-# Background notes. None of these may describe anything billable under the fee rules.
+# Background notes. Nothing under `routine` or `late` may describe anything billable under the fee rules.
 routine:
   - {source: pilot, body: "Smooth run from %{origin}. Finished a whole audiobook about tax law. Cannot recommend it."}
   - {source: pilot, body: "Docked first time at %{destination}. Nobody saw, obviously."}
-  - {source: pilot, body: "In and out of %{destination} in half an hour. Crew were friendly and gave me a hat."}
+  - {source: pilot, body: "In and out of %{destination} in half an hour. Crew were friendly and well armed, which helps."}
   - {source: pilot, body: "Nothing to report. %{ship} is making the noise again but it has always made the noise."}
   - {source: pilot, body: "Delivered and signed for. The signature appears to be a drawing of a duck."}
-  - {source: pilot, body: "Clean trip. Waved at a comet. It did not wave back."}
-  - {source: pilot, body: "All crates accounted for. Counted twice because I had the time."}
+  - {source: pilot, body: "Clean trip. Waved at a patrol. They did not wave back."}
+  - {source: pilot, body: "All crates accounted for. Counted twice, because with this cargo you do."}
   - {source: pilot, body: "Straight into the bay at %{destination}. Suspiciously easy."}
-  - {source: pilot, body: "Quiet leg. The navicomputer and I are no longer speaking after the chess incident."}
-  - {source: pilot, body: "Cargo loaded by a very small crew with a very large forklift. No damage."}
+  - {source: pilot, body: "Quiet leg. The navicomputer and I are no longer speaking after the dejarik incident."}
+  - {source: pilot, body: "Loaded by a very small crew with a very large forklift. No damage."}
   - {source: pilot, body: "Handed over at %{destination} as planned. They asked if %{ship} was a rental."}
+  - {source: pilot, body: "%{cargo}, %{origin} to %{destination}. No dents, no drama."}
+  - {source: pilot, body: "Receiving crew opened one crate, nodded at each other, and closed it again. I did not ask."}
+  - {source: pilot, body: "Two customs checks on the way. Papers were in order both times. I think they were disappointed."}
+  - {source: pilot, body: "Every crate says 'this way up'. No two of them agree. Everything arrived intact."}
+  - {source: pilot, body: "They saluted when I landed. Saluted back. Hope that wasn't binding."}
   - {source: dispatcher, body: "%{pilot} checked in on schedule. Sounded cheerful, which is worrying."}
-  - {source: dispatcher, body: "Paperwork complete. Form 27-B was filled in correctly for the first time this year."}
+  - {source: dispatcher, body: "Paperwork complete. The end user certificate was filled in correctly for the first time this year."}
   - {source: dispatcher, body: "Confirmed delivery with the %{destination} office. All in order."}
   - {source: dispatcher, body: "%{pilot} asked whether %{ship} could be painted purple. Said no. Again."}
   - {source: dispatcher, body: "Route via the usual lane. No traffic, no pirates, no complaints."}
-  - {source: dispatcher, body: "Customer reference added to the file. It is eleven lines long."}
+  - {source: dispatcher, body: "Customer asked for plain crates with no markings. %{seller} had already sent plain crates with no markings."}
+  - {source: dispatcher, body: "Serial numbers checked against the list from %{seller}. They match, which saves a very long form."}
   - {source: customer_call, body: "%{contact} called to confirm the delivery arrived and to say %{pilot} was very polite."}
   - {source: customer_call, body: "%{contact} asked for a copy of the invoice. Sent it over."}
-  - {source: customer_call, body: "%{contact} rang to ask if we also deliver to parallel universes. We do not."}
-  - {source: customer_call, body: "Quick call from %{contact}. Happy with everything and planning another shipment."}
-  - {source: customer_call, body: "%{contact} wanted to know how big space is. Transferred them to accounts."}
+  - {source: customer_call, body: "%{contact} rang to ask if we would deliver to the other side as well. We would. There was a pause."}
+  - {source: customer_call, body: "Quick call from %{contact}. Happy with everything and planning another order from %{seller}."}
+  - {source: customer_call, body: "%{contact} wanted to know if the cargo came with instructions. Gave them the number for %{seller}."}
 late:
   - {source: pilot, body: "Ion storm outside %{origin}, had to go the long way round. Sorry about the schedule."}
   - {source: pilot, body: "Ion storm, like I said. Entirely unrelated: does anyone want to buy some casino chips?"}
   - {source: dispatcher, body: "%{pilot} reported an ion storm. The weather service reports a casino moon with a two-for-one buffet."}
-  - {source: dispatcher, body: "%{ship} needed a new warp coil halfway there. Ours to fix, running behind."}
+  - {source: dispatcher, body: "%{ship} needed a new hyperdrive motivator halfway there. Ours to fix, running behind."}
   - {source: pilot, body: "Took a shortcut. It was not a shortcut."}
+  - {source: pilot, body: "Went around a battle instead of through it. Slower, but I would do it again."}
   - {source: customer_call, body: "%{contact} called twice asking where the shipment was. Not thrilled. Mentioned a competitor by name."}
-  - {source: customer_call, body: "%{contact} says this is the second late one and they are starting to keep a list."}
+  - {source: customer_call, body: "%{contact} says they had to postpone something because of us. Did not say what. Did say it was loud."}
+
+# One-off events that we remembered to bill. `quantity` is hours waited, days stored, or 1. `gap` is the time between
+# arriving and delivering, in hours, and has to fit the note. A wait takes an hour more, to unload.
+billed:
+  - {charge_type: docking_wait, quantity: 4, source: pilot, body: "Nobody had told the receiving crew I was coming. Four hours until someone found the key to the bay."}
+  - {charge_type: docking_wait, quantity: 5, source: pilot, body: "Power cut at the port. Sat outside %{destination} for five hours with the lights off. Quite peaceful."}
+  - {charge_type: docking_wait, quantity: 3, source: dispatcher, body: "%{pilot} held outside %{destination} for three hours while a parade of walkers cleared the landing area."}
+  - {charge_type: docking_wait, quantity: 6, source: pilot, body: "Told to hold until the drill was over. It was a six-hour drill. They were very thorough."}
+  - {charge_type: redelivery, quantity: 1, gap: 20, source: pilot, body: "No answer at the gate. Came back the next day and they signed. The whole garrison had been at a wedding."}
+  - {charge_type: redelivery, quantity: 1, gap: 9, source: dispatcher, body: "Receiver sent %{pilot} away for not knowing the password. Nobody had told us there was one. Accepted on the second visit."}
+  - {charge_type: special_handling, quantity: 1, gap: 1, source: pilot, body: "One crate started ticking. Built a blast box around it out of spare hull plate and flew the rest of the way very gently. It was a clock, but nobody had listed a clock."}
+  - {charge_type: storage, quantity: 4, gap: 97, source: customer_call, body: "%{contact} asked us to hang on to the shipment for four days while they clear space in the armory."}

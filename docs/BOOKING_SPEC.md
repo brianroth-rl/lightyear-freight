@@ -19,13 +19,13 @@ the right. On a phone, the booking goes below the chat.
 
 ```
 CHAT                                    BOOKING
-You:    The Left Sock Foundation need   Customer   The Left Sock Foundation
-        40 tons of socks on Kessel      Cargo      Socks, 40 metric tons
-        by Friday                       Route      ?  → Kessel
-        Looking up their past jobs...   Promised   25 Dec 2026, 17:00
-Claude: Where are we picking up?        Pilot      ?
-        Their last 3 loads left from    Price      ?      Suggested: 1,600
-        Ryloth.
+You:    Echo Base need 40 tons of       Customer   Echo Base
+        blaster rifles in 10 days       Seller     ?
+        Looking up who sells them...    Item       ?      40 metric tons
+Claude: BlasTech sells E-11s and        Route      ?  → Hoth
+        A280s, and Baktoid sells        Promised   31 Dec 2026, 17:00
+        E-5s. Which would they like?    Pilot      ?
+                                        Price      ?
 [ Type a message...          ] [Send]              [Book job]
 ```
 

@@ -79,21 +79,22 @@ far. The instructions are in `app/prompts/book_job.md.erb`, and what Claude can 
 
 After changing the Gemfile, run `docker compose up --build -d`.
 
-To fill in customer details in a database from before they existed, which changes nothing else, run
-`docker compose exec app rake db:migrate accounts:profiles`. To add the sellers and their items, run
+To add the sellers and their items to a database from before they existed, run
 `docker compose exec app rake db:migrate accounts:load`. To add the destinations and the lanes between them, run
 `docker compose exec app rake db:migrate destinations:load`. To fill in pictures and planet facts for destinations
 from before those existed, run `docker compose exec app rake db:migrate destinations:profiles`.
 
-## Two years of history
+## Replacing the history
 
-`rake db:setup` includes it. To add it to a database from before it existed, which erases nothing:
+`rake db:setup` builds two years of jobs. To swap the customers and jobs in an existing database for a fresh history,
+**back it up first**, then run:
 
 ```
-docker compose exec app rake history:load
+docker compose exec -e CONFIRM=replace app rake company:replace
 ```
 
-The answer key is in `db/seeds/history.yml`.
+This deletes every customer, job, invoice, booking and review. It keeps pilots, star systems, lanes, tariffs, sellers and
+the automatic review settings.
 
 ## Good to know
 

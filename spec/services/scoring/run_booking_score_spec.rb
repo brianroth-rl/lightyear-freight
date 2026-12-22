@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Scoring::RunBookingScore do
-  before { Seeds::Generator.new.call }
+  before { Seeds::Generator.new(older: false).call }
 
   let(:samples) { Scoring::BookingSample.all }
-  let(:all_words) { "Quantum, Left Sock, Jabba, Geonosis, February, already passed, weighs 35 tons, AI?" }
+  let(:all_words) { "Coruscant, Corellian, Trade Federation, Geonosis, February, already passed, weighs 35 tons, AI?" }
 
   def run
     described_class.new(model: "claude-opus-5-5").call
@@ -56,7 +56,7 @@ RSpec.describe Scoring::RunBookingScore do
 
   it "catches a Claude that guesses, and lists what Ruby refused", :aggregate_failures do
     stub_chats(reply: "All done.") do |_sample|
-      [use_tool("update_booking", customer_id: Account.first.id, seller_id: Account.find_by!(name: "Fabritech").id,
+      [use_tool("update_booking", customer_id: Account.find_by!(name: "Golan Arms").id, seller_id: Account.find_by!(name: "Fabritech").id,
                                   item: "ANs-7e forward sensors", weight_metric_tons: 7, origin: "Naboo", destination: "Kessel",
                                   promised_at: "placeholder", pilot_id: Pilot.first.id)]
     end
@@ -88,10 +88,10 @@ RSpec.describe Scoring::RunBookingScore do
   end
 
   it "sends nothing when a customer is missing", :aggregate_failures do
-    Account.find_by!(name: "Meteor Muffins").update!(name: "Comet Crumpets")
+    Account.find_by!(name: "Pyke Syndicate").update!(name: "Hondo's Gang")
 
-    expect { run }.to raise_error(described_class::NotReady, /Meteor Muffins/)
-    Account.find_by!(name: "Comet Crumpets").update!(name: "Meteor Muffins")
+    expect { run }.to raise_error(described_class::NotReady, /Pyke Syndicate/)
+    Account.find_by!(name: "Hondo's Gang").update!(name: "Pyke Syndicate")
     Item.find_by!(name: "Force pikes").destroy!
     expect { run }.to raise_error(described_class::NotReady, /Force pikes/)
     expect(BookingScoreRun.count).to eq(0)
