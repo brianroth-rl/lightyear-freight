@@ -5,10 +5,12 @@ module Drafting
 
     TEMPLATE = Rails.root.join("app/prompts/draft_note.md.erb")
 
-    def initialize(note, step: nil)
+    def initialize(note, step: nil, typed: note.body.presence, invented: nil)
       @note = note
       @job = note.job
       @step = step
+      @typed = typed
+      @invented = invented
     end
 
     def instructions
@@ -25,7 +27,7 @@ module Drafting
       {
         from: @note.source, written_by: @note.author_name, now: time(Time.current),
         about: (@step ? { step: @step.description, at: @step.occurred_at && time(@step.occurred_at) } : "the job as it stands"),
-        manager_typed: @note.body.presence
+        manager_typed: @typed, what_happened: @invented
       }
     end
   end

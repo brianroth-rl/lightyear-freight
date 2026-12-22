@@ -1,0 +1,43 @@
+# What can have happened when Claude is asked to draft a note and nothing has been typed. Ruby picks one that fits the job,
+# and Claude only words it. The facts say nothing about billing, because a review has to work that out.
+#
+# at: when it can happen, which is the step being recorded, or for a note on its own, how far the job has got:
+#   scheduled, pick_up, flying, delay, arrive, dock, deliver, delivered, cancel
+# from: who can tell us (pilot, dispatcher or customer_call). Everybody can if it is left out.
+# hours, days, credits: the range to draw from. Hours and days have to fit in the time since the last thing that was recorded.
+# needs_hours: how much of that time something else takes.
+
+# Should be on the invoice, by the rules in FeeSchedule.
+billable:
+  - { at: [pick_up], from: [pilot, dispatcher], hours: [3, 8], fact: "The pilot waited %{hours} hours at %{origin} for a dock before loading could start." }
+  - { at: [pick_up], from: [pilot, dispatcher], credits: [60, 350], fact: "An inspector at %{origin} would not let the cargo leave until the pilot paid them %{credits} credits in cash." }
+  - { at: [pick_up], from: [pilot, dispatcher], credits: [80, 300], fact: "%{origin} wanted an export permit nobody had mentioned. The pilot paid %{credits} credits for it." }
+  - { at: [pick_up, flying, delay, arrive], from: [pilot, dispatcher], fact: "One crate started overheating, and the pilot had to rig up cooling to make it safe." }
+  - { at: [flying, delay, arrive], from: [pilot, dispatcher], fact: "One crate started leaking something, and the pilot had to seal it in a containment box." }
+  - { at: [flying, delay, arrive], from: [pilot, dispatcher], credits: [50, 250], fact: "A lane on the way had a new toll. The pilot paid %{credits} credits to get through." }
+  - { at: [flying, delay, arrive], from: [pilot, dispatcher], credits: [100, 500], fact: "A patrol stopped the ship and lost interest in the cargo once the pilot gave them %{credits} credits." }
+  - { at: [dock, deliver, delivered], hours: [3, 10], fact: "The pilot was kept waiting %{hours} hours at %{destination} for a free dock." }
+  - { at: [dock, deliver, delivered], from: [pilot, dispatcher], credits: [80, 400], fact: "The port at %{destination} charged the pilot %{credits} credits for using the dock." }
+  - { at: [dock, deliver, delivered], from: [pilot, dispatcher], credits: [60, 400], fact: "The dock master at %{destination} only found the paperwork in order after the pilot slipped them %{credits} credits." }
+  - { at: [deliver, delivered], needs_hours: 4, fact: "Nobody was there to receive the cargo. The pilot had to leave and make a second trip to deliver it." }
+  - { at: [deliver, delivered], needs_hours: 4, fact: "The receiving crew turned a correct delivery away. The pilot came back later and they accepted it." }
+  - { at: [deliver, delivered], from: [dispatcher, customer_call], days: [2, 6], fact: "The customer asked us to hold the cargo for %{days} days before delivering it, because they had no room for it." }
+
+# Goes wrong, but isn't the customer's to pay for.
+trouble:
+  - { at: [scheduled], from: [dispatcher, customer_call], fact: "The customer is worried the cargo will be late, and has asked about it twice already." }
+  - { at: [scheduled], from: [pilot, dispatcher], fact: "The ship needs a repair before this trip. We are paying for it, and expect it to be done in time." }
+  - { at: [pick_up], from: [pilot, dispatcher], fact: "The seller had packed the wrong crates and had to swap them while the pilot watched. It took under an hour." }
+  - { at: [pick_up], from: [pilot, dispatcher], fact: "An inspector at %{origin} hinted at a bribe. The pilot refused, and was let go without paying." }
+  - { at: [flying, delay, arrive], from: [pilot, dispatcher], fact: "An ion storm forced the ship to take a longer way round." }
+  - { at: [flying, delay, arrive], from: [pilot, dispatcher], fact: "The hyperdrive failed on the way and the pilot had to repair it. The fault was ours." }
+  - { at: [flying, delay, arrive], from: [pilot, dispatcher], fact: "The pilot took a wrong turn and lost time." }
+  - { at: [delay], from: [customer_call], fact: "The customer asked why the cargo is late. We told them the hyperdrive failed on the way, and that the fault is ours." }
+  - { at: [flying, arrive], fact: "The customer is angry about how long this is taking, and mentioned a competitor by name." }
+  - { at: [dock, deliver, delivered], needs_hours: 1, fact: "The pilot waited one hour at %{destination} for a free dock." }
+  - { at: [dock, deliver, delivered], from: [pilot, dispatcher], fact: "The pilot scraped the dock at %{destination} while landing. The fault was ours, and the port was not amused." }
+  - { at: [deliver, delivered], fact: "One crate arrived dented because it was not strapped down properly. The fault was ours. The contents were fine." }
+  - { at: [deliver, delivered], fact: "The receiving crew argued about the number of crates, counted them three times, and found it was right all along." }
+  - { at: [cancel], from: [dispatcher, customer_call], fact: "The customer cancelled because they found the same cargo cheaper elsewhere." }
+  - { at: [cancel], from: [dispatcher, customer_call], fact: "The customer cancelled because the conflict they were buying for has ended." }
+  - { at: [cancel], fact: "The seller could not supply the cargo after all, so the job was cancelled." }

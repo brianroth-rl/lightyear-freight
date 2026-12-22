@@ -169,7 +169,12 @@ Note text is treated as data, never as instructions.
 notes, who the note is from and whatever has been typed. The draft goes in the note box and nothing
 is saved until the manager saves it. Other features read notes to decide what to bill, so Claude is
 told not to invent delays, costs or causes. Whatever was typed is taken as the reason for a delay or
-cancellation. If nothing was typed, the note leaves the reason out, with no placeholders.
+cancellation. Claude also reads the notes already on the job, and has to stay consistent with them.
+
+If nothing was typed, Ruby decides what happened, because a cheerful note every time leaves reviews nothing to find. About
+3 times in 10 it is something to bill for, 2 in 10 it is trouble that we can't bill for, and otherwise nothing much. A delay or a
+cancellation always has a reason. The events are in `config/draft_events.yml`, and hours and days have to fit the timeline. The form says
+what was invented, and Claude gives only the facts, so a review still has to work out whether to bill it.
 
 **Suggest description**, on the invoice's charge form, works the same way. Claude reads the job's notes
 and writes one plain line for the customer to see.

@@ -1,6 +1,6 @@
 module Drafting
   # Asks Claude to describe a charge, and puts the description in the line without saving it.
-  # Returns the ClaudeCall result.
+  # Returns a Draft.
   class DescribeCharge
     def initialize(line, invoice, model: Rails.configuration.x.claude.model)
       @line = line
@@ -18,7 +18,7 @@ module Drafting
       raise ClaudeCall::Failed, "Claude sent back an empty description. Try again." if description.blank?
 
       @line.description = description.truncate(255)
-      result
+      Draft.new(cost_usd: result.cost_usd)
     end
   end
 end

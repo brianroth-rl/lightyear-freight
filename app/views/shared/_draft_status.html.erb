@@ -17,6 +17,9 @@
   <div role="alert" data-draft-result class="alert alert-error alert-soft"><%= @draft_error %></div>
 <% elsif @draft %>
   <div role="status" data-draft-result class="alert alert-info alert-soft">
-    Claude wrote this draft<%= " for #{number_to_currency(@draft.cost_usd, precision: 4)}" if @draft.cost_usd %>. Check it before you save it.
+    <div>
+      Claude wrote this draft<%= " for #{number_to_currency(@draft.cost_usd, precision: 4)}" if @draft.cost_usd %>. Check it before you save it.
+      <% if @draft.invented %><p class="mt-1">Invented for this draft: <%= @draft.invented %></p><% end %>
+    </div>
   </div>
 <% end %>

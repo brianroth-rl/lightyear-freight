@@ -3,6 +3,8 @@
 <% draft_token = SecureRandom.hex %>
 <div id="draft_fields" class="space-y-4">
   <%= render "shared/draft_status", draft_token: %>
+  <%# So that drafting again starts afresh, unless the draft has been changed. %>
+  <%= hidden_field_tag :last_draft, @draft ? form.object.body : params[:last_draft], id: nil %>
   <div class="grid gap-4 sm:grid-cols-2">
     <div>
       <%= form.label :source, "From", class: "label mb-1" %>

@@ -72,6 +72,34 @@ RSpec.describe "Notes" do
       end
     end
 
+    describe "when nothing was typed" do
+      def sent = JSON.parse(WebMock::RequestRegistry.instance.requested_signatures.hash.keys.last.body)["messages"].first["content"]
+
+      before { stub_claude(text: { note: "Paid the toll." }.to_json) }
+
+      it "gives Claude something that happened, and says that it was made up", :aggregate_failures do
+        allow_any_instance_of(Drafting::InventedEvent).to receive(:call).and_return("A toll cost 90 credits.")
+        create(:note, job:, body: "The crates hum.")
+        draft
+        expect(sent).to include('"what_happened": "A toll cost 90 credits."', '"manager_typed": null', "The crates hum.")
+        expect(response.body).to include("Invented for this draft: A toll cost 90 credits.")
+      end
+
+      it "uses only what was typed if there is something, and starts again from an unchanged draft", :aggregate_failures do
+        allow_any_instance_of(Drafting::InventedEvent).to receive(:call).and_return("A toll cost 90 credits.")
+        draft(body: "goats escaped")
+        expect(sent).to include('"what_happened": null', '"manager_typed": "goats escaped"')
+        expect(response.body).not_to include("Invented for this draft")
+        last_draft = Nokogiri::HTML(response.body).at_css("input[name=last_draft]")["value"]
+        expect(last_draft).to eq("Paid the toll.")
+
+        post job_notes_path(job), params: { note: { source: "pilot", author_name: "", body: last_draft }, last_draft:, draft: "1" }
+        expect(sent).to include("A toll cost 90 credits.", '"manager_typed": null')
+        post job_notes_path(job), params: { note: { source: "pilot", author_name: "", body: "Paid the toll twice." }, last_draft:, draft: "1" }
+        expect(sent).to include('"manager_typed": "Paid the toll twice."', '"what_happened": null')
+      end
+    end
+
     it "explains an empty draft or a made-up source", :aggregate_failures do
       stub_claude(text: { note: " " }.to_json)
       draft(body: "Keep me")
