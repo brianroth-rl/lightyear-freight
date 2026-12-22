@@ -13,15 +13,17 @@ RSpec.describe "rake destinations:load" do
   it "adds only what is missing, and changes nothing else", :aggregate_failures do
     mine = create(:destination, name: "Kessel", region: "My own region")
 
-    expect { load_destinations }.to output("Added 13 destinations.\n").to_stdout
+    expect { load_destinations }.to output("Added 27 destinations.\n").to_stdout
     expect { load_destinations }.to output("Added 0 destinations.\n").to_stdout
     expect(mine.reload.region).to eq("My own region")
   end
 
-  it "covers everywhere the seeds send jobs" do
+  it "covers everywhere the seeds send jobs, each in its own place on the map", :aggregate_failures do
     Seeds::Generator.new.call
     Seeds::History.new.call
 
-    expect(Destination.pluck(:name)).to match_array(Job.systems)
+    expect(Destination.count).to eq(28)
+    expect(Job.pluck(:origin, :destination).flatten.uniq - Destination.pluck(:name)).to be_empty
+    expect(Destination.distinct.pluck(:map_x, :map_y).size).to eq(28)
   end
 end

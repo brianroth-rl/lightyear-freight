@@ -31,9 +31,9 @@ class Job < ApplicationRecord
   # Keep this in step with #late?
   scope :late, -> { where.not(status: :cancelled).where("COALESCE(jobs.delivered_at, ?) > jobs.promised_at", Time.current) }
 
-  # Every star system we've carried something from or to.
+  # Every star system we serve: the destinations, and anywhere else a job has been.
   def self.systems
-    (distinct.pluck(:origin) | distinct.pluck(:destination)).sort
+    (Destination.pluck(:name) | distinct.pluck(:origin) | distinct.pluck(:destination)).sort
   end
 
   def self.next_reference

@@ -7,6 +7,7 @@ class Destination < ApplicationRecord
 
   validates :name, presence: true, uniqueness: true
   validates :region, presence: true
+  validates :map_x, :map_y, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   scope :in_progress, -> { where(name: Job.in_progress.select(:destination)) }
 
@@ -49,9 +50,10 @@ class Destination < ApplicationRecord
     %i[in_progress with_tariff]
   end
 
-  # "Ord Mantell" is ord-mantell in the address. MySQL ignores capitals when it compares names.
+  # "Nal Hutta" is nal-hutta in the address, but Ahch-To has a hyphen of its own. MySQL ignores capitals when it
+  # compares names.
   def self.from_param(param)
-    find_by!(name: param.tr("-", " "))
+    find_by!(name: [param, param.tr("-", " ")])
   end
 
   def to_param

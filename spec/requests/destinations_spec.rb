@@ -31,6 +31,17 @@ RSpec.describe "Destinations" do
     expect(row("Naboo")).to eq(["Naboo", "Mid Rim", "Plasma and art", "None", "0", "0", "0", "None yet"])
   end
 
+  it "opens a place with a hyphen in its name, and lets it be booked before any job has been there", :aggregate_failures do
+    create(:destination, name: "Ahch-To")
+    create(:destination, name: "Yavin 4")
+    ["/destinations/ahch-to", "/destinations/yavin-4", "/destinations/ord-mantell"].each do |path|
+      get path
+      expect(response).to have_http_status(:ok), path
+    end
+    expect(Job.systems).to eq(["Ahch-To", "Kessel", "Naboo", "Ord Mantell", "Yavin 4"])
+    expect(build(:booking, origin: "Ahch-To", destination: "Yavin 4")).to be_valid
+  end
+
   it "searches and filters", :aggregate_failures do
     create(:job, :in_transit, destination: "Ord Mantell")
     deliver(naboo)

@@ -15,6 +15,8 @@ FactoryBot.define do
   factory :destination do
     sequence(:name) { |n| "System #{n}" }
     region { "Outer Rim" }
+    map_x { 100 }
+    map_y { 100 }
   end
 
   factory :auto_review do
