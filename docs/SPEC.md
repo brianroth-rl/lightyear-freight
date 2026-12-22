@@ -32,7 +32,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 |---|---|
 | Customer | Name, home system, contact, payment terms, and details such as industry, address and size |
 | Pilot | Name, ship, status, and details such as call sign, species, license and flight hours |
-| Destination | A system we deliver to: name, region, and details such as terrain and main port. Jobs match it by name |
+| Destination | A system we deliver to: name, region, and details such as terrain, main port, and pictures and facts from Wookieepedia. Jobs match it by name |
 | Tariff | What a destination charges on deliveries: a rate and the day it starts. See [TARIFF_SPEC.md](TARIFF_SPEC.md) |
 | Job | Customer, pilot, origin, destination, cargo, mass, quoted price, tariff rate and amount fixed at booking, promised and actual times, status |
 | JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |

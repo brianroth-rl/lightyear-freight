@@ -1,12 +1,25 @@
 <%# locals: (destination:) %>
-<section class="card border border-base-300 bg-base-100" aria-label="Summary">
+<section class="card overflow-hidden border border-base-300 bg-base-100" aria-label="Summary">
+  <% if destination.scenery_url.present? %>
+    <%= image_tag destination.scenery_url, alt: "Scenery on #{destination.name}", referrerpolicy: "no-referrer", class: "h-44 w-full bg-base-300 object-cover sm:h-64" %>
+  <% end %>
   <div class="card-body gap-6">
-    <div class="space-y-2">
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="text-2xl font-semibold"><%= destination.name %></h1>
-        <span class="badge badge-soft badge-info whitespace-nowrap"><%= destination.region %></span>
+    <div class="flex flex-col gap-4 sm:flex-row sm:gap-6">
+      <% if destination.picture_url.present? %>
+        <div class="<%= class_names("relative", "-mt-20": destination.scenery_url.present?) %>"><%= destination_picture(destination) %></div>
+      <% end %>
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-semibold"><%= destination.name %></h1>
+          <span class="badge badge-soft badge-info whitespace-nowrap"><%= destination.region %></span>
+        </div>
+        <% if destination.about %><p class="max-w-prose text-base-content/70"><%= destination.about %></p><% end %>
+        <% if destination.wiki_url.present? %>
+          <p class="text-xs text-base-content/70">
+            Pictures and planet facts: <%= link_to "Wookieepedia", destination.wiki_url, class: "link", rel: "noreferrer" %>
+          </p>
+        <% end %>
       </div>
-      <% if destination.about %><p class="max-w-prose text-base-content/70"><%= destination.about %></p><% end %>
     </div>
 
     <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-base-300 py-4 lg:grid-cols-6">
@@ -25,19 +38,43 @@
       <% end %>
     </dl>
 
-    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-4">
+    <% last = destination.jobs.delivered.order(delivered_at: :desc).first %>
+    <div class="grid gap-6 lg:grid-cols-2 lg:gap-10">
       <% [
-           ["Known for", destination.known_for],
-           ["Terrain", destination.terrain],
-           ["Main port", destination.port],
-           ["Customers based here", number_with_delimiter(Customer.where(home_system: destination.name).count)]
-         ].each do |label, value| %>
-        <% next if value.blank? %>
+           ["Our business here", [
+             ["Main customer", most_common_text(destination.most_common(:customer_id)) { |id| link_to Customer.find(id).name, customer_path(id), class: "link" }],
+             ["Most frequent pilot", most_common_text(destination.most_common(:pilot_id)) { |id| link_to Pilot.find(id).name, pilot_path(id), class: "link" }],
+             ["Most jobs come from", most_common_text(destination.most_common(:origin)) { |name| link_to name, destination_path(name.parameterize), class: "link" }],
+             ["Last delivery", last ? safe_join([link_to(last.reference, job_path(last), class: "link"), ", #{short_date(last.delivered_at)}"]) : "None yet"],
+             ["Customers based here", number_with_delimiter(Customer.where(home_system: destination.name).count)],
+             ["Main port", destination.port]
+           ]],
+           ["About this world", [
+             ["Known for", destination.known_for],
+             ["Terrain", destination.terrain],
+             ["Climate", destination.climate],
+             ["Population", destination.population],
+             ["Native species", destination.natives],
+             ["Sector", destination.sector],
+             ["Galactic grid", destination.grid_square],
+             ["Length of a day", day_length_text(destination.day_hours)],
+             ["Diameter", destination.diameter_km && "#{number_with_delimiter(destination.diameter_km)} km"],
+             ["Sky", sky_text(destination)]
+           ]]
+         ].each do |title, facts| %>
         <div>
-          <dt class="text-base-content/70"><%= label %></dt>
-          <dd><%= value %></dd>
+          <h2 class="mb-3 font-semibold"><%= title %></h2>
+          <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+            <% facts.each do |label, value| %>
+              <% next if value.blank? %>
+              <div>
+                <dt class="text-base-content/70"><%= label %></dt>
+                <dd><%= value %></dd>
+              </div>
+            <% end %>
+          </dl>
         </div>
       <% end %>
-    </dl>
+    </div>
   </div>
 </section>

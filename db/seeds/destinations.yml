@@ -1,5 +1,7 @@
 # The systems we deliver to. The places are from Star Wars. The remarks in `about` are written for this app.
 # Every system in systems.yml and every destination in history.yml has to be here.
+# The facts and pictures come from Wookieepedia. A fact is left out when it gives none. Where it gives several, for
+# different times, one was chosen. The pictures belong to their owners, so they are for personal use only.
 # map_x and map_y are the center of each planet on the star map, in pixels from its top left corner. The map is 2000 wide.
 - name: Ahch-To
   region: Unknown Regions
@@ -8,6 +10,15 @@
   terrain: "Ocean and rocky islands"
   known_for: The first Jedi temple
   about: "Hard to find, and the residents prefer it that way. Do not leave cargo where the porgs can reach it."
+  grid_square: "F-13"
+  climate: "Temperate"
+  natives: "Lanai"
+  diameter_km: 7212
+  suns: 2
+  moons: 1
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/0/04/Ahch-To_TLJTVD.png/revision/latest/scale-to-width-down/300?cb=20251031041236"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/5/59/Temple_island.png/revision/latest/scale-to-width-down/1000?cb=20180418052442"
+  wiki_url: "https://starwars.fandom.com/wiki/Ahch-To"
 - name: Alderaan
   region: Core Worlds
   map_x: 1047
@@ -16,6 +27,16 @@
   port: Aldera
   known_for: Art and diplomacy
   about: "Lovely place. Confirm it is still there before setting out."
+  sector: "Alderaan"
+  grid_square: "M-10"
+  population: "2 billion"
+  day_hours: 18
+  diameter_km: 12500
+  suns: 1
+  moons: 0
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/4/4a/Alderaan.jpg/revision/latest/scale-to-width-down/300?cb=20061211013805"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/c/c0/Aldera_City.png/revision/latest/scale-to-width-down/1000?cb=20130202021748"
+  wiki_url: "https://starwars.fandom.com/wiki/Alderaan"
 - name: Christophsis
   region: Outer Rim
   map_x: 590
@@ -24,6 +45,13 @@
   port: Chaleydonia
   known_for: Crystals
   about: "Everything glitters, including the loading bay. Bring dark glasses."
+  sector: "Savareen"
+  grid_square: "Q-16"
+  suns: 1
+  moons: 1
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/3/30/Christophsis.jpg/revision/latest/scale-to-width-down/300?cb=20200408094217"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/f/f5/Christophsis_landscape.png/revision/latest/scale-to-width-down/1000?cb=20120929022612"
+  wiki_url: "https://starwars.fandom.com/wiki/Christophsis"
 - name: Corellia
   region: Core Worlds
   map_x: 924
@@ -32,6 +60,18 @@
   port: Coronet City
   known_for: Shipbuilding
   about: "Half the ships in the dock were built here, and everyone will tell you which half."
+  sector: "Corellian"
+  grid_square: "M-11"
+  climate: "Temperate"
+  population: "3 billion"
+  natives: "Human"
+  day_hours: 25
+  diameter_km: 11000
+  suns: 1
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/f/fe/Corellia-2025ToppsSWHyperspace.png/revision/latest/scale-to-width-down/300?cb=20260220041026"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/f/f8/Coronet_City.png/revision/latest/scale-to-width-down/1000?cb=20181001233856"
+  wiki_url: "https://starwars.fandom.com/wiki/Corellia"
 - name: Coruscant
   region: Core Worlds
   map_x: 1047
@@ -40,6 +80,18 @@
   port: Galactic City
   known_for: Government and trade
   about: "Finding the right landing pad takes longer than the trip. Allow for paperwork."
+  sector: "Corusca"
+  grid_square: "L-9"
+  climate: "Temperate"
+  population: "Nearly 3 trillion"
+  natives: "Human"
+  day_hours: 24
+  diameter_km: 12240
+  suns: 1
+  moons: 4
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/8/84/CoruscantGlobeE1.png/revision/latest/scale-to-width-down/300?cb=20240513175137"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/6/66/Coruscant_landscape_RotS.png/revision/latest/scale-to-width-down/1000?cb=20140825132625"
+  wiki_url: "https://starwars.fandom.com/wiki/Coruscant"
 - name: Dagobah
   region: Outer Rim
   map_x: 369
@@ -47,6 +99,18 @@
   terrain: "Swamp and fog"
   known_for: Swamps
   about: "No port, no lights and no dry ground. If the ship sinks, ask the locals for a lift."
+  sector: "Sluis"
+  grid_square: "M-19"
+  climate: "Hot and humid"
+  population: "At least 1"
+  natives: "Tash"
+  day_hours: 23
+  diameter_km: 14410
+  suns: 1
+  moons: 1
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/7/7d/Dagobah-CGSWG.png/revision/latest/scale-to-width-down/300?cb=20241208214847"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/1/17/Dragonsnake_Bog.jpg/revision/latest/scale-to-width-down/1000?cb=20091008000655"
+  wiki_url: "https://starwars.fandom.com/wiki/Dagobah"
 - name: Dathomir
   region: Outer Rim
   map_x: 1329
@@ -54,6 +118,18 @@
   terrain: "Red forests and swamps"
   known_for: The Nightsisters
   about: "Be polite at the door. The customers can tell if you were not."
+  sector: "Quelii"
+  grid_square: "O-6"
+  climate: "Temperate"
+  population: "About 8,000"
+  natives: "Dathomirian"
+  day_hours: 24
+  diameter_km: 10460
+  suns: 1
+  moons: 4
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/3/34/DathomirJFO.jpg/revision/latest/scale-to-width-down/300?cb=20200222032237"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/9/94/Unidentified_Nightbrother_village_from_JFO.jpg/revision/latest/scale-to-width-down/1000?cb=20201129224234"
+  wiki_url: "https://starwars.fandom.com/wiki/Dathomir"
 - name: Endor
   region: Outer Rim
   map_x: 535
@@ -61,6 +137,16 @@
   terrain: "Forest moon"
   known_for: Forests and Ewoks
   about: "The Ewoks are delighted by every delivery, whoever it was for."
+  sector: "Moddell"
+  grid_square: "H-16"
+  population: "Over 30 million"
+  natives: "Ewok and others"
+  day_hours: 18
+  diameter_km: 4900
+  suns: 2
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/1/1d/Endor_BF2.png/revision/latest/scale-to-width-down/300?cb=20171014232605"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/d/dd/ST-ewokvillage.jpg/revision/latest/scale-to-width-down/1000?cb=20070811234556"
+  wiki_url: "https://starwars.fandom.com/wiki/Endor"
 - name: Exegol
   region: Unknown Regions
   map_x: 1165
@@ -68,6 +154,15 @@
   terrain: "Barren, with constant lightning"
   known_for: Not appearing on charts
   about: "Nobody admits to ordering anything from here. Ask for payment first."
+  grid_square: "F-7"
+  climate: "Hot, dry and stormy"
+  day_hours: 1272
+  diameter_km: 13649
+  suns: 1
+  moons: 0
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/4/40/Exegol-TROSTGG.png/revision/latest/scale-to-width-down/300?cb=20250131030648"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/9/9c/SteadfastExegol-TROS.jpg/revision/latest/scale-to-width-down/1000?cb=20200425153931"
+  wiki_url: "https://starwars.fandom.com/wiki/Exegol"
 - name: Felucia
   region: Outer Rim
   map_x: 1372
@@ -75,6 +170,18 @@
   terrain: "Giant fungi and jungle"
   known_for: Exotic plants
   about: "Everything here grows quickly, including on the cargo."
+  sector: "Thanium"
+  grid_square: "R-6"
+  climate: "Hot and humid"
+  population: "425 million"
+  natives: "Felucian"
+  day_hours: 34
+  diameter_km: 9100
+  suns: 1
+  moons: 8
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/a/a2/Felucia_SWCT.png/revision/latest/scale-to-width-down/300?cb=20181010054430"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/2/27/Felucia-wide.png/revision/latest/scale-to-width-down/1000?cb=20130216014930"
+  wiki_url: "https://starwars.fandom.com/wiki/Felucia"
 - name: Hoth
   region: Outer Rim
   map_x: 420
@@ -83,6 +190,17 @@
   port: Echo Base
   known_for: Being cold
   about: "No refrigeration needed. Do not stay out after dark."
+  sector: "Anoat"
+  grid_square: "K-18"
+  climate: "Frigid"
+  population: "Fewer than 10"
+  day_hours: 23
+  diameter_km: 7200
+  suns: 1
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/a/a1/Hoth-2024SWHyperspace.png/revision/latest/scale-to-width-down/300?cb=20251122012415"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/4/45/BiomesHoth.png/revision/latest/scale-to-width-down/1000?cb=20230619040733"
+  wiki_url: "https://starwars.fandom.com/wiki/Hoth"
 - name: Ilum
   region: Unknown Regions
   map_x: 1190
@@ -90,6 +208,15 @@
   terrain: "Ice, snow and crystal caves"
   known_for: Kyber crystals
   about: "Fragile goods going out, warm socks coming in."
+  sector: "7G"
+  grid_square: "G-7"
+  climate: "Frigid"
+  population: "5,200"
+  day_hours: 66
+  diameter_km: 660
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/8/84/IlumJFO.jpg/revision/latest/scale-to-width-down/300?cb=20200222045514"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/0/02/Jedi_Temple_Ilum.png/revision/latest/scale-to-width-down/1000?cb=20150107023326"
+  wiki_url: "https://starwars.fandom.com/wiki/Ilum"
 - name: Jakku
   region: Inner Rim
   map_x: 806
@@ -98,6 +225,16 @@
   port: Niima Outpost
   known_for: Scavenging
   about: "Never leave a ship unattended here. It will be sold back to you by the part."
+  grid_square: "I-13"
+  climate: "Hot days and cold nights"
+  natives: "Teedo and Uthuthma"
+  day_hours: 27
+  diameter_km: 6400
+  suns: 1
+  moons: 2
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/f/ff/Jakku-PoeDameronFlightLog.png/revision/latest/scale-to-width-down/300?cb=20251031044441"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/d/da/Graveyard_of_Giants_chase.png/revision/latest/scale-to-width-down/1000?cb=20160416060055"
+  wiki_url: "https://starwars.fandom.com/wiki/Jakku"
 - name: Jedha
   region: Mid Rim
   map_x: 987
@@ -106,6 +243,16 @@
   port: Jedha City
   known_for: Temples and kyber crystals
   about: "Pilgrims have right of way, and there are a lot of pilgrims."
+  sector: "Terrabe"
+  grid_square: "H-10"
+  climate: "Cold"
+  population: "11.3 million"
+  day_hours: 23
+  diameter_km: 11263
+  suns: 1
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/Jedha_SWCT.png/revision/latest/scale-to-width-down/300?cb=20241209022809"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/e/ef/Jedha_city.jpg/revision/latest/scale-to-width-down/1000?cb=20160812085201"
+  wiki_url: "https://starwars.fandom.com/wiki/Jedha"
 - name: Kamino
   region: Wild Space
   map_x: 680
@@ -114,6 +261,14 @@
   port: Tipoca City
   known_for: Cloning
   about: "It is raining. Wrap everything twice."
+  population: "1 billion"
+  natives: "Kaminoan"
+  day_hours: 27
+  diameter_km: 19270
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/1/1c/Kamino-SWCT.png/revision/latest/scale-to-width-down/300?cb=20251031043524"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/TipocaCity-CC.png/revision/latest/scale-to-width-down/1000?cb=20130505022521"
+  wiki_url: "https://starwars.fandom.com/wiki/Kamino"
 - name: Kashyyyk
   region: Mid Rim
   map_x: 1086
@@ -122,6 +277,18 @@
   port: Kachirho
   known_for: Timber
   about: "Deliveries go to the right tree, not the right street. Let the Wookiee win any argument about the signature."
+  sector: "Mytaranor"
+  grid_square: "P-9"
+  climate: "Temperate"
+  population: "56 million"
+  natives: "Wookiee"
+  day_hours: 26
+  diameter_km: 12765
+  suns: 1
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/e/ea/Kashyyyk-SW-MTHC.png/revision/latest/scale-to-width-down/300?cb=20251122015233"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/8/8d/Kachirho_BF2.jpg/revision/latest/scale-to-width-down/1000?cb=20171130001630"
+  wiki_url: "https://starwars.fandom.com/wiki/Kashyyyk"
 - name: Kessel
   region: Outer Rim
   map_x: 1100
@@ -129,6 +296,16 @@
   terrain: "Mines and barren rock"
   known_for: Spice mining
   about: "Pilots like to mention how quickly they got here. Nobody has asked."
+  sector: "Kessel"
+  grid_square: "T-10"
+  climate: "Hot and humid"
+  population: "10,000"
+  day_hours: 12
+  diameter_km: 7200
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/e/e5/Kessel-SWCT.png/revision/latest/scale-to-width-down/300?cb=20181015054435"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/a/ab/Spice_Mines_of_Kessel.png/revision/latest/scale-to-width-down/1000?cb=20180128014404"
+  wiki_url: "https://starwars.fandom.com/wiki/Kessel"
 - name: Lothal
   region: Outer Rim
   map_x: 1318
@@ -137,6 +314,16 @@
   port: Capital City
   known_for: Farming and mining
   about: "Wide open plains and plenty of parking. The loth-cats sit on the cargo."
+  sector: "Lothal"
+  grid_square: "U-7"
+  climate: "Temperate"
+  population: "285 million"
+  diameter_km: 11345
+  suns: 1
+  moons: 2
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/a/ac/Lothal-SM.png/revision/latest/scale-to-width-down/300?cb=20200909025000"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/a/a7/SWR_Capital_City_Post_Endor.jpg/revision/latest/scale-to-width-down/1000?cb=20180307002443"
+  wiki_url: "https://starwars.fandom.com/wiki/Lothal"
 - name: Mandalore
   region: Outer Rim
   map_x: 1268
@@ -145,6 +332,18 @@
   port: Sundari
   known_for: Armor
   about: "Nobody takes their helmet off to sign. Accept the glove print."
+  sector: "Mandalore"
+  grid_square: "O-7"
+  climate: "Hot, dry and stormy"
+  population: "4 million"
+  natives: "Alamite"
+  day_hours: 19
+  diameter_km: 9200
+  suns: 1
+  moons: 2
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/3/34/Mandalore-2025ToppsSWHyperspace.png/revision/latest/scale-to-width-down/300?cb=20260219064951"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/c/c4/Mandalore_surface_after_Purge.png/revision/latest/scale-to-width-down/1000?cb=20230312072641"
+  wiki_url: "https://starwars.fandom.com/wiki/Mandalore"
 - name: Mustafar
   region: Outer Rim
   map_x: 337
@@ -152,6 +351,18 @@
   terrain: "Volcanoes and lava"
   known_for: Mining
   about: "Not recommended for candles, chocolate or ice cream."
+  sector: "Atravis"
+  grid_square: "L-19"
+  climate: "Hot and stormy, with ash"
+  population: "15,000 to 20,000"
+  natives: "Mustafarian"
+  day_hours: 36
+  diameter_km: 4200
+  suns: 1
+  moons: 1
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/6/61/Mustafar-TROSGG.png/revision/latest/scale-to-width-down/300?cb=20200722072411"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/1/1f/MustafarSurface-MF85.png/revision/latest/scale-to-width-down/1000?cb=20260311134103"
+  wiki_url: "https://starwars.fandom.com/wiki/Mustafar"
 - name: Naboo
   region: Mid Rim
   map_x: 559
@@ -160,6 +371,18 @@
   port: Theed
   known_for: Plasma and art
   about: "The prettiest dock on the list. Mind the swamp, and whoever lives in it."
+  sector: "Chommell"
+  grid_square: "O-17"
+  climate: "Temperate"
+  population: "4.5 billion"
+  natives: "Gungan"
+  day_hours: 26
+  diameter_km: 12120
+  suns: 1
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/f/f0/Naboo_planet.png/revision/latest/scale-to-width-down/300?cb=20251122020213"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/0/01/Theed-MoaTM.png/revision/latest/scale-to-width-down/1000?cb=20121002233339"
+  wiki_url: "https://starwars.fandom.com/wiki/Naboo"
 - name: Nal Hutta
   region: Hutt Space
   map_x: 948
@@ -167,6 +390,13 @@
   terrain: "Swamps and polluted cities"
   known_for: The Hutts
   about: "Everything here is negotiable, including whether you may leave."
+  grid_square: "S-12"
+  climate: "Hot and humid"
+  natives: "Hutt"
+  moons: 1
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/0/0d/NalHutta-HFZ.png/revision/latest/scale-to-width-down/300?cb=20130517035000"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/1/14/Bilbousa.png/revision/latest/scale-to-width-down/1000?cb=20130602044541"
+  wiki_url: "https://starwars.fandom.com/wiki/Nal_Hutta"
 - name: Nevarro
   region: Outer Rim
   map_x: 301
@@ -175,6 +405,14 @@
   port: Nevarro City
   known_for: Bounty hunting
   about: "A respectable trading town these days. Watch where you step outside it."
+  sector: "Dalicron"
+  grid_square: "K-20"
+  population: "4 million"
+  diameter_km: 8006
+  suns: 1
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/0/0e/Nevarro-CGSWG.png/revision/latest/scale-to-width-down/300?cb=20241209031120"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/b/b5/Lavafields.png/revision/latest/scale-to-width-down/1000?cb=20220221031225"
+  wiki_url: "https://starwars.fandom.com/wiki/Nevarro"
 - name: Ryloth
   region: Outer Rim
   map_x: 539
@@ -183,6 +421,18 @@
   port: Lessu
   known_for: Ryll mining
   about: "Dry, dusty and proud of it. Deliveries up the mountain take a head for heights."
+  sector: "Gaulus"
+  grid_square: "R-17"
+  climate: "Hot and humid"
+  population: "1.5 billion"
+  natives: "Twi'lek"
+  day_hours: 30
+  diameter_km: 10600
+  suns: 1
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/9/96/Ryloth-Homecoming.png/revision/latest/scale-to-width-down/300?cb=20200517155255"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/a/a0/WesternOutskirts-DD.png/revision/latest/scale-to-width-down/1000?cb=20220113012759"
+  wiki_url: "https://starwars.fandom.com/wiki/Ryloth"
 - name: Scarif
   region: Outer Rim
   map_x: 704
@@ -190,6 +440,16 @@
   terrain: "Tropical islands and shallow sea"
   known_for: Beaches
   about: "The nicest beaches on the list. Unloading always seems to take all day."
+  sector: "Abrion"
+  grid_square: "S-15"
+  climate: "Temperate to tropical"
+  population: "475,000"
+  diameter_km: 9112
+  suns: 1
+  moons: 0
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/6/6d/Scarif_SWCT.png/revision/latest/scale-to-width-down/300?cb=20181010053537"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/1/1f/Citadel_Landing_Zone_SWDL.png/revision/latest/scale-to-width-down/1000?cb=20180728185842"
+  wiki_url: "https://starwars.fandom.com/wiki/Scarif"
 - name: Tatooine
   region: Outer Rim
   map_x: 602
@@ -198,6 +458,18 @@
   port: Mos Eisley
   known_for: Moisture farming
   about: "Sand gets into everything. Seal the crates, then seal them again."
+  sector: "Arkanis"
+  grid_square: "R-16"
+  climate: "Hot and arid"
+  population: "200,000"
+  natives: "Jawa and Tusken Raider"
+  day_hours: 23
+  diameter_km: 10465
+  suns: 2
+  moons: 3
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/b/b0/Tatooine_TPM.png/revision/latest/scale-to-width-down/300?cb=20241209041104"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/8/8c/Dune_Sea_trek_TCW.png/revision/latest/scale-to-width-down/1000?cb=20121008212857"
+  wiki_url: "https://starwars.fandom.com/wiki/Tatooine"
 - name: Utapau
   region: Outer Rim
   map_x: 348
@@ -206,6 +478,18 @@
   port: Pau City
   known_for: Cities in sinkholes
   about: "The city is down the hole. So is anything that rolls off the landing pad."
+  sector: "Tarabba"
+  grid_square: "N-19"
+  climate: "Temperate"
+  population: "95 million"
+  natives: "Pau'an and Utai"
+  day_hours: 17
+  diameter_km: 12900
+  suns: 1
+  moons: 9
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/c/ce/UtapauRotS.png/revision/latest/scale-to-width-down/300?cb=20160118063015"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/a/ae/Pau_City_Sinkhole.png/revision/latest/scale-to-width-down/1000?cb=20130218010424"
+  wiki_url: "https://starwars.fandom.com/wiki/Utapau"
 - name: Yavin 4
   region: Outer Rim
   map_x: 1366
@@ -213,3 +497,11 @@
   terrain: "Jungle and ancient temples"
   known_for: Temples
   about: "A jungle moon with excellent parking for a place nobody admits to using."
+  sector: "Gordian Reach"
+  grid_square: "P-6"
+  climate: "Temperate to tropical"
+  population: "1,000"
+  diameter_km: 10200
+  picture_url: "https://static.wikia.nocookie.net/starwars/images/d/d4/Yavin-4-SWCT.png/revision/latest/scale-to-width-down/300?cb=20181015023938"
+  scenery_url: "https://static.wikia.nocookie.net/starwars/images/6/67/MassassiOutpost-CineFex151.png/revision/latest/scale-to-width-down/1000?cb=20250215172741"
+  wiki_url: "https://starwars.fandom.com/wiki/Yavin_4"

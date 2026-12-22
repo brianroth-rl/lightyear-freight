@@ -65,6 +65,11 @@ class Destination < ApplicationRecord
     tariffs.select { |tariff| tariff.persisted? && tariff.starts_on <= date }.max_by(&:starts_on)
   end
 
+  # Who or where most delivered jobs come from, with how many, or nil. `column` is on jobs.
+  def most_common(column)
+    jobs.delivered.group(column).order(Arel.sql("COUNT(*) DESC"), column).limit(1).count.first
+  end
+
   def amount_billed
     InvoiceLine.joins(invoice: :job).where(jobs: { destination: name }).sum(:amount)
   end

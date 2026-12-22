@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000005) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000006) do
   create_table "auto_review_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.boolean "enabled", default: false, null: false
     t.decimal "daily_limit_usd", precision: 6, scale: 2, default: "0.25", null: false
@@ -109,6 +109,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000005) do
     t.datetime "updated_at", null: false
     t.integer "map_x"
     t.integer "map_y"
+    t.string "picture_url", limit: 500
+    t.string "scenery_url", limit: 500
+    t.string "wiki_url"
+    t.string "sector"
+    t.string "grid_square"
+    t.string "climate"
+    t.string "population"
+    t.string "natives"
+    t.integer "day_hours"
+    t.integer "diameter_km"
+    t.integer "suns"
+    t.integer "moons"
     t.index ["name"], name: "index_destinations_on_name", unique: true
   end
 

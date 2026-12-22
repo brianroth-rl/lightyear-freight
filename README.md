@@ -81,7 +81,8 @@ After changing the Gemfile, run `docker compose up --build -d`.
 
 To fill in customer details in a database from before they existed, which changes nothing else, run
 `docker compose exec app rake db:migrate customers:profiles`. To add the destinations and the lanes between them, run
-`docker compose exec app rake db:migrate destinations:load`.
+`docker compose exec app rake db:migrate destinations:load`. To fill in pictures and planet facts for destinations
+from before those existed, run `docker compose exec app rake db:migrate destinations:profiles`.
 
 ## Two years of history
 
@@ -99,9 +100,9 @@ The answer key is in `db/seeds/history.yml`.
 - **`db/seeds/scenarios.yml` is the answer key** for the problems planted in the data. Reading it
   spoils the fun of finding them.
 - **Customer pictures** are robots from robohash.dark-gaming.com, which is only sent a number, never a name.
-- **Pilot pictures** are shown straight from Wookieepedia, the Star Wars wiki. They belong to their owners and are
+- **Pilot and destination pictures** are shown straight from Wookieepedia, the Star Wars wiki. They belong to their owners and are
   for personal use only, so replace them before sharing this app.
-- Both kinds of picture need an internet connection.
+- All of these pictures need an internet connection.
 - **Table filters and sorting** use Ransack. A model's `ransackable_attributes` lists what it allows.
 - **Styling** is Tailwind CSS with daisyUI. The app container rebuilds the CSS when a view changes.
   `app/assets/tailwind/daisyui.mjs` is daisyUI 5.8.3, copied from its GitHub release.

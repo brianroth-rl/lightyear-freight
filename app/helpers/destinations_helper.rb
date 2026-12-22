@@ -42,4 +42,32 @@ module DestinationsHelper
     down = 0.4 + NAME_MOVES.fetch(place.name, 0)
     [place.map_x + (left ? -gap : gap), place.map_y + (gap * down), left ? "end" : "start"]
   end
+
+  # Shown straight from the Star Wars wiki, like the pilots. We don't keep a copy.
+  def destination_picture(place)
+    image_tag place.picture_url,
+              alt: "#{place.name} from space", width: 128, height: 128, referrerpolicy: "no-referrer",
+              class: "size-28 shrink-0 rounded-full border-4 border-base-100 bg-black object-cover sm:size-32"
+  end
+
+  # Such as "2 suns, 3 moons". A number we don't know is left out.
+  def sky_text(place)
+    known = { "sun" => place.suns, "moon" => place.moons }.compact
+    known.map { |name, count| count.zero? ? "no #{name}s" : pluralize(count, name) }.join(", ").upcase_first.presence
+  end
+
+  # Exegol's day lasts 53 of ours.
+  def day_length_text(hours)
+    return if hours.nil?
+
+    hours < 100 ? pluralize(hours, "hour") : "#{(hours / 24.0).round} standard days"
+  end
+
+  # Such as a link to a customer, then "12 jobs".
+  def most_common_text(found, &)
+    return "None yet" if found.nil?
+
+    key, count = found
+    safe_join([capture(key, &), ", #{pluralize(count, 'job')}"])
+  end
 end

@@ -115,6 +115,36 @@ RSpec.describe "Destinations" do
       expect(text).to include("Known for Salvage", "Terrain Scrapyards", "Main port Ord Mantell City", "Customers based here 1")
     end
 
+    it "shows the pictures and planet facts, without telling the wiki which page they are on", :aggregate_failures do
+      mantell.update!(picture_url: "https://example.com/globe.png", scenery_url: "https://example.com/view.png", wiki_url: "https://example.com/wiki",
+                      climate: "Temperate", natives: "Savrip", sector: "Bright Jewel", grid_square: "L-7", day_hours: 26, diameter_km: 14_050, suns: 1, moons: 0)
+      get destination_path(mantell)
+
+      panel = Nokogiri::HTML(response.body).at_css("[aria-label=Summary]")
+      expect(panel.css("img").map { |image| image.to_h.values_at("src", "alt", "referrerpolicy") }).to eq(
+        [["https://example.com/view.png", "Scenery on Ord Mantell", "no-referrer"], ["https://example.com/globe.png", "Ord Mantell from space", "no-referrer"]]
+      )
+      expect(panel.at_css("a[href='https://example.com/wiki']")["rel"]).to eq("noreferrer")
+      expect(panel.text.squish).to include("Climate Temperate", "Native species Savrip", "Sector Bright Jewel", "Galactic grid L-7", "26 hours", "14,050 km", "1 sun, no moons")
+      expect(panel.text).not_to include("Population")
+      mantell.update!(day_hours: 1_272, suns: nil)
+      get destination_path(mantell)
+      expect(response.body).to include("53 standard days", "No moons")
+    end
+
+    it "shows who and where most deliveries come from, with links", :aggregate_failures do
+      regular = create(:customer, name: "Regular & Co")
+      often = create(:pilot, name: "Often Here")
+      2.times { create(:job, :delivered, destination: "Ord Mantell", origin: "Kessel", customer: regular, pilot: often) }
+      create(:job, :delivered, destination: "Ord Mantell", delivered_at: 1.minute.ago, reference: "LF-77")
+      3.times { create(:job, destination: "Ord Mantell") }
+      get destination_path(mantell)
+
+      panel = Nokogiri::HTML(response.body).at_css("[aria-label=Summary]")
+      expect(panel.text.squish).to include("Regular & Co, 2 jobs", "Often Here, 2 jobs", "Kessel, 2 jobs", "Last delivery LF-77, ")
+      expect(panel.css("a").pluck("href")).to include("/customers/#{regular.id}", "/pilots/#{often.id}", "/destinations/kessel", "/jobs/LF-77")
+    end
+
     it "lists only the jobs delivering there, with filters and sorting", :aggregate_failures do
       create(:job, destination: "Ord Mantell", reference: "LF-1", cargo: "Cheese", promised_at: 1.day.ago)
       create(:job, :in_transit, destination: "Ord Mantell", reference: "LF-2", cargo: "Bells")
@@ -134,7 +164,7 @@ RSpec.describe "Destinations" do
     it "copes with no jobs or details, and an unknown place", :aggregate_failures do
       get destination_path(kessel)
       expect(response.body).to include("No jobs yet.", "None yet")
-      expect(response.body).not_to include("Terrain", "Main port")
+      expect(response.body).not_to include("Terrain", "Main port", "Climate", "Wookieepedia", "from space", "Scenery on")
       get "/destinations/tatooine"
       expect(response).to have_http_status(:not_found)
     end
