@@ -1,5 +1,7 @@
 class Job < ApplicationRecord
   belongs_to :customer, class_name: "Account"
+  # Jobs from before there were sellers have none.
+  belongs_to :seller, class_name: "Account", optional: true
   belongs_to :pilot
   has_many :events, class_name: "JobEvent", dependent: :destroy
   has_many :notes, dependent: :destroy
@@ -19,6 +21,7 @@ class Job < ApplicationRecord
   validates :delivered_at, presence: true, if: :delivered?
   validates :tariff_rate, numericality: { in: 0..100 }, allow_nil: true
   validates :tariff_amount, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, presence: { if: :tariff_rate }, allow_nil: true
+  validates :seller_id, comparison: { other_than: :customer_id }, allow_nil: true
   validate :delivered_after_pickup
 
   # By date, not id, because older jobs can be added later.
@@ -122,7 +125,7 @@ class Job < ApplicationRecord
 
   # What the jobs table may be filtered and sorted by. Ransack refuses anything else.
   def self.ransackable_attributes(_auth_object = nil)
-    %w[reference cargo origin destination status promised_at pilot_id route distance]
+    %w[reference cargo origin destination status promised_at pilot_id seller_id route distance]
   end
 
   def self.ransackable_associations(_auth_object = nil)

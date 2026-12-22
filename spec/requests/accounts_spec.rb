@@ -61,7 +61,7 @@ RSpec.describe "Accounts" do
     create(:job, customer:, cargo: "Goat cheese")
     get account_path(customer)
     page = Nokogiri::HTML(response.body)
-    expect(page.css("nav[aria-label='Account details'] a").map(&:text)).to eq(%w[Items Purchases Invoices])
+    expect(page.css("nav[aria-label='Account details'] a").map(&:text)).to eq(%w[Items Sales Purchases Invoices])
     expect(page.css("tbody td").map(&:text)).to eq(["Force pikes"])
     expect(page.at_css("[aria-label=Summary]").text).to include("Seller")
 
@@ -69,7 +69,7 @@ RSpec.describe "Accounts" do
     expect(response.body).to include("Goat cheese")
     get account_path(create(:account), tab: "items")
     expect(Nokogiri::HTML(response.body).css("nav[aria-label='Account details'] a").map(&:text)).to eq(%w[Purchases Invoices])
-    expect(response.body).not_to include("Seller", "Wookieepedia")
+    expect(Nokogiri::HTML(response.body).at_css("[aria-label=Summary]").text).not_to include("Seller", "Wookieepedia")
   end
 
   describe "the summary" do

@@ -6,7 +6,7 @@
     <%= late_badge(@job) %>
   </div>
   <p class="mt-1 text-base-content/70">
-    <%= @job.cargo %> for <%= link_to @job.customer.name, account_path(@job.customer), class: "link" %>
+    <%= @job.cargo %><% if @job.seller %> from <%= link_to @job.seller.name, account_path(@job.seller), class: "link" %><% end %> for <%= link_to @job.customer.name, account_path(@job.customer), class: "link" %>
   </p>
   <% steps = JobStep.available_for(@job) %>
   <% carrying = @job.scheduled? ? @job.pilot_carrying : [] %>

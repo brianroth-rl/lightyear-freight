@@ -4,7 +4,7 @@ class DestinationsController < ApplicationController
 
   FILTERS = %i[name_or_known_for_cont region_eq in_progress with_tariff].freeze
   JOB_FILTERS = %i[
-    reference_or_cargo_or_customer_name_or_pilot_name_cont status_eq pilot_id_eq promised_at_gteq promised_at_by late
+    reference_or_cargo_or_customer_name_or_pilot_name_cont status_eq pilot_id_eq promised_at_gteq promised_at_by late seller_id_eq
   ].freeze
   # The tab in the address => its name on the page.
   TABS = { "jobs" => "Jobs", "nearest" => "Nearby systems", "tariff" => "Tariff" }.freeze
@@ -29,6 +29,6 @@ class DestinationsController < ApplicationController
 
   def load_jobs
     @search = table_search(@destination.jobs, filters: JOB_FILTERS, sort: "promised_at desc")
-    @jobs = table_page(@search.result.includes(:customer, :pilot))
+    @jobs = table_page(@search.result.includes(:customer, :seller, :pilot))
   end
 end

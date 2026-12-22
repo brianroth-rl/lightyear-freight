@@ -23,34 +23,41 @@ module Scoring
       @entry.fetch("messages").map { |message| format(message, dates).strip }
     end
 
-    # Booking field => the right value. :any means anything but blank.
+    # Booking field => the right value. :any means anything but blank, and :either means it doesn't matter.
     def expected
       key = @entry.fetch("expected")
       {
-        "customer_id" => key["customer"] && Account.find_by!(name: key["customer"]).id, "cargo" => key["cargo"],
-        "mass_tonnes" => key["weight"], "origin" => key["origin"], "destination" => key["destination"],
+        "customer_id" => account(key["customer"])&.id, "seller_id" => account(key["seller"])&.id, "cargo" => key["item"],
+        "mass_tonnes" => key["weight"], "origin" => key["origin"] == "either" ? :either : key["origin"], "destination" => key["destination"],
         "promised_at" => key["days"] && Time.zone.parse("#{@today + key['days']} #{key.fetch('time', '17:00')}"),
         "pilot_id" => pilot(key["pilot"]), "quoted_price" => key["price"] || suggested_price(key)
       }
     end
 
-    # The customers, pilots and systems it needs that aren't in the database.
+    # The accounts, items, pilots and systems it needs that aren't in the database.
     def missing
       key = @entry.fetch("expected")
       [
-        (key["customer"] if key["customer"] && !Account.exists?(name: key["customer"])),
+        *key.values_at("customer", "seller").compact.reject { |name| Account.exists?(name:) },
+        (key["item"] if key["item"] && !Item.exists?(name: key["item"])),
         (key["pilot"] if key["pilot"] && key["pilot"] != "any" && !Pilot.active.exists?(name: key["pilot"])),
-        *(key.values_at("origin", "destination").compact - Job.systems)
+        *(key.values_at("origin", "destination").compact - Job.systems - ["either"])
       ].compact
     end
 
     private
 
-    # With the distance, if the request gives both ends.
+    def account(name)
+      name && Account.find_by!(name:)
+    end
+
+    # With the distance, if the request gives both ends. Any price will do if an end may be either.
     def suggested_price(key)
       return if key["weight"].nil?
 
       ends = key.values_at("origin", "destination").compact
+      return :any if ends.include?("either")
+
       distance = StarMap.new.route(*ends)&.distance if ends.size == 2
       SuggestedPrice.for(key["weight"], distance:)&.amount
     end

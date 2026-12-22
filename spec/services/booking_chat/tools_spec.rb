@@ -4,6 +4,7 @@ RSpec.describe BookingChat::Tools do
   let(:booking) { Booking.create! }
   let(:tools) { described_class.new(booking) }
   let!(:customer) { create(:customer, name: "The Left Sock Foundation", contact_name: "Lefty") }
+  let!(:seller) { create(:account, name: "Boot & Sock", home_system: "Naboo", items: [Item.new(name: "Wool socks"), Item.new(name: "Boots")]) }
   let!(:pilot) { create(:pilot, name: "Ric Olie", licence: "Light freight") }
 
   before { create(:job, customer:, pilot:, origin: "Naboo", destination: "Kessel", mass_tonnes: 40, quoted_price: 1_400, promised_at: 1.month.ago) }
@@ -15,13 +16,30 @@ RSpec.describe BookingChat::Tools do
 
   it "looks things up", :aggregate_failures do
     expect(run("find_customers", search: "left SOCK")["matches"].sole).to include("id" => customer.id, "contact" => "Lefty", "past_due_credits" => 0)
-    expect(run("find_customers", search: "100%")).to eq("matches" => [], "every_customer" => [{ "id" => customer.id, "name" => customer.name }])
+    expect(run("find_customers", search: "100%")).to eq("matches" => [], "every_customer" => [seller, customer].map { |one| { "id" => one.id, "name" => one.name } })
     expect(run("past_jobs", customer_id: customer.id).sole).to include("origin" => "Naboo", "price_credits" => 1_400, "late" => true)
     create(:pilot, status: :grounded)
     expect(run("pilots").sole).to include("name" => "Ric Olie", "license" => "Light freight", "jobs_in_progress" => 1, "flying_now" => false)
     create(:job, :in_transit, pilot:)
     expect(run("pilots").sole).to include("jobs_in_progress" => 2, "flying_now" => true)
     expect(run("suggest_price", weight_metric_tons: 40)).to include("suggested_credits" => 1_400)
+  end
+
+  it "finds who sells an item, and never takes one that isn't on the list", :aggregate_failures do
+    other = create(:account, name: "Hats", items: [Item.new(name: "Top hats")])
+    expect(run("find_sellers", search: "SOCKS wool")["matches"].sole)
+      .to eq("id" => seller.id, "name" => "Boot & Sock", "home_system" => "Naboo", "items" => ["Boots", "Wool socks"])
+    expect(run("find_sellers", search: "sock boots")["matches"].pluck("id")).to eq([seller.id])
+    expect(run("find_sellers", search: "spoons")["every_seller"].pluck("id")).to eq([seller.id, other.id])
+    expect(run("find_sellers", search: "")["matches"]).to be_empty
+
+    expect(run("update_booking", item: "Boots")["refused"]["item"]).to include("before the seller")
+    result = run("update_booking", seller_id: seller.id, item: "Spoons")
+    expect(result["refused"].keys).to eq(["item"])
+    expect(result["refused"]["item"]).to include("isn't on Boot & Sock's list, which has Boots and Wool socks")
+    expect(run("update_booking", seller_id: customer.id)["refused"]["seller"]).to include("nothing to sell")
+    expect(run("update_booking", customer_id: seller.id)["refused"]["customer"]).to include("can't also be the customer")
+    expect(booking.reload).to have_attributes(seller:, customer: nil, cargo: nil, origin: "Naboo")
   end
 
   it "lists the most available pilots first" do
@@ -45,35 +63,35 @@ RSpec.describe BookingChat::Tools do
   describe "update_booking" do
     it "fills in the booking, with 17:00 and the suggested price when none is given", :aggregate_failures do
       friday = 5.days.from_now.to_date
-      result = run("update_booking", customer_id: customer.id, cargo: "Socks", weight_metric_tons: 40, origin: "Naboo",
+      result = run("update_booking", customer_id: customer.id, seller_id: seller.id, item: "Boots", weight_metric_tons: 40, origin: "Naboo",
                                      destination: "Kessel", promised_at: friday.iso8601, pilot_id: pilot.id)
 
       expect(result["refused"]).to be_empty
-      expect(result["booking"]).to include("customer" => { "id" => customer.id, "name" => customer.name }, "price_credits" => 1_400)
+      expect(result["booking"]).to include("customer" => { "id" => customer.id, "name" => customer.name, "home_system" => "Vega" }, "price_credits" => 1_400)
       expect(booking.reload).to have_attributes(
-        customer:, pilot:, cargo: "Socks", promised_at: friday.in_time_zone.change(hour: 17), quoted_price: 1_400, hand_set: []
+        customer:, seller:, pilot:, cargo: "Boots", promised_at: friday.in_time_zone.change(hour: 17), quoted_price: 1_400, hand_set: []
       )
       expect(tools.changed_fields).to match_array(Booking::FIELDS)
     end
 
     it "saves the good values and says why the others were refused", :aggregate_failures do
-      result = run("update_booking", cargo: "Socks", origin: "Earth", destination: "Kessel", promised_at: "2026-02-31", weight_metric_tons: -3, customer_id: 0)
+      result = run("update_booking", seller_id: seller.id, item: "Boots", origin: "Earth", destination: "Kessel", promised_at: "2026-02-31", weight_metric_tons: -3, customer_id: 0)
 
-      expect(result["changed"]).to contain_exactly("cargo", "destination")
+      expect(result["changed"]).to contain_exactly("seller", "item", "origin", "destination")
       expect(result["refused"].keys).to contain_exactly("origin", "promised_at", "weight_metric_tons", "customer")
       expect(result["refused"]["origin"]).to include("isn't a system we serve")
       expect(run("update_booking", origin: "Kessel")["refused"]).to include("origin" => a_string_including("different from the origin"))
-      expect(booking.reload).to have_attributes(cargo: "Socks", origin: nil, destination: "Kessel")
+      expect(booking.reload).to have_attributes(cargo: "Boots", origin: "Naboo", destination: "Kessel")
     end
 
     it "leaves fields set by hand alone unless the manager asked", :aggregate_failures do
-      booking.change_by_hand(cargo: "Boots")
+      booking.change_by_hand(seller_id: seller.id, cargo: "Boots")
       booking.save!
-      expect(run("update_booking", cargo: "Socks", clear: ["cargo"])["refused"]["cargo"]).to include("set this by hand")
+      expect(run("update_booking", item: "Wool socks", clear: ["item"])["refused"]["item"]).to include("set this by hand")
       expect(booking.reload.cargo).to eq("Boots")
 
-      expect(run("update_booking", cargo: "Socks", replace_hand_set: true)["refused"]).to be_empty
-      expect(booking.reload).to have_attributes(cargo: "Socks", hand_set: [])
+      expect(run("update_booking", item: "Wool socks", replace_hand_set: true)["refused"]).to be_empty
+      expect(booking.reload).to have_attributes(cargo: "Wool socks", hand_set: ["seller_id"])
     end
 
     it "keeps a price the manager named when the weight changes, and can clear fields", :aggregate_failures do
@@ -97,7 +115,7 @@ RSpec.describe BookingChat::Tools do
 
     it "does nothing to a finished booking" do
       booking.discarded!
-      expect(run("update_booking", cargo: "Socks")).to eq("This booking is already discarded.")
+      expect(run("update_booking", item: "Boots")).to eq("This booking is already discarded.")
     end
   end
 end

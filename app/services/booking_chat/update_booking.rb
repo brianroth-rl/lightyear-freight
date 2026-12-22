@@ -4,10 +4,10 @@ module BookingChat
   class UpdateBooking
     # Our field => the name Claude uses
     NAMES = {
-      "customer_id" => "customer", "cargo" => "cargo", "mass_tonnes" => "weight_metric_tons", "origin" => "origin",
+      "customer_id" => "customer", "seller_id" => "seller", "cargo" => "item", "mass_tonnes" => "weight_metric_tons", "origin" => "origin",
       "destination" => "destination", "promised_at" => "promised_at", "pilot_id" => "pilot", "quoted_price" => "price_credits"
     }.freeze
-    INPUTS = NAMES.merge("customer_id" => "customer_id", "pilot_id" => "pilot_id").invert.freeze
+    INPUTS = NAMES.merge("customer_id" => "customer_id", "seller_id" => "seller_id", "pilot_id" => "pilot_id").invert.freeze
     DEFAULT_TIME = "17:00".freeze
 
     attr_reader :changed_fields
@@ -25,6 +25,7 @@ module BookingChat
 
         values = allowed(wanted)
         @booking.assign_attributes(values)
+        follow_accounts(values.keys)
         refuse_invalid(values.keys)
         save
       end
@@ -69,7 +70,14 @@ module BookingChat
         wrong.each { |field| refuse(field, message) }
         @booking.restore_attributes(wrong)
         fields -= wrong
+        follow_accounts(fields)
       end
+    end
+
+    # Starts again from what was saved, because an account that filled something in may just have been refused.
+    def follow_accounts(fields)
+      @booking.restore_attributes(Booking::FOLLOWERS - fields)
+      @booking.follow_accounts
     end
 
     def refuse(field, reason)

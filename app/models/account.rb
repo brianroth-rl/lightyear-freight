@@ -4,6 +4,8 @@ class Account < ApplicationRecord
 
   # The jobs it is the customer on, and pays for.
   has_many :jobs, foreign_key: :customer_id, inverse_of: :customer, dependent: :restrict_with_error
+  # The jobs it supplies the cargo for.
+  has_many :sales, class_name: "Job", foreign_key: :seller_id, inverse_of: :seller, dependent: :restrict_with_error
   has_many :invoices, through: :jobs
   has_many :items, -> { order(:name) }, dependent: :destroy, inverse_of: :account
 

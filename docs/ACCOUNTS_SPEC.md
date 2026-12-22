@@ -1,6 +1,6 @@
 # Accounts and arms: spec
 
-Status: **approved by Brian on 2026-12-21**. Stage 1 is built, and stage 2 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-21**. Stages 1 and 2 are built, and stage 3 is next. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 

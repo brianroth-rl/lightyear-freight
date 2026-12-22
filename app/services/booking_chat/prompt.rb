@@ -9,15 +9,19 @@ module BookingChat
     end
 
     def self.facts(booking)
-      customer = booking.customer
       pilot = booking.pilot
       {
-        customer: customer && { id: customer.id, name: customer.name }, cargo: booking.cargo, weight_metric_tons: booking.mass_tonnes,
+        customer: account_facts(booking.customer), seller: account_facts(booking.seller), item: booking.cargo,
+        weight_metric_tons: booking.mass_tonnes,
         origin: booking.origin, destination: booking.destination, promised_at: booking.promised_at&.strftime("%Y-%m-%d %H:%M"),
         pilot: pilot && pilot_facts(booking), price_credits: booking.quoted_price, tariff: tariff_facts(booking),
         suggested_price: price_facts(booking), trip: trip_facts(booking),
         set_by_hand: booking.hand_set.to_a.map { |field| UpdateBooking::NAMES.fetch(field) }
       }
+    end
+
+    def self.account_facts(account)
+      account && { id: account.id, name: account.name, home_system: account.home_system }
     end
 
     def self.pilot_facts(booking)

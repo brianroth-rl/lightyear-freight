@@ -2,10 +2,16 @@
 class Booking < ApplicationRecord
   include HasChat
 
-  FIELDS = %w[customer_id cargo mass_tonnes origin destination promised_at pilot_id quoted_price].freeze
-  NAMES = { "mass_tonnes" => "Weight", "quoted_price" => "Price", "promised_at" => "Promised time" }.freeze
+  FIELDS = %w[customer_id seller_id cargo mass_tonnes origin destination promised_at pilot_id quoted_price].freeze
+  NAMES = { "cargo" => "Item", "mass_tonnes" => "Weight", "quoted_price" => "Price", "promised_at" => "Promised time" }.freeze
+
+  # Where a job starts and ends, until somebody chooses otherwise.
+  HOMES = { "origin" => "seller", "destination" => "customer" }.freeze
+  # What an account can fill in or clear.
+  FOLLOWERS = [*HOMES.keys, "cargo"].freeze
 
   belongs_to :customer, class_name: "Account", optional: true
+  belongs_to :seller, class_name: "Account", optional: true
   belongs_to :pilot, optional: true
   belongs_to :job, optional: true
 
@@ -24,6 +30,8 @@ class Booking < ApplicationRecord
   validates :mass_tonnes, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 100_000 }, allow_nil: true
   validates :quoted_price, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 10_000_000 }, allow_nil: true
   validates :customer, presence: true, unless: -> { customer_id.nil? }
+  validates :seller, presence: true, unless: -> { seller_id.nil? }
+  validate :seller_can_sell_it
   validates :pilot, presence: true, unless: -> { pilot_id.nil? }
   validates :origin, :destination, inclusion: { in: ->(_) { Job.systems }, message: "isn't a system we serve" }, allow_nil: true
   validate :goes_somewhere
@@ -35,7 +43,7 @@ class Booking < ApplicationRecord
   validate :trip_can_be_made_in_time, on: :book
   validate :pilot_is_active, if: -> { pilot && (pilot_id_changed? || validation_context == :book) }
 
-  validates :customer, :pilot, :cargo, :mass_tonnes, :origin, :destination, :promised_at, :quoted_price, presence: true, on: :book
+  validates :customer, :seller, :pilot, :cargo, :mass_tonnes, :origin, :destination, :promised_at, :quoted_price, presence: true, on: :book
 
   # Error messages start with these names, which match the form.
   def self.human_attribute_name(attribute, options = {})
@@ -46,8 +54,26 @@ class Booking < ApplicationRecord
   def change_by_hand(values)
     assign_attributes(values)
     edited = changed & FIELDS
+    follow_accounts
     self.hand_set = (hand_set.to_a | edited).select { |field| self[field].present? }
     fill_in_price
+  end
+
+  # Fills in the origin and destination from where the two accounts are, and clears an item the seller doesn't have.
+  # It never replaces anything that was chosen, only what an account filled in before.
+  def follow_accounts
+    return unless customer_id_changed? || seller_id_changed?
+
+    # Emptied first, so that neither end is compared with where the other used to be.
+    places = HOMES.select { |place, role| follows?(place, role) }
+    places.each_key { |place| self[place] = nil }
+    places.each { |place, role| self[place] = home_of(role, place == "origin" ? destination : origin) }
+    self.cargo = nil if seller_id_changed? && !cargo_changed? && !on_sellers_list?
+  end
+
+  # The system both accounts are in, if they share one. Then one end has to be chosen.
+  def shared_home
+    customer.home_system if customer && seller && customer.home_system == seller.home_system
   end
 
   # Keeps the price in step with the weight and the trip, until somebody sets a price.
@@ -72,7 +98,7 @@ class Booking < ApplicationRecord
       rate = tariff_rate
       way = route
       job = Job.create!(
-        reference: Job.next_reference, customer:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
+        reference: Job.next_reference, customer:, seller:, pilot:, cargo:, mass_tonnes:, origin:, destination:, promised_at:, quoted_price:,
         tariff_rate: rate, tariff_amount: rate && Tariff.amount(quoted_price, rate),
         distance_light_years: way&.distance, route_stops: way&.stops, travel_hours: way&.travel_hours,
         distance_price: way && SuggestedPrice.distance_part(way.distance)
@@ -131,6 +157,38 @@ class Booking < ApplicationRecord
   end
 
   private
+
+  def follows?(place, role)
+    return false if attribute_changed?(place) || hand_set.to_a.include?(place)
+    return true if self[place].nil?
+
+    attribute_changed?("#{role}_id") && self[place] == Account.find_by(id: attribute_was("#{role}_id"))&.home_system
+  end
+
+  # Stays empty if the job would start and end in the same place.
+  def home_of(role, other_end)
+    account = public_send(role)
+    return if account.nil?
+
+    home = account.home_system
+    home if Job.systems.include?(home) && home != other_end
+  end
+
+  def on_sellers_list?
+    seller.present? && seller.items.pluck(:name).include?(cargo)
+  end
+
+  def seller_can_sell_it
+    booking = validation_context == :book
+    if seller && (seller_id_changed? || customer_id_changed? || booking)
+      errors.add(:seller, "can't also be the customer") if seller_id == customer_id
+      return errors.add(:seller, "has nothing to sell") unless seller.sells?
+    end
+    return if cargo.nil? || on_sellers_list? || !(cargo_changed? || booking)
+    return errors.add(:cargo, "can't be chosen before the seller") if seller.nil?
+
+    errors.add(:cargo, "isn't on #{seller.name}'s list, which has #{seller.items.map(&:name).to_sentence}")
+  end
 
   def goes_somewhere
     errors.add(:destination, "has to be different from the origin") if origin.present? && origin == destination

@@ -4,7 +4,7 @@ RSpec.describe Scoring::RunBookingScore do
   before { Seeds::Generator.new.call }
 
   let(:samples) { Scoring::BookingSample.all }
-  let(:all_words) { "Quantum, Left Sock, Jabba, Tatooine, February, already passed, weighs 35 tons, AI?" }
+  let(:all_words) { "Quantum, Left Sock, Jabba, Geonosis, February, already passed, weighs 35 tons, AI?" }
 
   def run
     described_class.new(model: "claude-opus-5-5").call
@@ -28,7 +28,7 @@ RSpec.describe Scoring::RunBookingScore do
 
   def right_answers(sample)
     by_hand = sample.set_by_hand.keys
-    wanted = sample.expected.compact.except("quoted_price", *(by_hand - ["quoted_price"]))
+    wanted = sample.expected.compact.reject { |_field, value| value == :either }.except("quoted_price", *(by_hand - ["quoted_price"]))
     wanted["pilot_id"] = Pilot.active.first.id if wanted["pilot_id"] == :any
     wanted["promised_at"] = wanted["promised_at"].strftime("%Y-%m-%d %H:%M") if wanted["promised_at"]
     names = BookingChat::UpdateBooking::INPUTS.invert
@@ -56,7 +56,8 @@ RSpec.describe Scoring::RunBookingScore do
 
   it "catches a Claude that guesses, and lists what Ruby refused", :aggregate_failures do
     stub_chats(reply: "All done.") do |_sample|
-      [use_tool("update_booking", customer_id: Account.first.id, cargo: "Stuff", weight_metric_tons: 7, origin: "Naboo", destination: "Kessel",
+      [use_tool("update_booking", customer_id: Account.first.id, seller_id: Account.find_by!(name: "Fabritech").id,
+                                  item: "ANs-7e forward sensors", weight_metric_tons: 7, origin: "Naboo", destination: "Kessel",
                                   promised_at: "placeholder", pilot_id: Pilot.first.id)]
     end
     result = run
@@ -64,8 +65,8 @@ RSpec.describe Scoring::RunBookingScore do
 
     expect(result.count("right")).to eq(0)
     expect(result.refused_count).to eq(13)
-    expect(text).to include("Right            0 of 12", "Guessed:  weight_metric_tons, 7", "Missed:   promised_at", "Wrong:    cargo, Stuff instead of sock")
-    expect(text).to include("Not said: nothing in the reply matches Tatooine", "Vague: promised_at \"placeholder\"", "Claude:   All done.")
+    expect(text).to include("Right            0 of 12", "Guessed:  weight_metric_tons, 7", "Missed:   promised_at", "Wrong:    item, ANs-7e forward sensors instead of E-11 blaster rifles")
+    expect(text).to include("Not said: nothing in the reply matches Geonosis", "Vague: promised_at \"placeholder\"", "Claude:   All done.")
     expect(Scoring::BookingReport.history([result])).to match(%r{claude-opus-5-5 .* 0/12 .* 13 })
   end
 
@@ -90,6 +91,9 @@ RSpec.describe Scoring::RunBookingScore do
     Account.find_by!(name: "Meteor Muffins").update!(name: "Comet Crumpets")
 
     expect { run }.to raise_error(described_class::NotReady, /Meteor Muffins/)
+    Account.find_by!(name: "Comet Crumpets").update!(name: "Meteor Muffins")
+    Item.find_by!(name: "Force pikes").destroy!
+    expect { run }.to raise_error(described_class::NotReady, /Force pikes/)
     expect(BookingScoreRun.count).to eq(0)
   end
 end

@@ -20,7 +20,10 @@ module BookingChat
     DEFINITIONS = [
       tool("find_customers", "Finds customers by part of their name or their contact's name. If nothing matches, it lists every customer.",
            { search: { type: "string" } }),
-      tool("past_jobs", "A customer's latest jobs: cargo, weight, route, price, and whether each was late.",
+      tool("find_sellers", "Finds sellers by part of their name or of an item they sell, such as \"detonators\". Gives each seller's whole " \
+                           "list. If nothing matches, it lists every seller.",
+           { search: { type: "string" } }),
+      tool("past_jobs", "A customer's latest jobs: cargo, seller, weight, route, price, and whether each was late.",
            { customer_id: { type: "integer" } }),
       tool("pilots", "Our active pilots, the most available first, with ship, license, the most weight it covers, how many jobs each " \
                      "has in progress, and whether they are flying one of them now. Once the booking has a weight, pilots who can't take " \
@@ -33,7 +36,8 @@ module BookingChat
            "Fills in the booking form, except the price. Send everything you know in one call, and leave out fields you aren't changing. " \
            "Returns the booking, and why any value was refused.",
            {
-             customer_id: { type: "integer" }, cargo: { type: "string", description: "What is being carried, without the weight." },
+             customer_id: { type: "integer" }, seller_id: { type: "integer" },
+             item: { type: "string", description: "One item from the seller's list, written exactly as it is there." },
              weight_metric_tons: { type: "integer" }, origin: { type: "string" }, destination: { type: "string" },
              promised_at: { type: "string", description: "YYYY-MM-DD HH:MM in UTC. Use YYYY-MM-DD if no time was given, which means 17:00." },
              pilot_id: { type: "integer" },
@@ -69,6 +73,7 @@ module BookingChat
 
       case name
       when "find_customers" then find_customers(input["search"].to_s)
+      when "find_sellers" then find_sellers(input["search"].to_s)
       when "past_jobs" then past_jobs(input["customer_id"])
       when "pilots" then pilots
       when "suggest_price" then suggest_price(input["weight_metric_tons"].to_i, *input.values_at("origin", "destination").compact_blank)
@@ -91,11 +96,24 @@ module BookingChat
       { matches: }
     end
 
+    def find_sellers(search)
+      sellers = Account.selling.includes(:items).order(:name).to_a
+      # Every word has to match, with or without a plural s.
+      words = search.downcase.split.map { |word| word.length > 3 ? word.delete_suffix("s") : word }
+      found = sellers.select { |seller| words.any? && [nil, *seller.items].any? { |item| matches?("#{seller.name} #{item&.name}", words) } }
+      facts = ->(seller) { { id: seller.id, name: seller.name, home_system: seller.home_system, items: seller.items.map(&:name) } }
+      found.any? ? { matches: found.map(&facts) } : { matches: [], every_seller: sellers.map(&facts) }
+    end
+
+    def matches?(text, words)
+      words.all? { |word| text.downcase.include?(word) }
+    end
+
     def past_jobs(customer_id)
       customer = Account.find_by(id: customer_id) or raise BadInput, "There is no customer with that id."
-      customer.jobs.newest_first.limit(MAX_PAST_JOBS).map do |job|
+      customer.jobs.includes(:seller).newest_first.limit(MAX_PAST_JOBS).map do |job|
         {
-          reference: job.reference, status: job.status, cargo: job.cargo, weight_metric_tons: job.mass_tonnes,
+          reference: job.reference, status: job.status, cargo: job.cargo, seller: job.seller&.name, weight_metric_tons: job.mass_tonnes,
           origin: job.origin, destination: job.destination, price_credits: job.quoted_price,
           promised_on: job.promised_at.to_date.iso8601, late: job.late?
         }

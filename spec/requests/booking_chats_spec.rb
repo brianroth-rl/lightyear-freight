@@ -5,6 +5,7 @@ RSpec.describe "Booking chats" do
   include Turbo::Broadcastable::TestHelper
 
   let(:booking) { Booking.create! }
+  let(:seller) { create(:account, items: [Item.new(name: "Socks"), Item.new(name: "Boots")]) }
 
   before { create(:job, origin: "Naboo", destination: "Kessel", mass_tonnes: 40, quoted_price: 1_400, promised_at: 1.month.ago) }
 
@@ -37,7 +38,7 @@ RSpec.describe "Booking chats" do
 
   it "runs Claude's lookups, fills in the booking and shows the reply live", :aggregate_failures do
     stub_claude_stream(
-      [{ type: "text", text: "One moment." }, use_tool("pilots"), use_tool("update_booking", cargo: "Socks", destination: "Kessel", weight_metric_tons: 40)],
+      [{ type: "text", text: "One moment." }, use_tool("pilots"), use_tool("update_booking", seller_id: seller.id, item: "Socks", destination: "Kessel", weight_metric_tons: 40)],
       [{ type: "text", text: "Where from? <i>Naboo</i> again?" }]
     )
     send_message
@@ -59,7 +60,7 @@ RSpec.describe "Booking chats" do
     stub_claude_stream([use_tool("pilots")], [{ type: "text", text: "Where from?" }], [{ type: "text", text: "Noted." }])
     send_message
     reply
-    booking.change_by_hand(cargo: "Boots")
+    booking.change_by_hand(seller_id: seller.id, cargo: "Boots")
     booking.save!
     allow(BookingChat::Prompt).to receive(:setup).and_return("model" => "other", "system" => "Changed", "tools" => [])
     send_message("From Naboo")
@@ -69,8 +70,8 @@ RSpec.describe "Booking chats" do
     expect([second, third].map { |sent| sent.slice("model", "system", "tools") }).to all(eq(first.slice("model", "system", "tools")))
     expect(second["messages"].first(1)).to eq(first["messages"])
     expect(third["messages"].first(3)).to eq(second["messages"])
-    expect(third["messages"].last["content"].pluck("text").join).to include('"cargo": "Boots"', '"set_by_hand"', "From Naboo")
-    expect(first["tools"].pluck("name")).to eq(%w[find_customers past_jobs pilots suggest_price update_booking set_price])
+    expect(third["messages"].last["content"].pluck("text").join).to include('"item": "Boots"', '"set_by_hand"', "From Naboo")
+    expect(first["tools"].pluck("name")).to eq(%w[find_customers find_sellers past_jobs pilots suggest_price update_booking set_price])
     expect(first).to include("stream" => true, "cache_control" => { "type" => "ephemeral" })
   end
 

@@ -2,7 +2,7 @@ class JobsController < ApplicationController
   include TableSearch
 
   FILTERS = %i[
-    reference_or_cargo_or_customer_name_or_pilot_name_cont destination_eq pilot_id_eq
+    reference_or_cargo_or_customer_name_or_pilot_name_cont destination_eq pilot_id_eq seller_id_eq
     promised_at_gteq promised_at_by late
   ].freeze
 
@@ -10,12 +10,12 @@ class JobsController < ApplicationController
     @status = params[:status].presence_in(Job.statuses.keys)
     jobs = @status ? Job.where(status: @status) : Job.all
     @search = table_search(jobs, filters: FILTERS, sort: "promised_at desc")
-    @jobs = table_page(@search.result.includes(:customer, :pilot))
-    @unfinished = Booking.open.started.includes(:customer).order(updated_at: :desc)
+    @jobs = table_page(@search.result.includes(:customer, :seller, :pilot))
+    @unfinished = Booking.open.started.includes(:customer, :seller).order(updated_at: :desc)
   end
 
   def show
-    @job = Job.includes(:customer, :pilot, invoice: :lines).find_by!(reference: params[:id])
+    @job = Job.includes(:customer, :seller, :pilot, invoice: :lines).find_by!(reference: params[:id])
     @note = @job.notes.new
   end
 end

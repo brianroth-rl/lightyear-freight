@@ -22,7 +22,7 @@ module Scoring
     private
 
     def check(field, expected, found)
-      return if right?(field, expected, found)
+      return if right?(expected, found)
 
       kind = if expected.nil? then "guessed"
              elsif found.nil? then "missed"
@@ -31,9 +31,9 @@ module Scoring
       problem(kind, BookingChat::UpdateBooking::NAMES.fetch(field), describe(field, expected), describe(field, found))
     end
 
-    def right?(field, expected, found)
+    def right?(expected, found)
+      return true if expected == :either
       return found.present? if expected == :any
-      return found.to_s.downcase.include?(expected.downcase) if field == "cargo" && expected
 
       expected == found
     end
@@ -46,7 +46,7 @@ module Scoring
       return value.to_s.presence if value.nil? || value == :any
 
       case field
-      when "customer_id" then Account.find(value).name
+      when "customer_id", "seller_id" then Account.find(value).name
       when "pilot_id" then Pilot.find(value).name
       when "promised_at" then value.strftime("%Y-%m-%d %H:%M")
       else value.to_s

@@ -8,6 +8,7 @@ module BookingChatsHelper
     input = block["input"].is_a?(Hash) ? block["input"] : {}
     case block["name"]
     when "find_customers" then "Searched customers for “#{input['search']}”"
+    when "find_sellers" then "Searched sellers and their items for “#{input['search']}”"
     when "past_jobs" then "Looked up past jobs for #{Account.find_by(id: input['customer_id'])&.name || 'a customer'}"
     when "pilots" then "Checked which pilots are available"
     when "suggest_price" then "Looked up a price for #{pluralize(input['weight_metric_tons'], 'metric ton')}"

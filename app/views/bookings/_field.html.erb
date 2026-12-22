@@ -1,14 +1,18 @@
 <%# locals: (booking:, field:, updated: false) %>
 <%# One field of the booking form, so that each can be updated by itself. %>
-<div id="field_<%= field %>" class="<%= class_names("rounded-field", "sm:col-span-2": field == "customer_id", "outline-2 outline-offset-4 outline-primary/60": updated) %>">
+<div id="field_<%= field %>" class="<%= class_names("rounded-field", "outline-2 outline-offset-4 outline-primary/60": updated) %>">
   <%= fields :booking, model: booking do |form| %>
     <% case field %>
     <% when "customer_id" %>
       <%= form.label field, "Customer", class: "label mb-1" %>
       <%= form.collection_select field, Account.order(:name), :id, :name, { include_blank: "Choose a customer" }, class: "select w-full" %>
+    <% when "seller_id" %>
+      <%= form.label field, "Seller", class: "label mb-1" %>
+      <%= form.collection_select field, Account.selling.order(:name), :id, :name, { include_blank: "Choose a seller" }, class: "select w-full" %>
     <% when "cargo" %>
-      <%= form.label field, "Cargo", class: "label mb-1" %>
-      <%= form.text_field field, maxlength: 255, class: "input w-full" %>
+      <%= form.label field, "Item", class: "label mb-1" %>
+      <%= form.select field, booking.seller ? booking.seller.items.map(&:name) : [],
+                      { include_blank: booking.seller ? "Choose an item" : "Choose a seller first" }, class: "select w-full", disabled: booking.seller.nil? %>
     <% when "mass_tonnes" %>
       <%= form.label field, "Weight, in metric tons", class: "label mb-1" %>
       <%= form.number_field field, min: 1, max: 100_000, step: 1, class: "input w-full" %>
@@ -18,6 +22,9 @@
     <% when "origin", "destination" %>
       <%= form.label field, field == "origin" ? "From" : "To", class: "label mb-1" %>
       <%= form.select field, Job.systems, { include_blank: "Choose a system" }, class: "select w-full" %>
+      <% if booking[field].nil? && booking.shared_home %>
+        <p class="mt-1 text-sm text-warning">The seller and the customer are both in <%= booking.shared_home %>, so one end has to be somewhere else.</p>
+      <% end %>
     <% when "promised_at" %>
       <%= form.label field, "Promised by, UTC", class: "label mb-1" %>
       <%= form.datetime_local_field field, include_seconds: false, min: booking.earliest_delivery || Time.current, class: "input w-full" %>

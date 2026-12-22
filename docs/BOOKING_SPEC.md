@@ -62,7 +62,8 @@ Claude can only use these tools. All but the last only read.
 | Tool | What it gives back |
 |---|---|
 | `find_customers` | Customers matching a name or contact, with home system, outstanding balance and past due amount |
-| `past_jobs` | A customer's recent jobs: cargo, weight, route, price and whether each was late |
+| `find_sellers` | Sellers matching a name or an item, with home system and everything they sell |
+| `past_jobs` | A customer's recent jobs: cargo, seller, weight, route, price and whether each was late |
 | `pilots` | Active pilots, with ship, license, number of jobs in progress and whether they are flying now. Fewest jobs first, then whoever's last job is due soonest |
 | `suggest_price` | Ruby's suggested price for a weight and trip, and how it was reached |
 | `update_booking` | Fills in or clears fields on this booking, and returns any problems Ruby found |
@@ -74,9 +75,11 @@ manager asks in the chat.
 
 ## Rules for a booking
 
-- The customer must already exist. New customers can't be added by chat.
+- The customer and the seller must already be accounts, and can't be the same one. New ones can't be added by chat.
+- The cargo is one item from the seller's list. The origin and destination fill in from the two home systems, and can be
+  changed. See [ACCOUNTS_SPEC.md](ACCOUNTS_SPEC.md).
 - Origin and destination must be different, and be systems we already serve.
-- Cargo is required. Weight is a whole number of metric tons, at least 1. Over 400, the heaviest load so far,
+- Weight is a whole number of metric tons, at least 1. Over 400, the heaviest load so far,
   the page shows a warning but allows it.
 - The promised time must be in the future. If no time of day is given, it is 17:00. Times are UTC.
 - The pilot must be active. They can have several jobs scheduled but carry one at a time, which is

@@ -1,4 +1,4 @@
-<%# locals: (jobs:, search:, show_customer: true, show_pilot: true) %>
+<%# locals: (jobs:, search:, show_customer: true, show_seller: true, show_pilot: true) %>
 <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
   <table class="table">
     <thead>
@@ -18,7 +18,12 @@
         <tr class="hover:bg-base-200">
           <td class="whitespace-nowrap"><%= link_to job.reference, job_path(job), class: "link link-primary link-hover font-medium" %></td>
           <% if show_customer %><td><%= link_to job.customer.name, account_path(job.customer), class: "link link-hover" %></td><% end %>
-          <td><%= job.cargo %></td>
+          <td>
+            <%= job.cargo %>
+            <% if show_seller && job.seller %>
+              <div class="text-xs text-base-content/70">from <%= link_to job.seller.name, account_path(job.seller), class: "link link-hover" %></div>
+            <% end %>
+          </td>
           <td><%= route_with_link(job) %></td>
           <td class="text-right tabular-nums"><%= (route = job.travel_route(star_map)) && light_years(route.distance) %></td>
           <% if show_pilot %><td><%= link_to job.pilot.name, pilot_path(job.pilot), class: "link link-hover" %></td><% end %>

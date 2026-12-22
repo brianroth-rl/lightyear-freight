@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Bookings" do
   let(:booking) { create(:booking) }
+  let(:seller) { create(:account, items: [Item.new(name: "Odd socks")]) }
 
   before { create(:job, reference: "LF-1185", promised_at: 1.month.ago, quoted_price: 1_600, mass_tonnes: 400) }
 
@@ -24,14 +25,14 @@ RSpec.describe "Bookings" do
   it "saves a half finished booking, suggests the price and lists it to continue or discard", :aggregate_failures do
     post bookings_path
     started = Booking.sole
-    submit(to: started, cargo: " Beige  socks ", mass_tonnes: "40", origin: "", quoted_price: "")
+    submit(to: started, seller_id: seller.id, cargo: " Odd  socks ", mass_tonnes: "40", origin: "", quoted_price: "")
     expect(response).to redirect_to(booking_path(started))
-    expect(started.reload).to have_attributes(cargo: "Beige socks", origin: nil, quoted_price: 1_600, status: "open")
+    expect(started.reload).to have_attributes(cargo: "Odd socks", origin: "Vega", quoted_price: 1_600, status: "open")
     follow_redirect!
     expect(page.at_css("form.space-y-4").text.squish).to include("Suggested: 1,600 credits. The 1 past job closest in weight")
 
     get jobs_path
-    expect(response.body).to include("Unfinished bookings", "Beige socks for a customer to be decided, ? → ?")
+    expect(response.body).to include("Unfinished bookings", "Odd socks from #{seller.name} for a customer to be decided, Vega → ?")
     delete booking_path(started)
     expect(started.reload).to be_discarded
     get booking_path(started)
@@ -39,11 +40,11 @@ RSpec.describe "Bookings" do
   end
 
   it "books the job once, with the next number", :aggregate_failures do
-    expect { submit(book: true, cargo: "Argyle socks", quoted_price: "1700") }.to change(Job, :count).by(1)
+    expect { submit(book: true, cargo: "Odd socks", quoted_price: "1700") }.to change(Job, :count).by(1)
     job = Job.find_by!(reference: "LF-1186")
     expect(response).to redirect_to(job_path(job))
     expect(job).to have_attributes(
-      status: "scheduled", customer: booking.customer, pilot: booking.pilot, cargo: "Argyle socks", mass_tonnes: 40,
+      status: "scheduled", customer: booking.customer, pilot: booking.pilot, cargo: "Odd socks", mass_tonnes: 40,
       origin: "Vega", destination: "Sirius B", promised_at: booking.promised_at, quoted_price: 1_700
     )
     expect(booking.reload).to have_attributes(status: "booked", job:)
@@ -60,13 +61,13 @@ RSpec.describe "Bookings" do
 
   it "says everything that is missing, and books nothing", :aggregate_failures do
     post bookings_path
-    expect { submit(to: Booking.sole, book: true, cargo: "Socks") }.not_to change(Job, :count)
+    expect { submit(to: Booking.sole, book: true, mass_tonnes: "40", quoted_price: "9") }.not_to change(Job, :count)
     expect(response).to have_http_status(:unprocessable_entity)
     expect(page.css("[role=alert] li").map(&:text)).to contain_exactly(
-      "Customer can't be blank", "Pilot can't be blank", "Weight can't be blank", "Origin can't be blank",
-      "Destination can't be blank", "Promised time can't be blank", "Price can't be blank"
+      "Customer can't be blank", "Seller can't be blank", "Item can't be blank", "Pilot can't be blank", "Origin can't be blank",
+      "Destination can't be blank", "Promised time can't be blank"
     )
-    expect(page.at_css("#booking_cargo")["value"]).to eq("Socks")
+    expect(page.at_css("#booking_mass_tonnes")["value"]).to eq("40")
   end
 
   it "never books at a price that wasn't shown first", :aggregate_failures do
@@ -128,9 +129,9 @@ RSpec.describe "Bookings" do
   it "checks again when booking, because time passes and pilots change", :aggregate_failures do
     booking.pilot.on_leave!
     travel_to(booking.promised_at + 1.hour) do
-      submit(cargo: "Still socks")
+      submit(cargo: "Odd socks")
       expect(response).to redirect_to(booking_path(booking))
-      submit(book: true, cargo: "Still socks")
+      submit(book: true, cargo: "Odd socks")
       expect(page.at_css("[role=alert]").text).to include("Pilot is on leave", "Promised time has to be in the future")
     end
   end

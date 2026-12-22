@@ -1,5 +1,5 @@
 <%# locals: (search:, url:, keep: {}, only_for: nil) %>
-<%# only_for is :customer, :pilot or :destination on their own pages, where filtering by them makes no sense. %>
+<%# only_for is :customer, :seller, :pilot or :destination on their own pages, where filtering by them makes no sense. %>
 <%= render layout: "shared/filters", locals: { search:, url:, keep: } do |f| %>
   <label class="grow">
     <span class="mb-1 block text-sm text-base-content/70">Search</span>
@@ -27,6 +27,12 @@
     <label>
       <span class="mb-1 block text-sm text-base-content/70">Pilot</span>
       <%= f.select :pilot_id_eq, Pilot.order(:name).pluck(:name, :id), { include_blank: "Any" }, class: "select w-36" %>
+    </label>
+  <% end %>
+  <% unless only_for == :seller %>
+    <label>
+      <span class="mb-1 block text-sm text-base-content/70">Seller</span>
+      <%= f.select :seller_id_eq, Account.selling.order(:name).pluck(:name, :id), { include_blank: "Any" }, class: "select w-36" %>
     </label>
   <% end %>
   <label>

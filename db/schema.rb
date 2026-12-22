@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_22_000007) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_22_000008) do
   create_table "accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "home_system", null: false
@@ -95,9 +95,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000007) do
     t.integer "chat_run", default: 0, null: false
     t.datetime "chat_active_at"
     t.string "chat_error"
+    t.bigint "seller_id"
     t.index ["customer_id"], name: "index_bookings_on_customer_id"
     t.index ["job_id"], name: "index_bookings_on_job_id", unique: true
     t.index ["pilot_id"], name: "index_bookings_on_pilot_id"
+    t.index ["seller_id"], name: "index_bookings_on_seller_id"
   end
 
   create_table "destinations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -216,10 +218,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000007) do
     t.json "route_stops"
     t.integer "travel_hours"
     t.integer "distance_price"
+    t.bigint "seller_id"
     t.index ["customer_id"], name: "index_jobs_on_customer_id"
     t.index ["destination"], name: "index_jobs_on_destination"
     t.index ["pilot_id"], name: "index_jobs_on_pilot_id"
     t.index ["reference"], name: "index_jobs_on_reference", unique: true
+    t.index ["seller_id"], name: "index_jobs_on_seller_id"
     t.index ["status"], name: "index_jobs_on_status"
   end
 
@@ -328,6 +332,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000007) do
   add_foreign_key "auto_reviews", "reviews"
   add_foreign_key "booking_messages", "bookings"
   add_foreign_key "bookings", "accounts", column: "customer_id"
+  add_foreign_key "bookings", "accounts", column: "seller_id"
   add_foreign_key "bookings", "jobs"
   add_foreign_key "bookings", "pilots"
   add_foreign_key "invoice_lines", "invoices"
@@ -338,6 +343,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_22_000007) do
   add_foreign_key "job_charges", "jobs"
   add_foreign_key "job_events", "jobs"
   add_foreign_key "jobs", "accounts", column: "customer_id"
+  add_foreign_key "jobs", "accounts", column: "seller_id"
   add_foreign_key "jobs", "pilots"
   add_foreign_key "lanes", "destinations", column: "from_id"
   add_foreign_key "lanes", "destinations", column: "to_id"

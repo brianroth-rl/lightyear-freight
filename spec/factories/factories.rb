@@ -61,7 +61,9 @@ FactoryBot.define do
   end
 
   factory :booking do
+    transient { items { ["Socks", "Odd socks"] } }
     customer
+    seller { association(:account, strategy: :create, items: items.map { |name| Item.new(name:) }) }
     pilot
     cargo { "Socks" }
     mass_tonnes { 40 }
