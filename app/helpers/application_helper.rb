@@ -6,7 +6,7 @@ module ApplicationHelper
     return "Simulation: off." unless simulation.enabled?
     return "Simulation: on. It runs every hour, on the hour." unless simulation.run_yet?
 
-    counts = { "pickup" => simulation.pickups, "delivery" => simulation.deliveries, "payment" => simulation.payments }
+    counts = { "pickup" => simulation.pickups, "delivery" => simulation.deliveries, "payment" => simulation.payments, "new job" => simulation.new_jobs }
     done = counts.select { |_, count| count.positive? }.map { |noun, count| pluralize(count, noun) }
     late = " It should run every hour." if simulation.overdue?
     "Simulation: ran #{time_ago_in_words(simulation.simulated_through)} ago. #{done.any? ? done.join(', ') : 'Nothing happened'}.#{late}"

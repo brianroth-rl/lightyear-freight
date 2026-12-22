@@ -27,6 +27,11 @@ RSpec.describe "The simulation's switch" do
     expect(shown).to eq("Simulation: off. Switch on")
   end
 
+  it "counts the new jobs" do
+    Simulation.current.update!(enabled: true, switched_on_at: 1.day.ago, simulated_through: 1.minute.ago, new_jobs: 2, deliveries: 1)
+    expect(shown).to include("1 delivery, 2 new jobs.")
+  end
+
   it "keeps its place if it is switched on twice" do
     2.times do
       patch simulation_path, params: { enabled: "1" }

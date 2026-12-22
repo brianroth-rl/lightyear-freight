@@ -13,7 +13,7 @@ class Simulation < ApplicationRecord
   def switch_on
     with_lock do
       now = Time.current
-      update!(enabled: true, switched_on_at: now, simulated_through: now, pickups: 0, deliveries: 0, payments: 0, problem: nil) unless enabled?
+      update!(enabled: true, switched_on_at: now, simulated_through: now, pickups: 0, deliveries: 0, payments: 0, new_jobs: 0, problem: nil) unless enabled?
     end
   end
 

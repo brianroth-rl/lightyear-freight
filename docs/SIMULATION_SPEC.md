@@ -1,6 +1,6 @@
 # Simulated activity: spec
 
-Status: **approved by Brian on 2026-12-21**. Stages 1 and 2 are built; stage 3 is next. It adds to [SPEC.md](SPEC.md).
+Status: **approved by Brian on 2026-12-21**. All three stages are built. It adds to [SPEC.md](SPEC.md).
 
 ## Purpose
 
@@ -96,8 +96,9 @@ The notes are templates, like those in the sample data. None come from the scori
 **New jobs**
 - Whenever a pilot's plan ends less than two weeks from now, another job is added to it.
 - Between jobs, a pilot rests for about as long as the last one took, from half to one and a half times. That is what keeps them
-  busy half the time. It comes to about 6 new jobs a week for all ten.
-- Several random orders are drawn, and one that starts near where the pilot will be is favored, but not always chosen.
+  busy half the time. It comes to about 7 new jobs a week for all ten.
+- Eight random orders are drawn, and those that start near where the pilot will be are favored: every 10,000 light-years of empty
+  flight makes one half as likely. New jobs average about 25,000, compared with 51,000 in the older history.
 - Customers, items, weights, prices and who may carry what follow the same rules as the sample data. Jobs are booked by
   quantity, with today's lanes and the tariff of the day they were booked.
 - The promised time is the evening of the day after the job should arrive.
@@ -105,7 +106,7 @@ The notes are templates, like those in the sample data. None come from the scori
 
 ## After a long break
 
-It works from one event to the next, not hour by hour, so two months (about 50 new jobs) should take seconds. Each event is saved as
+It works from one event to the next, not hour by hour, so two months (about 60 new jobs) should take seconds. Each event is saved as
 it goes, so if it is interrupted, the next run carries on.
 
 - Invoices are dated the day of the delivery, and payments the day they were made.

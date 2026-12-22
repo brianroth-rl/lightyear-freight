@@ -1,5 +1,4 @@
 require_relative "scheduling"
-require_relative "trade"
 
 module Seeds
   # Builds the same company every time, with two years of jobs. Only the dates move: they are counted back from

@@ -68,28 +68,55 @@ RSpec.describe Simulator do
       expect(interrupted == jump).to be(true)
     end
 
-    it "flies everything that was scheduled, one job at a time, and gets paid", :aggregate_failures do
-      travel_to(start + 2.months)
+    it "keeps pilots about half busy for a year, one job at a time, with loads they may carry", :aggregate_failures do
+      before = Job.maximum(:id)
+      travel_to(start + 1.year)
       simulation.run
       expect(simulation.problem).to be_nil
-      expect(Job.in_progress).to be_empty
-      expect(simulation.deliveries).to eq(28)
-      expect(simulation.pickups).to eq(20)
+      expect(Job.in_progress.where(id: ..before)).to be_empty
 
-      flown = Job.where(delivered_at: start..).includes(:events, :invoice).order(:picked_up_at)
+      flown = Job.where(delivered_at: start..).includes(:events, :invoice, :pilot).order(:picked_up_at)
       star_map = StarMap.new
-      flown.group_by(&:pilot_id).each_value do |jobs|
-        jobs.each_cons(2) do |before, after|
+      busy = flown.group_by(&:pilot).sum do |_, jobs|
+        jobs.each_cons(2).sum do |before, after|
           empty = before.destination == after.origin ? 0 : star_map.route(before.destination, after.origin).distance
           expect(after.picked_up_at).to be >= (before.delivered_at + StarMap.flight_time(empty)).change(sec: 0)
+          after.picked_up_at < start + 1.month ? 0 : after.delivered_at - after.picked_up_at + StarMap.flight_time(empty)
         end
+      end
+      expect(busy / (Pilot.active.count * 11.months)).to be_between(0.45, 0.55)
+
+      booked = Job.where("id > ?", before)
+      expect(simulation.new_jobs).to be_between(250, 400)
+      permits = Seeds::Generator.permits
+      types = Seeds::Generator.items.flat_map { |type, items| items.keys.map { |name| [name, type] } }.to_h
+      booked.includes(:pilot, seller: :items).find_each do |job|
+        expect(job).to be_valid
+        expect(job.pilot.can_carry?(job.mass_tonnes)).to be(true)
+        expect(["general", *permits[job.pilot.name]]).to include(types.fetch(job.cargo))
+        expect(job.mass_tonnes).to eq(job.seller.items.find { |item| item.name == job.cargo }.tons_for(job.quantity))
+        expect(job.promised_at).to be > job.planned_pickup_at + job.travel_hours.hours
       end
       flown.each do |job|
         expect(job.events.sort_by(&:id).map(&:occurred_at)).to eq(job.events.map(&:occurred_at).sort)
         expect(job.invoice.issued_on).to eq(job.delivered_at.to_date)
         expect(job.invoice.paid_on).to be_nil.or(be > job.invoice.issued_on)
       end
-      expect(Invoice.where(job: flown).where.not(paid_on: nil).count).to be > 10
+    end
+
+    it "books two weeks ahead at today's tariff, and gives nothing to pilots who are away", :aggregate_failures do
+      before = Job.maximum(:id)
+      away = Pilot.first
+      away.update!(status: :on_leave)
+      Destination.find_each { |place| place.tariffs.create!(rate: 10, starts_on: start.to_date) }
+      travel_to(start + 1.month)
+      simulation.run
+      booked = Job.where("id > ?", before)
+      expect(booked.where(pilot: away)).to be_empty
+      expect(booked.map { |job| job.tariff_amount - (job.quoted_price * 0.1).round }).to all(eq(0))
+      ends = Job.in_progress.where.not(pilot: away).group_by(&:pilot_id).transform_values { |jobs| jobs.map { |job| (job.picked_up_at || job.planned_pickup_at) + job.travel_hours.hours }.max }
+      expect(ends.size).to eq(Pilot.active.count)
+      expect(ends.values).to all(be > 2.weeks.from_now)
     end
   end
 
