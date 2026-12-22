@@ -2,7 +2,7 @@
 <%# Pilots to choose between. Once there is one, the rest are behind a Change button. late_allowed lets somebody who would be
     too late be chosen, for when the promised time can still be moved. %>
 <% list = capture do %>
-  <div class="space-y-2">
+  <div class="max-h-96 space-y-2 overflow-y-auto rounded-box border border-base-300 p-2">
     <% choices.able.each do |choice| %>
       <%= render "pilots/choice", choice:, name:, checked: choice.pilot.id == chosen, disabled: false, soonest: choice == choices.soonest %>
     <% end %>

@@ -12,7 +12,7 @@ module BookingsHelper
     fields |= ["promised_at"] if fields.intersect?(%w[origin destination pilot_id])
     fields |= ["pilot_id"] if fields.intersect?(%w[origin destination])
     fields |= ["quoted_price"] if fields.intersect?(PRICE_DEPENDS_ON)
-    fields.intersect?(%w[mass_tonnes promised_at]) ? fields | ["pilot_id"] : fields
+    fields.intersect?(%w[cargo mass_tonnes promised_at]) ? fields | ["pilot_id"] : fields
   end
 
   # Says where the booking would fit in a pilot's plan, for the list of pilots. Nil until both ends are known.
@@ -20,6 +20,12 @@ module BookingsHelper
     route = booking.route(star_map) or return
 
     ->(pilot) { PilotPlan.new(pilot, star_map:).place_job(booking.origin, booking.destination, route.travel_hours) }
+  end
+
+  # What has to be chosen before pilots can be compared, such as "an item and where it goes". Nil once it all has been.
+  def needed_for_pilots(booking)
+    missing = { "cargo" => "an item", "origin" => "where it starts", "destination" => "where it goes" }.reject { |field, _| booking[field] }
+    missing.values.to_sentence if missing.any?
   end
 
   # Everybody who could be chosen, and whoever already is.

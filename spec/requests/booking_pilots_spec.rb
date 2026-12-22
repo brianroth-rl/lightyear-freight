@@ -45,10 +45,23 @@ RSpec.describe "Choosing a pilot for a booking" do
     expect(late.at_css("input").key?("disabled")).to be(false)
   end
 
-  it "goes by name until there is a route", :aggregate_failures do
-    booking.update!(origin: nil, mass_tonnes: nil)
+  it "waits for the item and both ends before listing anybody", :aggregate_failures do
+    item = booking.cargo
+    booking.update!(origin: nil, cargo: nil)
     get booking_path(booking)
-    expect(rows).to match([/\ARic Olie .*Not flying, 0 scheduled/, /\AShara Bey/, /\AZev Senesca Light freight up to 250 metric tons Not flying, 0 scheduled/])
+    expect(rows).to be_empty
+    expect(page.at_css("#field_pilot_id").text.squish).to include("Choose an item and where it starts first.")
+
+    change(origin: "Naboo")
+    expect(page.at_css("#field_pilot_id").text.squish).to include("Choose an item first.")
+    change(cargo: item)
+    expect(rows.size).to eq(3)
+  end
+
+  it "still shows a pilot who was chosen before that", :aggregate_failures do
+    booking.update!(origin: nil, pilot: near)
+    get booking_path(booking)
+    expect(page.at_css("[data-pilot-list] summary").text.squish).to include("Zev Senesca Light freight up to 250 metric tons Not flying, 0 scheduled")
     expect(page.text).not_to include("Soonest")
   end
 end
