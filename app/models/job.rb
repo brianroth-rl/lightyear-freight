@@ -53,7 +53,6 @@ class Job < ApplicationRecord
     (delivered_at || Time.current) > promised_at
   end
 
-  # Includes a docked job, which stays in transit until it's delivered.
   def in_progress?
     scheduled? || in_transit?
   end

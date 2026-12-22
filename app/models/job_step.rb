@@ -1,4 +1,4 @@
-# One step in a job's life, such as arriving: it changes the job, adds to the timeline and saves
+# One step in a job's life, such as a pickup: it changes the job, adds to the timeline and saves
 # the note that goes with it, all together or not at all. Delivering also creates the invoice.
 class JobStep
   include ActiveModel::Model
@@ -8,8 +8,6 @@ class JobStep
   STEPS = {
     "pick_up" => Step.new(label: "Pick up", event: :picked_up, description: "Loaded at %<origin>s", note_required: false),
     "delay" => Step.new(label: "Report a delay", event: :delayed, description: "Running behind schedule", note_required: true),
-    "arrive" => Step.new(label: "Arrive", event: :arrived, description: "Arrived at %<destination>s", note_required: false),
-    "dock" => Step.new(label: "Dock", event: :docked, description: "Docked at %<destination>s", note_required: false),
     "deliver" => Step.new(label: "Deliver", event: :delivered, description: "Delivered and signed for", note_required: false),
     "cancel" => Step.new(label: "Cancel job", event: :cancelled, description: "Cancelled", note_required: true)
   }.freeze
@@ -27,16 +25,11 @@ class JobStep
     attribute.to_s == "occurred_at" ? "The time" : super
   end
 
-  # The names of the steps a job can take now, most likely first. Docking can be skipped, because
-  # pilots often forget to log it.
+  # The names of the steps a job can take now, most likely first.
   def self.available_for(job)
     return %w[pick_up cancel] if job.scheduled?
-    return [] unless job.in_transit?
 
-    logged = job.events.map(&:kind)
-    return %w[arrive delay] if logged.exclude?("arrived")
-
-    logged.include?("docked") ? %w[deliver] : %w[dock deliver]
+    job.in_transit? ? %w[deliver delay] : []
   end
 
   def initialize(job, name, occurred_at: Time.current, note: {}, invoiced_on: nil)

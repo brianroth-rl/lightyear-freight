@@ -23,7 +23,6 @@ module Seeds
     LATE_RATE = 0.1
     BILLED_RATE = 0.06
     NOTE_RATE = 0.75
-    DOCKED_RATE = 0.6
     FORGETS_TO_PAY_RATE = 0.1
     UNLOADING_HOURS = 1
 
@@ -184,6 +183,9 @@ module Seeds
 
       job = order.merge(reference:, status: "delivered", pilot_id: pilot.id, picked_up_at:, **times.slice(:promised_at, :delivered_at))
       invoice = invoice_for(job, paid) unless paid == :not_invoiced
+      # This used to be when the pilot docked. It is still drawn, because every later choice depends on it, and a fresh setup
+      # should make the same company as before.
+      random.rand(5..25) if happening[:unused_draw]
       Entry.new(
         job:, events: events_for(job, times, happening), notes: notes_for(job, pilot, happening[:notes]),
         invoice:, lines: invoice ? lines_for(job, happening[:charges]) : []
@@ -202,7 +204,7 @@ module Seeds
       late = random.rand < LATE_RATE
       templates = everyday_notes.fetch(late ? "late" : "routine")
       notes = random.rand < NOTE_RATE ? [pick(templates)] : []
-      { gap: random.rand(30..80) / 60.0, late:, notes:, charges: [], docked: random.rand < DOCKED_RATE }
+      { gap: random.rand(30..80) / 60.0, late:, notes:, charges: [], unused_draw: random.rand < 0.6 }
     end
 
     def billed(note)
@@ -220,7 +222,7 @@ module Seeds
       delivered_at = arrived_at + (happening[:gap] * 60).round.minutes
       # When the cargo has to wait, a new time is agreed.
       promised_at = at(delivered_at.to_date + 1, 18) if delivered_at > promised_at && !happening[:late]
-      { arrived_at:, delivered_at:, promised_at: }
+      { delivered_at:, promised_at: }
     end
 
     # The travel time, and then until the evening of the next day.
@@ -232,10 +234,7 @@ module Seeds
       [
         event(:picked_up, "Loaded at #{job[:origin]}", job[:picked_up_at]),
         (event(:delayed, "Running behind schedule", job[:picked_up_at] + 30.hours) if happening[:late]),
-        event(:arrived, "Arrived at #{job[:destination]}", times[:arrived_at]),
-        # Many pilots forget to log docking. Where there was a wait it is never logged, so the waiting time can
-        # only be found by reading the notes.
-        (event(:docked, "Docked at #{job[:destination]}", times[:arrived_at] + random.rand(5..25).minutes) if happening[:docked]),
+        # When the ship got there isn't logged, so a wait can only be found by reading the notes.
         event(:delivered, "Delivered and signed for", times[:delivered_at])
       ].compact
     end

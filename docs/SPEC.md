@@ -36,7 +36,7 @@ The only user is the operations manager, who starts the day asking "What needs m
 | Destination | A system we deliver to: name, region, and details such as terrain, main port, and pictures and facts from Wookieepedia. Jobs match it by name |
 | SystemCharge | What a star system charges: a tariff, a docking fee or a transit fee, with its amount and the day it starts. See [SYSTEM_CHARGES_SPEC.md](SYSTEM_CHARGES_SPEC.md) |
 | Job | Customer, seller, pilot, origin, destination, cargo, mass, quoted price, tariff, docking fee and transit fees fixed at booking, promised and actual times, status |
-| JobEvent | Timeline entry: picked up, arrived, docked, delayed, delivered, cancelled |
+| JobEvent | Timeline entry: picked up, delayed, delivered, cancelled. Jobs from before 22 December 2026 can also have arrived and docked |
 | Note | Free text on a job, from a pilot, a dispatcher or a customer call, or written by the app itself |
 | Invoice, InvoiceLine | What was billed, by charge type, and whether it was paid |
 | Booking | A job being put together: the details so far, and the job it became |
@@ -84,10 +84,8 @@ can't be in the future or before the last thing on the timeline, and can save a 
 |---|---|---|---|
 | Pick up | Scheduled | Puts the job in transit | Optional |
 | Cancel job | Scheduled | Cancels the job | Required |
-| Report a delay | In transit, before arriving | Adds to the timeline, as often as needed | Required |
-| Arrive | In transit | Adds to the timeline | Optional |
-| Dock | After arriving | Adds to the timeline; can be skipped | Optional |
-| Deliver | After arriving | Marks the job delivered and creates its invoice | Optional |
+| Report a delay | In transit | Adds to the timeline, as often as needed | Required |
+| Deliver | In transit | Marks the job delivered and creates its invoice | Optional |
 
 A pilot carries one job at a time, so a job can't be picked up while its pilot has another in transit, or at a
 time when they were still delivering one. They can have any number scheduled. While a job is scheduled its
@@ -102,11 +100,11 @@ customer's payment terms. It covers the quoted price, the system charges and any
 what Review is for.
 
 **Additional charges** are bribes, extra docking fees and other fees we pay on the way. They can be added to a
-job's page while it is scheduled or in transit, including when docked. Each one also puts a note on the job,
+job's page while it is scheduled or in transit. Each one also puts a note on the job,
 which reviews read. On delivery they go on the invoice, which lists them in their own
 section with a subtotal. A cancelled job has no invoice, so its charges aren't billed.
 
-The rules run by themselves in the background: every hour, after a pickup, arrival, delivery, cancellation, payment,
+The rules run by themselves in the background: every hour, after a pickup, delivery, cancellation, payment,
 change of pilot or new invoice charge, and when the Sidekiq worker starts if they haven't run in the last hour. **Run rules** on the
 home page runs them straight away. The page shows when they last ran and why, and warns if that was over 2 hours
 ago. An open issue whose problem has gone away by the next run, such as an invoice that gets paid, is marked resolved. The rules never change
@@ -128,9 +126,9 @@ The navigation bar also links to the Sidekiq admin interface.
 - Job delivered late, if it was promised in the last 4 months, or undelivered past its promised time
 - Job at risk: its pilot can't deliver it by its promised time, counting their other jobs and the flight to the origin
   (see [SIMULATION_SPEC.md](SIMULATION_SPEC.md)), not picked up with less than 3 days until its promised time, picked up with less than 3 days to go
-  and not arrived, or not arrived with less than 12 hours to go. Jobs booked since travel times were added use their
+  and not delivered, or not delivered with less than 12 hours to go. Jobs booked since travel times were added use their
   own travel time instead of the 3 days, as described in [DISTANCE_SPEC.md](DISTANCE_SPEC.md). The cutoffs come from replaying past deliveries. The
-  warning is resolved when the job is picked up in time or arrives, or once it is late, which is its own issue
+  warning is resolved when the job is picked up in time or delivered, or once it is late, which is its own issue
 - Invoice past its payment terms
 - Delivered job with no invoice
 

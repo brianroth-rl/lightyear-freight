@@ -75,8 +75,11 @@ RSpec.describe Seeds::Generator do
         expect(job).to have_attributes(distance_light_years: route.distance, route_stops: route.stops, travel_hours: route.travel_hours)
         expect(job.quoted_price).to be_within(350).of(1_100 + (job.mass_tonnes * 12) + job.distance_price), job.reference
       end
-      trips = jobs.select(&:delivered?).reject(&:late?).index_with { |job| job.events.find(&:arrived?).occurred_at - job.picked_up_at }
-      expect(trips.reject { |job, time| time <= job.travel_hours.hours }.keys.map(&:reference)).to be_empty
+      # Leaves out the ones that had to wait, which have a charge or a note about it.
+      waited = YAML.load_file(Rails.root.join("db/seeds/scenarios.yml")).pluck("reference")
+      trips = jobs.select { |job| job.delivered? && !job.late? && waited.exclude?(job.reference) && job.invoice&.lines&.one? }
+      expect(trips.size).to be > 900
+      expect(trips.reject { |job| job.delivered_at - job.picked_up_at <= job.travel_hours.hours + 80.minutes }.map(&:reference)).to be_empty
     end
 
     it "gives each load to a pilot who may carry it, and never two at once", :aggregate_failures do
@@ -159,7 +162,8 @@ RSpec.describe Seeds::Generator do
         expect(job.customer.name).to eq(scenario["customer"])
         expect(job.notes.size).to eq(scenario["notes"].size)
         expect(job.invoice.lines.size).to eq(1 + scenario.fetch("invoice_lines", []).size)
-        expect(job.delivered_at - job.events.find(&:arrived?).occurred_at).to eq(scenario["gap_hours"].hours)
+        expect(job.delivered_at - job.picked_up_at).to be > scenario["gap_hours"].hours
+        expect(job.events.map(&:kind)).to eq(%w[picked_up delivered])
       end
     end
   end

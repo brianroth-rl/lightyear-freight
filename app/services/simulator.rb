@@ -1,4 +1,4 @@
-# Makes jobs get booked, leave, arrive and get paid for, from one moment to another. It takes one event at a time, in the order they
+# Makes jobs get booked, leave, get delivered and get paid for, from one moment to another. It takes one event at a time, in the order they
 # happen, and saves each as it goes. What happens next is always worked out from what is in the database, and each job's
 # luck is fixed by its number, so stopping halfway or running it again changes nothing.
 #

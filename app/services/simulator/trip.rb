@@ -11,9 +11,6 @@ class Simulator
     # A late job arrives after its promised time, unless that is this long after it should have arrived anyway.
     MOST_TIME_TO_SPARE = 48.hours
     UNLOADING_MINUTES = (30..80)
-    # Many pilots forget to log docking.
-    DOCKED = 0.6
-    DOCKING_MINUTES = (5..25)
     WAIT_UNLOADING_HOURS = 1
     NOTE = 0.75
 
@@ -30,8 +27,6 @@ class Simulator
       @speed = random.rand(SPEED)
       @late_by = random.rand(LATE_MINUTES).minutes
       @unloading = random.rand(UNLOADING_MINUTES).minutes
-      @docks = random.rand < DOCKED && !extra?
-      @docking = random.rand(DOCKING_MINUTES).minutes
       @writes_note = random.rand < NOTE
       @template = self.class.templates.fetch(template_list).sample(random:)
     end
@@ -55,7 +50,7 @@ class Simulator
 
     # What a step changes besides the job's own progress.
     def finish(name, time)
-      agree_new_time(time + time_at_destination) if name == "arrive" && extra?
+      agree_new_time(time) if name == "deliver" && extra?
       @job.invoice.lines.create!(charge) if name == "deliver" && kind == :billed
     end
 
@@ -79,18 +74,12 @@ class Simulator
     end
 
     def step_after(done)
-      arrived_at = done["arrived"]&.occurred_at
-      if arrived_at.nil?
-        return ["delay", @job.picked_up_at + DELAY_REPORTED_AFTER] if kind == :late && !done["delayed"]
+      return ["delay", @job.picked_up_at + DELAY_REPORTED_AFTER] if kind == :late && !done["delayed"]
 
-        ["arrive", arrival]
-      elsif @docks && !done["docked"]
-        ["dock", arrived_at + @docking]
-      else
-        ["deliver", arrived_at + time_at_destination]
-      end
+      ["deliver", arrival + time_at_destination]
     end
 
+    # When the ship gets there. Only the delivery is recorded.
     def arrival
       travel = (@job.travel_hours || PilotPlan::USUAL_HOURS).hours
       return @job.picked_up_at + (travel * @speed) if kind != :late
@@ -106,9 +95,9 @@ class Simulator
       (@template["gap"] || (@template.fetch("quantity") + WAIT_UNLOADING_HOURS)).hours
     end
 
-    # The cargo was there in time, but has to wait for the customer. So it isn't late.
+    # The cargo was there in time, but had to wait for the customer. So it isn't late.
     def agree_new_time(delivery)
-      return unless @job.promised_at.between?(@job.events.reload.map(&:occurred_at).max, delivery)
+      return unless @job.promised_at.between?(arrival, delivery)
 
       @job.update!(promised_at: (delivery.to_date + 1).in_time_zone.change(hour: 18))
     end

@@ -68,7 +68,8 @@ are. With this much already booked, few or no new jobs are added for the first w
 ## What happens each hour
 
 1. **Departures.** A job is picked up at its planned time, if its pilot is active and free. Otherwise it waits.
-2. **Arrivals and deliveries.** A trip takes 80% to 97% of its travel time. Unloading takes 30 to 80 minutes.
+2. **Arrivals and deliveries.** A trip takes 80% to 97% of its travel time. Unloading takes 30 to 80 minutes. Only the delivery is
+   recorded: arriving and docking stopped being steps on 22 December 2026.
 3. **Payments.** See below.
 4. **New jobs.** See below.
 5. **Then** the rule checks and payment reminders run, once, on the result.
@@ -82,7 +83,7 @@ are. With this much already booked, few or no new jobs are added for the first w
 
 - **A late job with lots of time to spare** arrives 4 to 40 hours after it was expected instead, so its pilot isn't held up for
   days. That is when it was promised more than 2 days after it should arrive.
-- **When the customer makes the cargo wait,** a new time is agreed if it is needed, so the job doesn't count as late.
+- **When the customer makes the cargo wait,** a new time is agreed at delivery if it is needed, so the job doesn't end up counting as late.
 
 The notes are templates, like those in the sample data. None come from the scoring answer key.
 

@@ -12,8 +12,8 @@ class JobStepsController < ApplicationController
     return draft_note(@step.note, step: @step, page: :new) if params[:draft]
 
     if @step.save
-      # These can all change what the rules find. Arriving clears a warning that the job is at risk.
-      RuleChecksJob.perform_later("change") if @job.saved_change_to_status? || @step.name == "arrive"
+      # A delay changes nothing that the rules look at.
+      RuleChecksJob.perform_later("change") if @job.saved_change_to_status?
       AutoReview.schedule(@job) if @step.name == "deliver" && @job.saved_change_to_status?
       flash[:invoice_number] = @job.invoice&.number
       redirect_to job_path(@job), notice: notice_for(@step)

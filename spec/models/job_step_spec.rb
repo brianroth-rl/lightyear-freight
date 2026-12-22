@@ -15,18 +15,15 @@ RSpec.describe JobStep do
     expect(available).to eq(%w[pick_up cancel])
     expect(take("pick_up", at: 5.hours.ago).errors).to be_empty
     expect(job).to have_attributes(status: "in_transit", picked_up_at: 5.hours.ago.change(sec: 0))
-    expect(available).to eq(%w[arrive delay])
+    expect(available).to eq(%w[deliver delay])
     2.times { take("delay", at: 4.hours.ago, body: "Ion storm.") }
-    take("arrive", at: 3.hours.ago)
-    expect(available).to eq(%w[dock deliver])
-    take("dock", at: 2.hours.ago)
-    expect(available).to eq(%w[deliver])
+    expect(available).to eq(%w[deliver delay])
     take("deliver", at: 1.hour.ago, body: "All signed for.")
 
     expect(available).to be_empty
     expect(job).to have_attributes(status: "delivered", delivered_at: 1.hour.ago.change(sec: 0))
     expect(job.events.chronological.map(&:description)).to eq(
-      ["Loaded at Naboo", "Running behind schedule", "Running behind schedule", "Arrived at Kessel", "Docked at Kessel", "Delivered and signed for"]
+      ["Loaded at Naboo", "Running behind schedule", "Running behind schedule", "Delivered and signed for"]
     )
     expect(job.notes.pluck(:body, :author_name)).to eq([["Ion storm.", job.pilot.name]] * 2 + [["All signed for.", job.pilot.name]])
   end
@@ -35,7 +32,6 @@ RSpec.describe JobStep do
     job.update!(reference: "LF-77", quoted_price: 1_250)
     job.customer.update!(payment_terms_days: 14)
     take("pick_up", at: 3.days.ago)
-    take("arrive", at: 2.days.ago)
     expect(job.reload.invoice).to be_nil
     expect(take("deliver", at: 1.day.from_now).errors).to be_present
     expect(job.reload.invoice).to be_nil
@@ -48,7 +44,6 @@ RSpec.describe JobStep do
 
   it "saves nothing if the invoice can't be created", :aggregate_failures do
     take("pick_up", at: 3.hours.ago)
-    take("arrive", at: 2.hours.ago)
     create(:invoice, number: job.reference.sub("LF", "INV"))
 
     expect { take("deliver", body: "Done.") }.to raise_error(ActiveRecord::RecordInvalid)
@@ -57,7 +52,7 @@ RSpec.describe JobStep do
     expect(job.notes).to be_empty
   end
 
-  it "lets docking be skipped, and cancels only with a reason", :aggregate_failures do
+  it "cancels only with a reason", :aggregate_failures do
     expect(take("cancel").errors.full_messages).to eq(["Note: Body can't be blank"])
     expect(available).to eq(%w[pick_up cancel])
     take("cancel", body: "Customer changed their mind.")
@@ -74,7 +69,7 @@ RSpec.describe JobStep do
     expect(job.reload).to be_scheduled
 
     take("pick_up", at: 2.hours.ago)
-    expect(take("arrive", at: 3.hours.ago).errors[:occurred_at]).to contain_exactly(start_with("can't be before the last thing"))
+    expect(take("deliver", at: 3.hours.ago).errors[:occurred_at]).to contain_exactly(start_with("can't be before the last thing"))
     expect(job.events.count).to eq(1)
   end
 
@@ -96,7 +91,6 @@ RSpec.describe JobStep do
     create(:job, :in_transit)
     expect(take("pick_up", at: 3.hours.ago).errors).to be_empty
     create(:job, :in_transit, pilot: job.pilot)
-    expect(take("arrive", at: 2.hours.ago).errors).to be_empty
     expect(take("deliver", at: 1.hour.ago).errors).to be_empty
   end
 

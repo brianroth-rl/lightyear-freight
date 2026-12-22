@@ -29,10 +29,8 @@ RSpec.describe "Job charges" do
     expect(page.css("select[name='note[source]'] option").pluck("value")).to eq(%w[pilot dispatcher customer_call])
   end
 
-  it "works on scheduled and docked jobs, but not on finished ones", :aggregate_failures do
-    docked = create(:job, :in_transit)
-    create(:job_event, job: docked, kind: :docked)
-    [create(:job), docked].each { |open| expect { add(to: open) }.to change(open.charges, :count).by(1) }
+  it "works on jobs that are scheduled or in transit, but not on finished ones", :aggregate_failures do
+    [create(:job), create(:job, :in_transit)].each { |open| expect { add(to: open) }.to change(open.charges, :count).by(1) }
 
     [create(:job, :delivered), create(:job, status: :cancelled)].each do |finished|
       expect { add(to: finished) }.not_to(change { [JobCharge.count, Note.count] })

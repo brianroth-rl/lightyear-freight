@@ -7,7 +7,7 @@
       <% if @last_run&.overdue? %>
         <p class="text-warning">They should run every hour. Is the sidekiq-worker container running?</p>
       <% else %>
-        <p>They run every hour, and after a pickup, arrival, delivery, cancellation or payment.</p>
+        <p>They run every hour, and after a pickup, delivery, cancellation or payment.</p>
       <% end %>
       <p><%= link_to "Automatic reviews", automatic_reviews_path, class: "link" %> by Claude are <%= AutoReviewSetting.current.enabled? ? "on" : "off" %>.</p>
       <p><%= link_to pluralize(@reminders_waiting, "payment reminder"), payment_reminders_path, class: "link" %> waiting for approval.</p>

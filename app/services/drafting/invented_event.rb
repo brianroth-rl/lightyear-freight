@@ -9,6 +9,7 @@ module Drafting
     TROUBLE = 0.2
     # These notes exist because something happened.
     ALWAYS = %w[delay cancel].freeze
+    AT_THE_END = %w[deliver delivered].freeze
 
     def initialize(note, step: nil, random: Random.new)
       @note = note
@@ -66,12 +67,11 @@ module Drafting
     def moment
       return @step.name if @step
       return "cancel" if @job.cancelled?
-      return @job.status unless @job.in_transit?
 
-      @job.events.any?(&:arrived?) ? "dock" : "flying"
+      @job.in_transit? ? "flying" : @job.status
     end
 
-    # Whole hours since the last thing that was recorded, so two waits can't overlap.
+    # Whole hours since the last thing that was recorded, so two waits can't overlap. At the destination, the flight is left out.
     def free_hours
       @free_hours ||= begin
         done_at = @step&.occurred_at || @job.delivered_at || Time.current
@@ -84,7 +84,13 @@ module Drafting
       return PilotPlan.reaches(@job) || @job.created_at if @job.scheduled?
 
       events = @job.events.reject(&:delivered?).map(&:occurred_at)
-      [*events, *@job.notes.select(&:persisted?).map(&:recorded_at)].select { |at| at <= time }.max
+      latest = [*events, *@job.notes.select(&:persisted?).map(&:recorded_at)].select { |at| at <= time }.max
+      moment.in?(AT_THE_END) ? [latest, soonest_arrival].compact.max : latest
+    end
+
+    # Arrivals aren't recorded, so this is the earliest the ship could have got there.
+    def soonest_arrival
+      @job.picked_up_at && (@job.picked_up_at + ((@job.travel_hours || PilotPlan::USUAL_HOURS) * Simulator::Trip::SPEED.first).hours)
     end
   end
 end

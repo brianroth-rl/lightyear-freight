@@ -16,7 +16,7 @@ RSpec.describe "Job steps" do
     end
 
     expect(buttons.call(job)).to eq(["Pick up", "Cancel job", "Change pilot"])
-    expect(buttons.call(create(:job, :in_transit))).to eq(["Arrive", "Report a delay"])
+    expect(buttons.call(create(:job, :in_transit))).to eq(["Deliver", "Report a delay"])
     expect(buttons.call(create(:job, :delivered))).to be_empty
     expect(buttons.call(create(:job, status: :cancelled))).to be_empty
   end
@@ -50,7 +50,6 @@ RSpec.describe "Job steps" do
     expect { submit("pick_up", at: 3.hours.ago) }.to have_enqueued_job(RuleChecksJob).with("change").once
     expect { submit("delay", at: 150.minutes.ago, note: { body: "Asteroids." }) }.not_to have_enqueued_job(RuleChecksJob)
     expect(job.events.delayed.count).to eq(1)
-    expect { submit("arrive", at: 2.hours.ago) }.to have_enqueued_job(RuleChecksJob).with("change").once
     expect { submit("deliver", at: 1.hour.ago) }.to have_enqueued_job(RuleChecksJob).with("change").once
   end
 

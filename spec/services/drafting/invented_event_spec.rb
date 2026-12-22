@@ -13,9 +13,9 @@ RSpec.describe Drafting::InventedEvent do
     Array.new(times) { described_class.new(note, step:, random:).call }
   end
 
-  def arrived(hours_ago)
-    job.events.create!(kind: :arrived, description: "Arrived", occurred_at: hours_ago.hours.ago)
-    job.reload
+  # A trip of 60 hours takes at least 48.
+  def could_have_arrived(hours_ago)
+    job.update!(travel_hours: 60, picked_up_at: (48 + hours_ago).hours.ago)
   end
 
   it "makes up something to bill 3 times in 10, and other trouble 2 times in 10", :aggregate_failures do
@@ -26,9 +26,9 @@ RSpec.describe Drafting::InventedEvent do
     expect(rest.size).to be_between(330, 470)
   end
 
-  it "keeps waits within the time since the last thing recorded", :aggregate_failures do
-    arrived(5)
-    waits = invented(step: JobStep.new(job, "dock")).compact.filter_map { |fact| fact[/waiting (\d+) hours/, 1]&.to_i }
+  it "keeps waits within the time since the flight, or the last thing recorded", :aggregate_failures do
+    could_have_arrived(5)
+    waits = invented(step: JobStep.new(job, "deliver")).compact.filter_map { |fact| fact[/waiting (\d+) hours/, 1]&.to_i }
     expect(waits.uniq).to contain_exactly(3, 4, 5)
 
     create(:note, job:, recorded_at: 2.hours.ago)
@@ -38,7 +38,7 @@ RSpec.describe Drafting::InventedEvent do
   end
 
   it "only holds cargo for days, or tries twice, when there was time to", :aggregate_failures do
-    arrived(80)
+    could_have_arrived(80)
     facts = invented(step: JobStep.new(job, "deliver"), source: "dispatcher").compact.join(" ")
     expect(facts).to include("second trip")
     expect(facts.scan(/for (\d) days/).flatten.uniq).to contain_exactly("2", "3")
@@ -53,7 +53,7 @@ RSpec.describe Drafting::InventedEvent do
 
   it "has something for every moment and every kind of note", :aggregate_failures do
     events = described_class::EVENTS.values.flatten
-    %w[scheduled pick_up flying delay arrive dock deliver delivered cancel].each { |moment| expect(events.any? { |event| event["at"].include?(moment) }).to be(true), moment }
+    %w[scheduled pick_up flying delay deliver delivered cancel].each { |moment| expect(events.any? { |event| event["at"].include?(moment) }).to be(true), moment }
     expect(events.flat_map { |event| event["from"].to_a }.uniq - Note.written_sources).to be_empty
     events.each { |event| expect(event["fact"]).not_to match(/bill|charge the customer|invoice/i) }
     Note.written_sources.each { |source| expect(invented(source:).join).not_to include("%{") }

@@ -156,12 +156,11 @@ RSpec.describe Simulator do
       expect(job.invoice.total).to eq(1_000)
     end
 
-    it "arrives late with a delay on the timeline", :aggregate_failures do
+    it "delivers late with a delay on the timeline", :aggregate_failures do
       job = job_with(:late)
       run_after(8.days)
       expect(job.events.chronological.pluck(:kind)).to include("delayed")
-      arrived = job.events.arrived.sole.occurred_at
-      expect(arrived - job.promised_at).to be_between(4.hours, 40.hours)
+      expect(job.reload.delivered_at - job.promised_at).to be_between(4.hours, 40.hours + 80.minutes)
       expect(job.notes.sole.recorded_at).to eq(start + 31.hours)
     end
 
@@ -173,7 +172,7 @@ RSpec.describe Simulator do
       expect(forgotten.invoice.lines.sole).to be_freight
       [billed, forgotten].each do |job|
         expect(Simulator::Trip.templates.fetch("billed").pluck("source")).to include(job.notes.sole.source)
-        expect(job.events.pluck(:kind)).not_to include("docked")
+        expect(job.events.chronological.pluck(:kind)).to eq(%w[picked_up delivered])
         expect(job.reload).not_to be_late
       end
     end
@@ -183,10 +182,9 @@ RSpec.describe Simulator do
       other = job_with(:late, pilot: create(:pilot, status: :grounded))
       travel_to(start + 2.hours)
       JobStep.new(job, "pick_up").save
-      JobStep.new(job, "arrive").save
-      run_after(4.hours)
-      expect(job.reload).to be_delivered
-      expect(job.events.arrived.count).to eq(1)
+      run_after(5.days)
+      expect(job.reload).to have_attributes(status: "delivered", picked_up_at: start + 2.hours)
+      expect(job.events.picked_up.count).to eq(1)
       expect(other.reload).to be_scheduled
     end
 

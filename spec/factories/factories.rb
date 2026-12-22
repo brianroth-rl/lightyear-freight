@@ -76,8 +76,8 @@ FactoryBot.define do
 
   factory :job_event do
     job
-    kind { :arrived }
-    description { "Arrived" }
+    kind { :picked_up }
+    description { "Loaded" }
     occurred_at { 1.day.ago }
   end
 
