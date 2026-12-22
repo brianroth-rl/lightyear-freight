@@ -68,8 +68,8 @@ would take 3.7 days. Past deliveries really took a middle value of 3.8 days from
 ### Travel time
 
 - The time runs from pickup to delivery.
-- When booking, the form shows the earliest realistic delivery if the job were picked up now. If the promised time is
-  sooner, it warns the manager but still lets them book.
+- When booking, the form shows the earliest realistic delivery. A job can't be booked with a promised time the trip can't meet.
+  (Changed on 2026-12-21. At first this was only a warning.)
 - **Early warnings** use the job's own travel time instead of a flat 3 days. A job is at risk when there is less time
   left than the trip takes, or when it was picked up too late to make it. The 12-hour warning stays as it is.
 - Jobs booked before this keep the 3-day rule.
@@ -92,7 +92,7 @@ The rate is the same whatever the cargo weighs. Charging by weight as well would
   place links to its page.
 - **A destination's page:** the five nearest places by lane, with distance and travel time.
 - **Booking form:** the distance, the route, the travel time, and how much of the suggested price is for distance.
-- **Booking chat:** Claude is given the same facts, and mentions it if the promised time is too soon.
+- **Booking chat:** Claude is given the same facts, and asks for a later time if the promised one is too soon.
 - **Job page:** distance and stops, with the route highlighted on a small map. New jobs also show the travel time.
 - **Invoice page:** the distance, in the details. The freight line is still a single amount.
 - **Jobs table:** a distance column that can be sorted.

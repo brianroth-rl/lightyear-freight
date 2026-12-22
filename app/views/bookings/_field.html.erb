@@ -20,7 +20,7 @@
       <%= form.select field, Job.systems, { include_blank: "Choose a system" }, class: "select w-full" %>
     <% when "promised_at" %>
       <%= form.label field, "Promised by, UTC", class: "label mb-1" %>
-      <%= form.datetime_local_field field, include_seconds: false, class: "input w-full" %>
+      <%= form.datetime_local_field field, include_seconds: false, min: booking.earliest_delivery || Time.current, class: "input w-full" %>
     <% when "pilot_id" %>
       <%= form.label field, "Pilot", class: "label mb-1" %>
       <%= form.select field, pilot_choices(Pilot.active.or(Pilot.where(id: booking.pilot_id)), weight: booking.mass_tonnes, chosen: booking.pilot_id),

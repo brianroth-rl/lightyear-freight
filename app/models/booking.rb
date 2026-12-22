@@ -31,6 +31,8 @@ class Booking < ApplicationRecord
   validate :promised_in_the_future, if: -> { promised_at && (promised_at_changed? || validation_context == :book) }
   # Only when booking, so the weight and the pilot can be changed in either order. Until then the form warns.
   validate :pilot_can_carry_it, on: :book
+  # The same goes for the promised time and the trip.
+  validate :trip_can_be_made_in_time, on: :book
   validate :pilot_is_active, if: -> { pilot && (pilot_id_changed? || validation_context == :book) }
 
   validates :customer, :pilot, :cargo, :mass_tonnes, :origin, :destination, :promised_at, :quoted_price, presence: true, on: :book
@@ -85,14 +87,18 @@ class Booking < ApplicationRecord
     star_map.route(origin, destination) if origin && destination
   end
 
-  # When it could be delivered if it were picked up now, or nil. It doesn't allow for a pilot who is still flying.
+  # The earliest time to promise, or nil. It leaves at least half an hour to finish the booking, and is on the hour.
+  # It doesn't allow for a pilot who is still flying.
   def earliest_delivery(way = route)
-    way.travel_hours.hours.from_now if way
+    return if way.nil?
+
+    ready = (way.travel_hours.hours + 30.minutes).from_now
+    ready == ready.beginning_of_hour ? ready : ready.beginning_of_hour + 1.hour
   end
 
+  # Whether the trip can't be made in time, even if the job were picked up this minute.
   def promised_too_soon?(way = route)
-    earliest = earliest_delivery(way)
-    earliest.present? && promised_at.present? && promised_at < earliest
+    way.present? && promised_at.present? && promised_at < way.travel_hours.hours.from_now
   end
 
   def too_heavy_for_pilot?
@@ -132,6 +138,14 @@ class Booking < ApplicationRecord
 
   def promised_in_the_future
     errors.add(:promised_at, "has to be in the future") unless promised_at.future?
+  end
+
+  def trip_can_be_made_in_time
+    way = route
+    return unless promised_too_soon?(way) && promised_at.future?
+
+    errors.add(:promised_at, "has to be #{earliest_delivery(way).strftime('%-d %b %Y, %H:%M')} or later, " \
+                             "because the trip takes about #{StarMap.days(way.travel_hours)}")
   end
 
   def pilot_can_carry_it

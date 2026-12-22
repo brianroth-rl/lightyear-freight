@@ -3,9 +3,9 @@
 <% if (route = booking.route(star_map)) %>
   <div class="space-y-2 rounded-box bg-base-200 p-3 text-sm">
     <p><%= route_summary(route) %>.</p>
-    <p>The trip takes about <%= StarMap.days(route.travel_hours) %>. If it's picked up now, the earliest delivery is <%= stardate(booking.earliest_delivery(route)) %>.</p>
+    <p>The trip takes about <%= StarMap.days(route.travel_hours) %>. Allowing time to pick it up, the earliest delivery is <%= stardate(booking.earliest_delivery(route)) %>.</p>
     <% if booking.promised_too_soon?(route) %>
-      <p class="text-warning">The promised time is too soon for this trip. You can still book it, but it will probably be late.</p>
+      <p class="text-error">The promised time is too soon for this trip. Choose a later one to book the job.</p>
     <% end %>
   </div>
 <% end %>

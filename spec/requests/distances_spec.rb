@@ -70,23 +70,36 @@ RSpec.describe "Distances" do
     expect(response.body).to include("20,000 light-years, direct.")
   end
 
-  it "warns when the promised time is too soon, but still books", :aggregate_failures do
+  it "won't book a promised time that the trip can't meet", :aggregate_failures do
     travel_to(Time.utc(2026, 12, 10, 12))
-    booking = create(:booking, origin: "Naboo", destination: "Kessel", promised_at: Time.utc(2026, 12, 13, 17))
+    booking = create(:booking, origin: "Naboo", destination: "Kessel", promised_at: Time.utc(2026, 12, 13, 17), quoted_price: 1_500)
     get booking_path(booking)
     text = page.at_css("#booking_trip").text.squish
-    expect(text).to include("The trip takes about 3.2 days. If it's picked up now, the earliest delivery is 13 Dec 2026, 17:00.")
+    expect(text).to include("The trip takes about 3.2 days. Allowing time to pick it up, the earliest delivery is 13 Dec 2026, 18:00.")
     expect(text).not_to include("too soon")
+    expect(page.at_css("#booking_promised_at")["min"]).to eq("2026-12-13T18:00")
 
     patch booking_path(booking), params: { booking: { promised_at: "2026-12-13T16:59" } }, as: :turbo_stream
     expect(response.body).to include("The promised time is too soon for this trip.")
     expect(BookingChat::Prompt.facts(booking.reload)[:trip]).to eq(
       distance_light_years: 30_000, stops: %w[Naboo Scarif Kessel], travel_days: 3.2,
-      earliest_delivery_if_picked_up_now: "2026-12-13 17:00", promised_too_soon: true
+      earliest_delivery: "2026-12-13 18:00", promised_too_soon: true
     )
+
+    message = "Promised time has to be 13 Dec 2026, 18:00 or later, because the trip takes about 3.2 days"
+    expect { patch booking_path(booking), params: { booking: { cargo: "Socks" }, book: "1" } }.not_to change(Job, :count)
+    expect(page.at_css("[role=alert]").text).to include(message)
+    booking.update!(promised_at: Time.utc(2026, 12, 13, 17))
     expect(booking.book).to eq(:booked)
     get job_path(booking.job)
     expect(page.text.squish).to include("Travel timeAbout 3.2 days")
+  end
+
+  it "moves the earliest time that can be chosen when either end changes", :aggregate_failures do
+    travel_to(Time.utc(2026, 12, 10, 12, 45))
+    booking = create(:booking, origin: "Naboo", destination: "Kessel")
+    patch booking_path(booking), params: { booking: { destination: "Scarif" } }, as: :turbo_stream
+    expect(response.body).to include('target="field_promised_at"', 'min="2026-12-13T00:00"')
   end
 
   it "keeps the suggested price in step with the distance, until a price is set by hand", :aggregate_failures do

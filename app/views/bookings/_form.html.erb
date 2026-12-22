@@ -8,9 +8,10 @@
       <% if field == "destination" %><div id="booking_trip" class="empty:hidden sm:col-span-2"><%= render "bookings/trip", booking: %></div><% end %>
     <% end %>
   </div>
-  <%# Saving comes first, because pressing Enter in a field clicks the first button. %>
+  <%# Saving comes first, because pressing Enter in a field clicks the first button. A booking can be saved
+      before everything fits together, so the browser doesn't check it. %>
   <div class="flex flex-wrap gap-3">
-    <button type="submit" class="btn btn-outline">Save</button>
+    <button type="submit" class="btn btn-outline" formnovalidate>Save</button>
     <button type="submit" name="book" value="1" class="btn btn-primary">Book job</button>
   </div>
 <% end %>

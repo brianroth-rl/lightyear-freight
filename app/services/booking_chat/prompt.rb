@@ -51,7 +51,7 @@ module BookingChat
 
       {
         distance_light_years: route.distance.round(-2), stops: route.stops, travel_days: (route.travel_hours / 24.0).round(1),
-        earliest_delivery_if_picked_up_now: booking.earliest_delivery(route).strftime("%Y-%m-%d %H:%M"),
+        earliest_delivery: booking.earliest_delivery(route).strftime("%Y-%m-%d %H:%M"),
         promised_too_soon: booking.promised_too_soon?(route)
       }
     end
