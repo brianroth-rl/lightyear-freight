@@ -11,11 +11,10 @@ gem "puma", "~> 6.4"
 # The official Claude API client
 gem "anthropic", "~> 2.23"
 
-# Background jobs. Sidekiq 6.5 needs the older connection_pool.
-gem "connection_pool", "~> 2.4"
+# Background jobs
 gem "redis", "~> 5.3.0"
-gem "sidekiq", "~> 6.5.2"
-gem "sidekiq-cron", "~> 1.9.1" # Runs jobs on a schedule
+gem "sidekiq", "~> 8.1.8"
+gem "sidekiq-cron", "~> 2.4" # Runs jobs on a schedule
 
 # Styling, served by Rails with no CDN and no Node
 gem "propshaft"

@@ -42,13 +42,3 @@ module LightyearFreight
     config.generators.system_tests = nil
   end
 end
-
-# Sidekiq 6.5 calls ActiveSupport::Logger.broadcast, which Rails 7.1 removed. This puts back
-# just enough for Sidekiq to copy the Rails log to its own.
-unless ActiveSupport::Logger.respond_to?(:broadcast)
-  ActiveSupport::Logger.define_singleton_method(:broadcast) do |logger|
-    Module.new do
-      define_singleton_method(:extended) { |base| base.broadcast_to(logger) if base.respond_to?(:broadcast_to) }
-    end
-  end
-end
